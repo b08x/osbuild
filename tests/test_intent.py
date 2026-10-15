@@ -138,7 +138,7 @@ def test_iso_is_made_0644_by_the_build_script(generated, example):
 
 
 @pytest.mark.parametrize("example", EXAMPLE_IDS)
-def test_only_the_hash_reaches_the_blueprint(generated, example):
+def test_only_the_hash_reaches_the_blueprint(generated, example, tmp_path):
     g = generated[example]
     passwords = g.passwords()
     assert list(passwords) == ["syncopated"]
@@ -148,6 +148,36 @@ def test_only_the_hash_reaches_the_blueprint(generated, example):
     assert m and m.group(1).startswith("$6$")
     assert sha512_crypt.verify(password, m.group(1))
     assert "--plaintext" not in g.kickstart
+    # The blueprint file carries the same hash as the kickstart it embeds.
+    assert m.group(1) in g.raw
+    # ksvalidator accepts the standalone kickstart (skip when not installed).
+    ksvalidator = shutil.which("ksvalidator")
+    if ksvalidator is None:
+        pytest.skip("ksvalidator (pykickstart) is not installed")
+    ks = tmp_path / f"{g.name}.ks"
+    ks.write_text(g.standalone_kickstart())
+    check = subprocess.run([ksvalidator, "-v", "RHEL10", str(ks)],
+                           capture_output=True, text=True)
+    assert check.returncode == 0, f"ksvalidator rejected {ks}:\n{check.stdout}{check.stderr}"
+
+
+def test_password_hash_on_the_controller_is_sha512_crypt():
+    """passlib on the controller Python produces sha512-crypt hashes (ISS-005).
+
+    requirements.txt keeps passlib because Ansible's password_hash filter
+    needs it on Python >= 3.13. The hash carries an optional rounds=NNNN
+    segment before the salt (passlib varies the round count).
+    """
+    result = subprocess.run(
+        ["ansible", "localhost", "-m", "debug",
+         "-a", "msg={{ 'x' | password_hash('sha512') }}"],
+        cwd=ROOT, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    m = re.search(r"msg: (\S+)", result.stdout)
+    assert m, result.stdout
+    digest = m.group(1)
+    assert re.match(r"^\$6\$(rounds=\d+\$)?[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}$", digest), digest
+    assert sha512_crypt.verify("x", digest)
 
 
 def test_root_enabled_gets_the_initial_password(tmp_path):
