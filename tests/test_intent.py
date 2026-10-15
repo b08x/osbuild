@@ -543,11 +543,14 @@ def test_extra_repos_come_from_components(generated, example):
 
 def test_iso_builds_only_go_through_build_yml():
     import yaml
-    for path in (ROOT / "playbooks" / "osbuild.yml", ROOT / "osbuild.yml"):
-        play = yaml.safe_load(path.read_text())[0]
-        assert play["vars"]["osbuild_kickstart_enabled"] is False
-        asserts = [t for t in play["pre_tasks"] if "Refuse installer ISOs" in t.get("name", "")]
-        assert asserts and "image-installer" in asserts[0]["ansible.builtin.assert"]["that"]
+    play = yaml.safe_load((ROOT / "playbooks" / "osbuild.yml").read_text())[0]
+    assert play["vars"]["osbuild_kickstart_enabled"] is False
+    asserts = [t for t in play["pre_tasks"] if "Refuse installer ISOs" in t.get("name", "")]
+    assert asserts and "image-installer" in asserts[0]["ansible.builtin.assert"]["that"]
+    # The root osbuild.yml is a thin import of playbooks/osbuild.yml (US-ISS-007),
+    # so the guard above is the only one that matters.
+    root_play = yaml.safe_load((ROOT / "osbuild.yml").read_text())[0]
+    assert root_play["ansible.builtin.import_playbook"] == "playbooks/osbuild.yml"
     for path in (ROOT / "playbooks").glob("*.yml"):
         assert not re.search(r"^\s*osbuild_image_type:\s*[\"']?(image|minimal|network)-installer", path.read_text(), re.M), \
             f"{path.name} sets an installer image type; ISOs go through playbooks/build.yml"
