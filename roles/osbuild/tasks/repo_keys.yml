@@ -7,7 +7,8 @@
 #   - file://           (local file read; useful for distribution-gpg-keys)
 #
 # Provides:
-#   _osbuild_repo_gpgkeys: {repo_name: pem_content}  in-memory dict, used by fedora-43.json.j2
+#   _osbuild_repo_gpgkeys: {repo_name: pem_content}  in-memory dict, available to
+#   tasks that render repository configs
 #
 # Reliability:
 #   - HTTPS with cert validation (default get_url behavior)

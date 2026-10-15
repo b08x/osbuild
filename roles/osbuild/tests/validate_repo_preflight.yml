@@ -2,9 +2,25 @@
 ---
 # Runs tasks/repo_preflight.yml against the URLs in -e osbuild_extra_repo_urls
 # (a JSON list). Used by tests/preflight/preflight.bats with local fake repos.
+#
+# With -e nvidia_provider_check=true the pre-flight play is skipped and the
+# NVIDIA provider mutual-exclusion play (tasks/nvidia_providers.yml) runs
+# against the same URL list instead: a single NVIDIA provider passes, two
+# distinct providers fail the play naming both.
 - name: Validate extra repository pre-flight
   hosts: host1
   gather_facts: false
+  vars:
+    osbuild_extra_repo_urls: []
   tasks:
     - name: Run pre-flight
       ansible.builtin.include_tasks: ../tasks/repo_preflight.yml
+      when: not (nvidia_provider_check | default(false) | bool)
+
+- name: Validate the NVIDIA driver provider mutual exclusion
+  hosts: host2
+  gather_facts: false
+  tasks:
+    - name: Run the NVIDIA provider check
+      ansible.builtin.include_tasks: ../tasks/nvidia_providers.yml
+      when: nvidia_provider_check | default(false) | bool

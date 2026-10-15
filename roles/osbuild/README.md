@@ -287,7 +287,7 @@ No setting is overridden in `%post`: a scan with the tailored profile lists the 
 
 **Remote logging** (`osbuild_remote_logging`, intent `remote_logging`). Off: `systemd-journal-upload` stays disabled (when its package is in the image) and CIS's `service_systemd-journal-upload_enabled` rule is unselected. On (`enabled: true`, `url`, `ca_cert`, `client_cert`, `client_key` as PEM text or controller paths): `systemd-journal-remote` is installed, `systemd-journal-upload` and `systemd-journald-audit.socket` are enabled, `/etc/systemd/journal-upload.conf.d/50-syncopated.conf` points at the URL, and a unit drop-in passes the keys from `/etc/pki/syncopated/journal-upload/` (mode 0600) as credentials and restarts the uploader every 30 s without a start limit. An unreachable log host only produces log lines; journald keeps every entry locally.
 
-The component files record the `oscap xccdf generate fix` command they came from, and `build-selections/` keeps the generated blueprints. Known gaps after remediation: `sudo_remove_nopasswd` fails when `osbuild_kickstart_sudoers` is `true`, and the CIS rules for GNOME, USB and Bluetooth can change desktop behaviour. The kickstart `%post` unmasks and enables `cockpit.socket`, because the CIS remediation can mask it; `9090/tcp` is open in the workstation frame.
+The component files record the `oscap xccdf generate fix` command they came from, and `goals/standalone-workstation-hardening/baseline/` keeps the generated blueprints. Known gaps after remediation: `sudo_remove_nopasswd` fails when `osbuild_kickstart_sudoers` is `true`, and the CIS rules for GNOME, USB and Bluetooth can change desktop behaviour. The kickstart `%post` unmasks and enables `cockpit.socket`, because the CIS remediation can mask it; `9090/tcp` is open in the workstation frame.
 
 ### Repositories
 
@@ -357,7 +357,6 @@ Volume sizing (see [Layout](#layout)): `osbuild_kickstart_reserve_max_gib` (`64`
 | `osbuild_work_dir` | `/var/lib/osbuild-composer` | Free space is checked on its parent filesystem |
 | `osbuild_min_disk_space` | `50` | GB that must be free there, or the play fails |
 | `osbuild_gpgkey_cache_dir` | `<work_dir>/gpgkeys` | Cache for repository GPG keys |
-| `osbuild_repo_config_template` | `<distro>-<major>.json.j2` | Not read by any task (the `templates/etc/osbuild-composer/repositories/` files are not deployed); candidate for removal |
 
 ### bootc only
 
@@ -852,27 +851,34 @@ builder2.example.com
 
 ### Custom Repository Sources
 
-Add your own repositories:
+Repositories reach the build through the URL list the role depsolves
+with, never through per-source TOML files:
 
-1. Create a source TOML file in `files/fedora-43/x86_64/sources/my-repo.toml`:
-
-```toml
-id = "my-custom-repo"
-name = "My Custom Repository"
-type = "yum-baseurl"
-url = "https://example.com/repo"
-check_gpg = true
-gpgkeys = ["https://example.com/RPM-GPG-KEY"]
-```
-
-1. Reference it in your playbook:
+- For a package that belongs to a component, add the repository URL to
+  that component's `repo_urls` in
+  `files/<distro>/<major>/<arch>/components/<name>.yml`. Every intent
+  that selects the component depsolves against it.
+- For a repository shared across components or targets, add an entry to
+  the `osbuild_repo` dictionary in `vars/<Distro>.yml` (with `metalink`
+  or `baseurl`) and list its key in `osbuild_sources` in your playbook.
 
 ```yaml
+# playbooks/my-playbook.yml
 vars:
   osbuild_sources:
     - rpmfusion-free
     - my-custom-repo
 ```
+
+```yaml
+# roles/osbuild/vars/Fedora.yml, osbuild_repo dictionary
+my-custom-repo:
+  baseurl: "https://example.com/repo"
+```
+
+An installed system that should keep using the repository also needs a
+`[[customizations.repositories]]` entry (component fragment or frame),
+which writes the `.repo` file into the image.
 
 ### First-Login Splash (yadm dotfiles)
 

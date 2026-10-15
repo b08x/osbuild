@@ -123,6 +123,11 @@
         - sources
         - repos
 
+- name: Check at most one NVIDIA driver provider is configured
+  ansible.builtin.import_tasks: nvidia_providers.yml
+  tags:
+    - always
+
 - name: Check extra repositories are consistent
   ansible.builtin.import_tasks: repo_preflight.yml
   when:

@@ -38,12 +38,15 @@ PACKAGE_CASES = {
 # Added to components after baseline/*.pkgs was recorded.
 #   82c4e7a  lld in every target's base component
 #   b123a31  JupyterLab in the EL 10 development component
+#   b66940c  python3-passlib (base) and pykickstart (development) on
+#            almalinux/10 and fedora/43 workstations
 ADDED_SINCE_BASELINE = {
     "almalinux-10.2": {"lld", "jupyterlab", "python3-ipykernel", "python3-jupyter-core",
                        "python3-jupyter-events", "python3-jupyter-server", "python3-jupyterlab-server",
-                       "python3-jupyterlab_pygments", "python3-nbconvert"},
+                       "python3-jupyterlab_pygments", "python3-nbconvert",
+                       "python3-passlib", "pykickstart"},
     "rocky-9.8": {"lld"},
-    "fedora-43": {"lld"},
+    "fedora-43": {"lld", "python3-passlib", "pykickstart"},
     "rocky-10.2": set(),
 }
 

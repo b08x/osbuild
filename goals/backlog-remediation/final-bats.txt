@@ -1,0 +1,97 @@
+1..96
+ok 1 fact 6: banner shows NAME and VERSION_ID from os-release (gum)
+ok 2 fact 6: banner shows NAME and VERSION_ID from os-release (plain)
+ok 3 fact 6: script and launcher contain no distro names
+ok 4 fact 7: splash prints logo, double-border banner and step list
+ok 5 fact 8: without gum the setup completes and prints the yadm commands
+ok 6 fact 9: launcher opens a terminal running the script without sudo
+ok 7 fact 9: launcher prefers xdg-terminal-exec over ptyxis
+ok 8 fact 9: launcher never contains sudo
+ok 9 fact 9: launcher asks the script to pause on exit instead of pausing itself
+ok 10 dotfiles: yadm clone and bootstrap commands are printed in order
+ok 11 dotfiles: the script runs no yadm or git command
+ok 12 dotfiles: the script asks no dotfiles question
+ok 13 fact 10: missing yadm is downloaded to ~/.local/bin before the clone is printed
+ok 14 fact 10: a failed yadm download prints the manual download command
+ok 15 fact 10: an installed yadm prints no download command
+ok 16 fact 12: SYNCOPATED_DOTFILES_URL changes the printed clone URL
+ok 17 fact 17: graphical.target is set with sudo when a display manager exists
+ok 18 fact 17: no display manager means no system change
+ok 19 fact 17: already graphical.target means no system change
+ok 20 fact 17: a sudo failure is reported and does not fail the run
+ok 21 fact 24: dnf upgrade runs with sudo before the yadm commands are printed
+ok 22 ansible-pull: no configuration file means no ansible_pull step
+ok 23 ansible-pull: runs with sudo after dnf upgrade and before the yadm commands
+ok 24 ansible-pull: a failure is reported and setup continues
+ok 25 ansible-pull: empty arguments skip the step
+ok 26 ansible-pull: a missing ansible-pull command skips the step
+ok 27 fact 24: nothing to update means no reboot prompt
+ok 28 fact 24: installed updates offer a reboot; Reboot now reboots without a marker
+ok 29 fact 24: Continue setup after updates prints the yadm commands
+ok 30 fact 24: reboot offer works with plain prompts
+ok 31 fact 24: a failed update is reported and setup continues
+ok 32 fact 24: no dnf means the update step is skipped
+ok 33 fact 18: script does not touch DNF priorities or install flatpaks
+ok 34 fact 19: final report lists ready and missing tools without failing
+ok 35 the yadm commands are the last thing printed before setup completes
+ok 36 fact 21: printing the commands writes the per-user marker
+ok 37 fact 21: launcher does nothing when the marker exists
+ok 38 fact 21: another user's marker does not suppress the launcher
+ok 39 fact 22: launcher opens the splash again after a reboot
+ok 40 fact 23: running the script by name ignores the marker
+ok 41 a second instance exits while the lock is held
+ok 42 wheel user with the low-space state gets a critical notify-send
+ok 43 no state file (the volume has space): silent, exit 0
+ok 44 user outside wheel sees nothing
+ok 45 no notifier binary available: exit 1
+ok 46 below the threshold: warning-priority journal entry, motd, Cockpit banner and state
+ok 47 the message says auditd keeps working and how to clear space
+ok 48 warns again on every run while the condition holds
+ok 49 above the threshold after a warning: everything is cleared and the recovery is logged
+ok 50 above the threshold with no prior warning: silent
+ok 51 a Cockpit banner written by someone else is left alone
+ok 52 an unreadable volume is an error in the journal, not a crash
+ok 53 notifier: wheel user with the condition gets a critical, non-expiring notification
+ok 54 notifier: users outside wheel see nothing
+ok 55 notifier: nothing while the volume has space
+ok 56 both evaluations pass: exit 0, both reports and a summary are written
+ok 57 rule failures (oscap exit 2) are still a complete evaluation: exit 0
+ok 58 an oscap error (exit 1) fails the scan: exit 1, log names the evaluation
+ok 59 a missing data stream is an error before anything runs
+ok 60 a conf without DATASTREAM and PROFILE is refused
+ok 61 without SYNC_SCAN_ANY_USER the script insists on root
+ok 62 NVMe wins over a larger SATA disk
+ok 63 the largest NVMe disk wins among NVMe disks
+ok 64 the larger of two SATA disks wins
+ok 65 USB disks are excluded even when not flagged removable
+ok 66 removable and read-only disks are excluded
+ok 67 zram, loop and optical devices are never candidates
+ok 68 the disk behind /run/install/repo is excluded
+ok 69 an unpartitioned media disk is excluded by its own name
+ok 70 the inst.stage2 LABEL identifies the media disk when nothing is mounted
+ok 71 no candidate disk aborts with a readable error
+ok 72 a disk of exactly the declared size gets the rendered layout verbatim
+ok 73 %pre computes no volume sizes: every logvol size comes from the layout file
+ok 74 a larger disk gives the surplus to /home and nothing else changes
+ok 75 without a /home volume the surplus stays unassigned
+ok 76 a disk smaller than declared aborts naming both sizes, before writing a layout
+ok 77 missing layout files abort: only role-generated kickstarts install
+ok 78 a pinned serial that matches proceeds
+ok 79 a pinned serial that differs aborts before any disk is touched
+ok 80 a pinned serial with a disk that reports none aborts
+ok 81 the countdown names the disk model, serial and size, then proceeds
+ok 82 a key during the countdown aborts without writing a layout
+ok 83 the countdown takes one second per step when the console gives no input
+ok 84 the countdown length comes from the layout file
+ok 85 the kickstart includes the generated layout and nothing else for storage
+ok 86 consistent repos pass and reach image-builder
+ok 87 a repo whose repomd lists a missing file stops the build before image-builder
+ok 88 a repo without repomd.xml stops the build
+ok 89 SKIP_REPO_PREFLIGHT=1 skips the check
+ok 90 no extra repos, no pre-flight block
+ok 91 play: consistent repos pass, metalinks are skipped
+ok 92 play: a repomd that lists a missing file fails the play
+ok 93 play: a repo without repomd.xml fails the play
+ok 94 play: one NVIDIA driver provider passes the provider check
+ok 95 play: two NVIDIA driver providers fail the provider check naming both
+ok 96 script: metalink URLs are not checked

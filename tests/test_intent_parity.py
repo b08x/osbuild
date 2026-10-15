@@ -61,11 +61,22 @@ def comparable(doc, name, side):
     return doc
 
 
-def test_every_example_has_a_baseline():
-    assert sorted(p.stem for p in EXAMPLES) == sorted(p.stem for p in BASELINE.glob("*.toml"))
+# The Fedora 43/44 workstation examples (US-ISS-008) have no retired ISO
+# playbook to be compared against: their stems are the examples without a
+# baseline. Every baseline, however, must belong to an example.
+PARITY_EXAMPLES = [p for p in EXAMPLES if (BASELINE / f"{p.stem}.toml").is_file()]
 
 
-@pytest.mark.parametrize("name", [p.stem for p in EXAMPLES])
+def test_every_baseline_has_an_example_and_extras_are_recorded():
+    example_stems = {p.stem for p in EXAMPLES}
+    baseline_stems = {p.stem for p in BASELINE.glob("*.toml")}
+    assert baseline_stems <= example_stems
+    assert sorted(example_stems - baseline_stems) == [
+        "fedora-43-workstation", "fedora-43-workstation-nvidia",
+        "fedora-44-workstation", "fedora-44-workstation-nvidia"]
+
+
+@pytest.mark.parametrize("name", [p.stem for p in PARITY_EXAMPLES])
 def test_blueprint_matches_the_retired_playbook(generated, name):
     new = comparable(generated[name].blueprint, name, "new")
     old = comparable(tomllib.loads((BASELINE / f"{name}.toml").read_text()), name, "baseline")
@@ -79,7 +90,7 @@ def test_blueprint_matches_the_retired_playbook(generated, name):
             assert new[key] == old[key], f"{key} differs"
 
 
-@pytest.mark.parametrize("name", [p.stem for p in EXAMPLES])
+@pytest.mark.parametrize("name", [p.stem for p in PARITY_EXAMPLES])
 def test_appended_blocks_keep_their_order(generated, name):
     markers = re.findall(r"^# BEGIN (\S+)", generated[name].raw, re.M)
     old = re.findall(r"^# BEGIN (\S+)", (BASELINE / f"{name}.toml").read_text(), re.M)

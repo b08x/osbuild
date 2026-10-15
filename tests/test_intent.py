@@ -52,7 +52,7 @@ def errors_for(intent):
     (lambda i: i["disk"].update(tmp="ramdisk"), "disk.tmp"),
     (lambda i: i["disk"].update(serial="bad serial"), "disk.serial"),
     (lambda i: i["disk"].update(passphrase="secret"), "disk"),
-    (lambda i: i.update(distro="almalinux-10.2"), "distro"),   # hardening needs rocky-10
+    (lambda i: i.update(distro="fedora-43"), "distro"),   # hardening needs an EL 10 target
     (lambda i: i.update(distro="rocky-10"), "distro"),
     (lambda i: i.update(hostname="Bad_Host"), "hostname"),
     (lambda i: i["components"].append("openscap-hipaa"), "components.14"),
@@ -138,7 +138,7 @@ def test_iso_is_made_0644_by_the_build_script(generated, example):
 
 
 @pytest.mark.parametrize("example", EXAMPLE_IDS)
-def test_only_the_hash_reaches_the_blueprint(generated, example):
+def test_only_the_hash_reaches_the_blueprint(generated, example, tmp_path):
     g = generated[example]
     passwords = g.passwords()
     assert list(passwords) == ["syncopated"]
@@ -148,6 +148,36 @@ def test_only_the_hash_reaches_the_blueprint(generated, example):
     assert m and m.group(1).startswith("$6$")
     assert sha512_crypt.verify(password, m.group(1))
     assert "--plaintext" not in g.kickstart
+    # The blueprint file carries the same hash as the kickstart it embeds.
+    assert m.group(1) in g.raw
+    # ksvalidator accepts the standalone kickstart (skip when not installed).
+    ksvalidator = shutil.which("ksvalidator")
+    if ksvalidator is None:
+        pytest.skip("ksvalidator (pykickstart) is not installed")
+    ks = tmp_path / f"{g.name}.ks"
+    ks.write_text(g.standalone_kickstart())
+    check = subprocess.run([ksvalidator, "-v", "RHEL10", str(ks)],
+                           capture_output=True, text=True)
+    assert check.returncode == 0, f"ksvalidator rejected {ks}:\n{check.stdout}{check.stderr}"
+
+
+def test_password_hash_on_the_controller_is_sha512_crypt():
+    """passlib on the controller Python produces sha512-crypt hashes (ISS-005).
+
+    requirements.txt keeps passlib because Ansible's password_hash filter
+    needs it on Python >= 3.13. The hash carries an optional rounds=NNNN
+    segment before the salt (passlib varies the round count).
+    """
+    result = subprocess.run(
+        ["ansible", "localhost", "-m", "debug",
+         "-a", "msg={{ 'x' | password_hash('sha512') }}"],
+        cwd=ROOT, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    m = re.search(r"msg: (\S+)", result.stdout)
+    assert m, result.stdout
+    digest = m.group(1)
+    assert re.match(r"^\$6\$(rounds=\d+\$)?[./A-Za-z0-9]{1,16}\$[./A-Za-z0-9]{86}$", digest), digest
+    assert sha512_crypt.verify("x", digest)
 
 
 def test_root_enabled_gets_the_initial_password(tmp_path):
@@ -304,7 +334,7 @@ def test_tmpfs_tmp_is_an_fstab_line(generated):
 def test_too_small_declared_disk_fails_at_generation(tmp_path):
     intent = cis_intent()
     intent["disk"]["size_gib"] = 120
-    with pytest.raises(RuntimeError, match=r"disk.size_gib=120 is too small for the compliant layout; it needs at least \d+ GiB"):
+    with pytest.raises(RuntimeError, match=r"disk.size_gib=120 is too small for the compliant layout; it needs at least \d+\s+GiB"):
         generate_intent(intent, tmp_path)
 
 
@@ -358,6 +388,24 @@ def test_tailoring_unselects_the_audit_deviations(generated, example):
     # the stock profile stays the base of the tailoring
     assert g.customizations["openscap"]["profile_id"].startswith("xccdf_org.ssgproject.content_profile_")
     assert g.customizations["openscap"]["datastream"].endswith("ssg-rhel10-ds.xml")
+
+
+@pytest.mark.parametrize("hardening,profile_id", [
+    ("cis-l2-workstation", "xccdf_org.ssgproject.content_profile_cis_workstation_l2"),
+    ("hipaa", "xccdf_org.ssgproject.content_profile_hipaa"),
+    ("pci-dss", "xccdf_org.ssgproject.content_profile_pci-dss"),
+])
+def test_almalinux_10_hardening_selects_the_matching_profile(tmp_path, hardening, profile_id):
+    """ISS-004: AlmaLinux 10 reaches parity with Rocky 10 hardening."""
+    intent = load_intent(ROOT / "profiles" / "examples" / "almalinux-10-2-workstation.yml")
+    intent["hardening"] = hardening
+    g = generate_intent(intent, tmp_path)
+    assert g.customizations["openscap"]["profile_id"] == profile_id
+    # AlmaLinux ships its own content, not the RHEL data stream.
+    assert g.customizations["openscap"]["datastream"].endswith("ssg-almalinux10-ds.xml")
+    scan = g.file("/etc/sysconfig/syncopated-scan")["data"]
+    assert f"PROFILE={profile_id}" in scan
+    assert "ssg-almalinux10-ds.xml" in scan
 
 
 @pytest.mark.parametrize("example", HARDENED)
@@ -543,11 +591,14 @@ def test_extra_repos_come_from_components(generated, example):
 
 def test_iso_builds_only_go_through_build_yml():
     import yaml
-    for path in (ROOT / "playbooks" / "osbuild.yml", ROOT / "osbuild.yml"):
-        play = yaml.safe_load(path.read_text())[0]
-        assert play["vars"]["osbuild_kickstart_enabled"] is False
-        asserts = [t for t in play["pre_tasks"] if "Refuse installer ISOs" in t.get("name", "")]
-        assert asserts and "image-installer" in asserts[0]["ansible.builtin.assert"]["that"]
+    play = yaml.safe_load((ROOT / "playbooks" / "osbuild.yml").read_text())[0]
+    assert play["vars"]["osbuild_kickstart_enabled"] is False
+    asserts = [t for t in play["pre_tasks"] if "Refuse installer ISOs" in t.get("name", "")]
+    assert asserts and "image-installer" in asserts[0]["ansible.builtin.assert"]["that"]
+    # The root osbuild.yml is a thin import of playbooks/osbuild.yml (US-ISS-007),
+    # so the guard above is the only one that matters.
+    root_play = yaml.safe_load((ROOT / "osbuild.yml").read_text())[0]
+    assert root_play["ansible.builtin.import_playbook"] == "playbooks/osbuild.yml"
     for path in (ROOT / "playbooks").glob("*.yml"):
         assert not re.search(r"^\s*osbuild_image_type:\s*[\"']?(image|minimal|network)-installer", path.read_text(), re.M), \
             f"{path.name} sets an installer image type; ISOs go through playbooks/build.yml"

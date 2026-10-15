@@ -42,7 +42,7 @@ Resolve these, in priority order:
   - *bootc OS image* → playbook, `osbuild_build_bootc: true` (Rocky bootc is unverified, say so).
   - Installer ISO → intent. VM image (`qcow2`) → playbook.
 - **Distro + version** as `image-builder list` names it (`rocky-10.2`,
-  `almalinux-10.2`, `fedora-43`; not `rocky-10`). Hardening needs `rocky-10.x`.
+  `almalinux-10.2`, `fedora-43`; not `rocky-10`). Hardening needs `rocky-10.x` or `almalinux-10.x`.
 - **Hardware/stack** (NVIDIA/CUDA, Intel oneAPI, audio, desktop) → components.
 - **ISO only:** hardening profile (`none`, `cis-l2-workstation`, `pci-dss`,
   `hipaa`), disk size in GiB (a "512 GB" disk is 476 GiB, "1 TB" is 931 GiB —
@@ -233,11 +233,16 @@ Procedure:
 
    ```bash
    python3 scripts/package_tracker.py add    --target rocky/10/x86_64 base a b --verify
+   python3 scripts/package_tracker.py add    --all-targets base a b --verify
    python3 scripts/package_tracker.py remove --target rocky/10/x86_64 base a
    python3 scripts/package_tracker.py tui    # Edit / Add / Show details per component
    ```
 
-   - `--target` is required (exit 2 with the target list otherwise).
+   - `--target` is required (exit 2 with the target list otherwise), except
+     `add --all-targets`, which adds to the component in every target that has
+     it, warns for each target that does not, and exits with the worst
+     per-target code. `--verify` checks each target against its own repos, so
+     a name missing from one distro is skipped there only.
    - `add` appends to the end of the `packages:` list and keeps comments, key
      order and the existing order. A name already in another component of the
      same target is refused with a warning naming it, unless `--force`.

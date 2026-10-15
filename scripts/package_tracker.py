@@ -288,6 +288,11 @@ BASE_REPOS: Dict[str, List[Tuple[str, str]]] = {
         ("fedora-updates", "https://dl.fedoraproject.org/pub/fedora/linux/updates/43/Everything/x86_64/"),
         ("copr-syncopated", "https://download.copr.fedorainfracloud.org/results/b08x/syncopated/fedora-43-x86_64/"),
     ],
+    "fedora/44": [
+        ("fedora", "https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/"),
+        ("fedora-updates", "https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/"),
+        ("copr-syncopated", "https://download.copr.fedorainfracloud.org/results/b08x/syncopated/fedora-44-x86_64/"),
+    ],
 }
 
 REPO_ID_PREFIX = "ptv-"
