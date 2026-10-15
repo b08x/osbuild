@@ -1,7 +1,24 @@
 # SPDX-License-Identifier: MIT-0
 ---
+# Role-level test entry point: the role play plus the validation playbooks
+# for the first-login splash, the installer kickstart, the repository
+# pre-flight and the hardening injection. Run it with:
+#
+#   ansible-playbook roles/osbuild/tests/test.yml -e ksvalidator=$(which ksvalidator)
 - name: Test osbuild role
   hosts: localhost
   remote_user: root
   roles:
     - osbuild
+
+- name: Import the first-login splash validation
+  ansible.builtin.import_playbook: validate_firstboot_injection.yml
+
+- name: Import the installer kickstart validation
+  ansible.builtin.import_playbook: validate_kickstart_injection.yml
+
+- name: Import the repository pre-flight validation
+  ansible.builtin.import_playbook: validate_repo_preflight.yml
+
+- name: Import the hardening injection validation
+  ansible.builtin.import_playbook: validate_hardening.yml

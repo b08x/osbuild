@@ -10,6 +10,8 @@
 - name: Validate extra repository pre-flight
   hosts: host1
   gather_facts: false
+  vars:
+    osbuild_extra_repo_urls: []
   tasks:
     - name: Run pre-flight
       ansible.builtin.include_tasks: ../tasks/repo_preflight.yml

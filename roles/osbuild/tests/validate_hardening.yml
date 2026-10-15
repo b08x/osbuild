@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Validation playbook for the hardening injection (tasks/hardening.yml).
+# Renders a hardened intent in generate_only mode with the same task files
+# tests/generate.yml runs, then asserts that the audit-check units, the login
+# notifier and auditd.conf are injected into the blueprint and that the
+# audit-check timer is among the enabled services.
+#
+#   ansible-playbook roles/osbuild/tests/validate_hardening.yml
+- name: Validate the hardening injection of a hardened intent
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    _role_dir: "{{ playbook_dir | dirname }}"
+    _out_dir: "{{ lookup('ansible.builtin.env', 'TMPDIR') | default('/tmp', true) }}/osbuild-hardening-validate"
+    _intent: "{{ playbook_dir }}/../../../profiles/examples/rocky-10-2-workstation-openscap-cis-l2-workstation.yml"
+    _git_commit: test
+  tasks:
+    - name: Load the hardened example intent
+      ansible.builtin.set_fact:
+        intent: "{{ (lookup('ansible.builtin.file', _intent) | from_yaml).intent }}"
+
+    - name: Validate the intent and map it to role variables
+      ansible.builtin.include_role:
+        name: "{{ _role_dir }}"
+        tasks_from: intent.yml
+        public: true
+
+    - name: Point the outputs at the test directory
+      ansible.builtin.set_fact:
+        osbuild_output_dir: "{{ _out_dir }}"
+        osbuild_output_filename: "{{ osbuild_blueprint_name }}-{{ _git_commit }}.iso"
+        osbuild_release_commit: "{{ _git_commit }}"
+
+    - name: Create the output directory
+      ansible.builtin.file:
+        path: "{{ _out_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Load components
+      ansible.builtin.include_role:
+        name: "{{ _role_dir }}"
+        tasks_from: components.yml
+        public: true
+
+    - name: Prepare the audit policy and remote logging
+      ansible.builtin.include_role:
+        name: "{{ _role_dir }}"
+        tasks_from: hardening.yml
+        public: true
+
+    - name: Prepare the blueprint
+      ansible.builtin.include_role:
+        name: "{{ _role_dir }}"
+        tasks_from: blueprint.yml
+        public: true
+
+    - name: Read the rendered blueprint
+      ansible.builtin.slurp:
+        src: "{{ _out_dir }}/{{ osbuild_blueprint_name }}.toml"
+      register: _osbuild_test_blueprint
+
+    - name: Assert the hardened blueprint injects the audit policy files and the timer
+      vars:
+        _bp: "{{ _osbuild_test_blueprint.content | b64decode }}"
+        _paths: "{{ _osbuild_hardening_files | map(attribute='path') | list }}"
+      ansible.builtin.assert:
+        that:
+          - "'/etc/systemd/system/syncopated-audit-check.service' in _bp"
+          - "'/etc/systemd/system/syncopated-audit-check.timer' in _bp"
+          - "'/etc/xdg/autostart/syncopated-audit-notify.desktop' in _bp"
+          - "'/etc/audit/auditd.conf' in _bp"
+          - "'/etc/systemd/system/syncopated-audit-check.service' in _paths"
+          - "'/etc/systemd/system/syncopated-audit-check.timer' in _paths"
+          - "'/etc/xdg/autostart/syncopated-audit-notify.desktop' in _paths"
+          - "'/etc/audit/auditd.conf' in _paths"
+          - "'syncopated-audit-check.timer' in _osbuild_bp_services"
+        fail_msg: >-
+          The hardened blueprint is missing an audit policy file or the
+          audit-check timer. Rendered blueprint: {{ _out_dir }}/{{ osbuild_blueprint_name }}.toml
+          Files: {{ _paths | join(', ') }}
+          Services: {{ _osbuild_bp_services | join(', ') }}
+        success_msg: The hardened blueprint injects the audit policy files and the timer
+
+    - name: Clean up the output directory
+      ansible.builtin.file:
+        path: "{{ _out_dir }}"
+        state: absent
