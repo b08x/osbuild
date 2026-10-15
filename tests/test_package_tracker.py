@@ -96,7 +96,18 @@ def test_discover_targets_finds_every_components_dir(tree):
 
 def test_discover_targets_on_the_real_tree():
     targets = pt.discover_targets(ROOT)
-    assert {"rocky/10/x86_64", "rocky/9/x86_64", "almalinux/10/x86_64", "fedora/43/x86_64"} <= set(targets)
+    assert {"rocky/10/x86_64", "rocky/9/x86_64", "almalinux/10/x86_64",
+            "fedora/43/x86_64", "fedora/44/x86_64"} <= set(targets)
+
+
+def test_repo_profile_fedora_44_mirrors_fedora_43():
+    """ISS-004: the fedora/44 base repos point at the 44 tree and updates."""
+    profile = pt.repo_profile("fedora/44/x86_64")
+    ids = [repo_id for repo_id, _ in profile]
+    assert ids == ["fedora", "fedora-updates", "copr-syncopated"]
+    assert all("/44/" in url for repo_id, url in profile if repo_id.startswith("fedora"))
+    assert "fedora-44-x86_64" in profile[-1][1]
+    assert "fedora/44" in pt.BASE_REPOS
 
 
 def test_missing_target_exits_2_and_lists_targets(tree, capsys):

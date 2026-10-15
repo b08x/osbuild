@@ -52,7 +52,7 @@ def errors_for(intent):
     (lambda i: i["disk"].update(tmp="ramdisk"), "disk.tmp"),
     (lambda i: i["disk"].update(serial="bad serial"), "disk.serial"),
     (lambda i: i["disk"].update(passphrase="secret"), "disk"),
-    (lambda i: i.update(distro="almalinux-10.2"), "distro"),   # hardening needs rocky-10
+    (lambda i: i.update(distro="fedora-43"), "distro"),   # hardening needs an EL 10 target
     (lambda i: i.update(distro="rocky-10"), "distro"),
     (lambda i: i.update(hostname="Bad_Host"), "hostname"),
     (lambda i: i["components"].append("openscap-hipaa"), "components.14"),

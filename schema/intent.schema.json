@@ -177,7 +177,7 @@
         "required": ["hardening"]
       },
       "then": {
-        "properties": {"distro": {"pattern": "^rocky-10\\.[0-9]+$"}}
+        "properties": {"distro": {"pattern": "^(rocky|almalinux)-10\\.[0-9]+$"}}
       }
     }
   ]

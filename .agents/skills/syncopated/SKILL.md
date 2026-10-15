@@ -42,7 +42,7 @@ Resolve these, in priority order:
   - *bootc OS image* → playbook, `osbuild_build_bootc: true` (Rocky bootc is unverified, say so).
   - Installer ISO → intent. VM image (`qcow2`) → playbook.
 - **Distro + version** as `image-builder list` names it (`rocky-10.2`,
-  `almalinux-10.2`, `fedora-43`; not `rocky-10`). Hardening needs `rocky-10.x`.
+  `almalinux-10.2`, `fedora-43`; not `rocky-10`). Hardening needs `rocky-10.x` or `almalinux-10.x`.
 - **Hardware/stack** (NVIDIA/CUDA, Intel oneAPI, audio, desktop) → components.
 - **ISO only:** hardening profile (`none`, `cis-l2-workstation`, `pci-dss`,
   `hipaa`), disk size in GiB (a "512 GB" disk is 476 GiB, "1 TB" is 931 GiB —
