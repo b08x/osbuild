@@ -357,7 +357,6 @@ Volume sizing (see [Layout](#layout)): `osbuild_kickstart_reserve_max_gib` (`64`
 | `osbuild_work_dir` | `/var/lib/osbuild-composer` | Free space is checked on its parent filesystem |
 | `osbuild_min_disk_space` | `50` | GB that must be free there, or the play fails |
 | `osbuild_gpgkey_cache_dir` | `<work_dir>/gpgkeys` | Cache for repository GPG keys |
-| `osbuild_repo_config_template` | `<distro>-<major>.json.j2` | Not read by any task (the `templates/etc/osbuild-composer/repositories/` files are not deployed); candidate for removal |
 
 ### bootc only
 
@@ -852,27 +851,34 @@ builder2.example.com
 
 ### Custom Repository Sources
 
-Add your own repositories:
+Repositories reach the build through the URL list the role depsolves
+with, never through per-source TOML files:
 
-1. Create a source TOML file in `files/fedora-43/x86_64/sources/my-repo.toml`:
-
-```toml
-id = "my-custom-repo"
-name = "My Custom Repository"
-type = "yum-baseurl"
-url = "https://example.com/repo"
-check_gpg = true
-gpgkeys = ["https://example.com/RPM-GPG-KEY"]
-```
-
-1. Reference it in your playbook:
+- For a package that belongs to a component, add the repository URL to
+  that component's `repo_urls` in
+  `files/<distro>/<major>/<arch>/components/<name>.yml`. Every intent
+  that selects the component depsolves against it.
+- For a repository shared across components or targets, add an entry to
+  the `osbuild_repo` dictionary in `vars/<Distro>.yml` (with `metalink`
+  or `baseurl`) and list its key in `osbuild_sources` in your playbook.
 
 ```yaml
+# playbooks/my-playbook.yml
 vars:
   osbuild_sources:
     - rpmfusion-free
     - my-custom-repo
 ```
+
+```yaml
+# roles/osbuild/vars/Fedora.yml, osbuild_repo dictionary
+my-custom-repo:
+  baseurl: "https://example.com/repo"
+```
+
+An installed system that should keep using the repository also needs a
+`[[customizations.repositories]]` entry (component fragment or frame),
+which writes the `.repo` file into the image.
 
 ### First-Login Splash (yadm dotfiles)
 

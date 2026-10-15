@@ -513,12 +513,6 @@ osbuild_output_filename: "{{ osbuild_blueprint_name }}-{{ osbuild_distro }}.iso"
 # build script loads the OCI archive into podman and applies this tag.
 osbuild_container_tag: "localhost/{{ osbuild_blueprint_name }}:latest"
 
-# Distro-specific osbuild-composer repository config template
-# Major-version based: the template tree is files/almalinux/10/... and
-# files/rocky/10/..., so a point-release osbuild_distro (almalinux-10.2,
-# rocky-10.2) must resolve to the major-only template name.
-osbuild_repo_config_template: "{{ ansible_distribution | lower }}-{{ _osbuild_distro_major_version }}.json.j2"
-
 # Keep build logs on failure
 # [COMPATIBILITY] Retained for backward compatibility.
 # Deprecated: composer-era log-retention behavior kept for backward compatibility.

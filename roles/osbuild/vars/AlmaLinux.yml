@@ -3,8 +3,8 @@
 # vars file for osbuild — AlmaLinux
 #
 # AlmaLinux uses CRB (CodeReady Builder) + EPEL instead of RPM Fusion.
-# Stock osbuild-composer repository configs ship in /etc/osbuild-composer/repositories/
-# with almalinux-release; we override only when customization is needed.
+# The stock osbuild-composer repository configs ship with almalinux-release;
+# this file only feeds the URL list the build depsolves with.
 #
 # GPG key strategy:
 #   - Prefer file:// URLs to /usr/share/distribution-gpg-keys/ when bundled
