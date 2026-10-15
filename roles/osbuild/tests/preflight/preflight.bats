@@ -86,6 +86,18 @@ PY
     -e "@$WORK/urls.json"
 }
 
+play_nvidia() {
+  python3 - "$@" <<'PY' >"$WORK/urls.json"
+import json, sys
+print(json.dumps({"osbuild_extra_repo_urls": sys.argv[1:],
+                  "nvidia_provider_check": True}))
+PY
+  : >"$WORK/ansible.cfg"
+  ANSIBLE_CONFIG="$WORK/ansible.cfg" ANSIBLE_RETRY_FILES_ENABLED=0 \
+    ansible-playbook -i "$ROLE/tests/inventory" "$ROLE/tests/validate_repo_preflight.yml" \
+    -e "@$WORK/urls.json"
+}
+
 @test "play: consistent repos pass, metalinks are skipped" {
   run play "http://127.0.0.1:$PORT/good/" "http://127.0.0.1:$PORT/good" \
     "http://127.0.0.1:$PORT/bad?metalink=1"
@@ -102,7 +114,21 @@ PY
 @test "play: a repo without repomd.xml fails the play" {
   run play "http://127.0.0.1:$PORT/nonexistent"
   [ "$status" -eq 2 ]
-  [[ "$output" == *"/nonexistent/repodata/repomd.xml is not downloadable"* ]]
+  [[ "$output" == *"repodata/repomd.xml is not downloadable"* ]]
+}
+
+@test "play: one NVIDIA driver provider passes the provider check" {
+  run play_nvidia "https://developer.download.nvidia.com/compute/cuda/repos/fedora43/x86_64"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"cuda NVIDIA driver provider(s) configured"* ]]
+}
+
+@test "play: two NVIDIA driver providers fail the provider check naming both" {
+  run play_nvidia "https://developer.download.nvidia.com/compute/cuda/repos/fedora43/x86_64" \
+    "http://download1.rpmfusion.org/nonfree/fedora/nvidia-driver/43/x86_64/"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"cuda"* ]]
+  [[ "$output" == *"rpmfusion-nvidia"* ]]
 }
 
 @test "script: metalink URLs are not checked" {

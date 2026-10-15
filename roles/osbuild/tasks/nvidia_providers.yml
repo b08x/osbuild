@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT-0
+---
+# NVIDIA driver provider mutual exclusion (US-ISS-002)
+#
+# The NVIDIA driver ecosystem ships from four incompatible providers: the
+# CUDA repository, the negativo17 driver repository, the negativo17 LTS
+# driver repository, and RPM Fusion nonfree. Two providers in the same
+# depsolve offer conflicting kmod/driver packages and the image build
+# fails deep in librepo with package conflicts. This check classifies the
+# resolved extra-repository URL list and fails the play before anything
+# is written when more than one distinct provider is present.
+#
+# Only osbuild_extra_repo_urls is inspected: repository files written
+# into the image by a component's %post (e.g. the RPM Fusion repo file
+# the Fedora nvidia component writes) do not reach depsolve and are not
+# counted. The check is unconditionally imported, so
+# osbuild_repo_preflight: false does not skip it.
+
+- name: Classify the extra repositories by NVIDIA driver provider
+  ansible.builtin.set_fact:
+    _osbuild_nvidia_providers: >-
+      {%- set ns = namespace(found={}) -%}
+      {%- for url in osbuild_extra_repo_urls | default([]) -%}
+      {%-   set provider = none -%}
+      {%-   if url is search('developer\.download\.nvidia\.com/compute/cuda') -%}
+      {%-     set provider = 'cuda' -%}
+      {%-   elif url is search('fedora-nvidia-lts') -%}
+      {%-     set provider = 'negativo17-lts' -%}
+      {%-   elif url is search('negativo17\.org/.*fedora-nvidia(?!-lts)') -%}
+      {%-     set provider = 'negativo17' -%}
+      {%-   elif url is search('rpmfusion\.org/nonfree/.*/nvidia-driver') -%}
+      {%-     set provider = 'rpmfusion-nvidia' -%}
+      {%-   endif -%}
+      {%-   if provider -%}
+      {%-     set ns.found = ns.found | combine({provider: ns.found.get(provider, []) + [url]}) -%}
+      {%-   endif -%}
+      {%- endfor -%}
+      {{ ns.found }}
+
+- name: Assert at most one NVIDIA driver provider is configured
+  ansible.builtin.assert:
+    that:
+      - _osbuild_nvidia_providers | length | int <= 1
+    fail_msg: >-
+      {{ _osbuild_nvidia_providers | length }} NVIDIA driver providers are
+      configured; at most one is allowed.
+      {% for provider, urls in _osbuild_nvidia_providers.items() %}
+      - {{ provider }}: {{ urls | join(', ') }}
+      {% endfor %}
+      Pick one provider and remove the other URLs from the component
+      list (or osbuild_extra_repo_urls).
+    success_msg: >-
+      {{ _osbuild_nvidia_providers.keys() | list | join(', ') if _osbuild_nvidia_providers else 'no' }}
+      NVIDIA driver provider(s) configured
