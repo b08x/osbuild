@@ -17,7 +17,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "roles" / "osbuild" / "files" / "scripts" / "syncopated-scan.sh"
-COMPONENTS = ROOT / "roles" / "osbuild" / "files" / "rocky" / "10" / "x86_64" / "components"
+# Both EL 10 targets carry the same rule lists; the benchmark data stream
+# is the host's RHEL content, whose rule ids the AlmaLinux content shares.
+TARGETS = ["rocky/10", "almalinux/10"]
 CONTENT = Path("/usr/share/xml/scap/ssg/content")
 DATASTREAM = next((CONTENT / f for f in ("ssg-rhel10-ds.xml", "ssg-rhel9-ds.xml") if (CONTENT / f).is_file()), None)
 XCCDF = "{http://checklists.nist.gov/xccdf/1.2}"
@@ -28,8 +30,9 @@ RHEL10_ONLY = {"service_systemd-journal-upload_enabled"}
 needs_content = pytest.mark.skipif(DATASTREAM is None, reason="no ssg-rhel10/9 data stream installed")
 
 
-def unselected(profile):
-    return yaml.safe_load((COMPONENTS / f"openscap-{profile}.yml").read_text())["openscap_unselected"]
+def unselected(profile, target="rocky/10"):
+    components = ROOT / "roles" / "osbuild" / "files" / target / "x86_64" / "components"
+    return yaml.safe_load((components / f"openscap-{profile}.yml").read_text())["openscap_unselected"]
 
 
 @pytest.fixture(scope="module")
@@ -44,21 +47,23 @@ def benchmark():
 
 
 @needs_content
+@pytest.mark.parametrize("target", TARGETS)
 @pytest.mark.parametrize("profile", ["cis-l2-workstation", "pci-dss", "hipaa"])
-def test_every_unselected_rule_exists(benchmark, profile):
+def test_every_unselected_rule_exists(benchmark, profile, target):
     rules, _ = benchmark
-    missing = set(unselected(profile)) - rules
+    missing = set(unselected(profile, target)) - rules
     if DATASTREAM.name == "ssg-rhel9-ds.xml":
         missing -= RHEL10_ONLY
     assert not missing
 
 
 @needs_content
+@pytest.mark.parametrize("target", TARGETS)
 @pytest.mark.parametrize("profile,stock", [("cis-l2-workstation", "cis_workstation_l2"), ("pci-dss", "pci-dss"),
                                            ("hipaa", "hipaa")])
-def test_tailoring_removes_every_selected_halt_or_retention_rule(benchmark, profile, stock):
+def test_tailoring_removes_every_selected_halt_or_retention_rule(benchmark, profile, stock, target):
     _, profiles = benchmark
-    selected = profiles[stock] - set(unselected(profile))
+    selected = profiles[stock] - set(unselected(profile, target))
     left = {r for r in selected if r.startswith("auditd_data_") and re.search(
         r"_action(_stig)?$|max_log_file|num_logs|space_left", r)}
     assert not left, f"{stock} still selects {left}"

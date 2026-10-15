@@ -390,6 +390,24 @@ def test_tailoring_unselects_the_audit_deviations(generated, example):
     assert g.customizations["openscap"]["datastream"].endswith("ssg-rhel10-ds.xml")
 
 
+@pytest.mark.parametrize("hardening,profile_id", [
+    ("cis-l2-workstation", "xccdf_org.ssgproject.content_profile_cis_workstation_l2"),
+    ("hipaa", "xccdf_org.ssgproject.content_profile_hipaa"),
+    ("pci-dss", "xccdf_org.ssgproject.content_profile_pci-dss"),
+])
+def test_almalinux_10_hardening_selects_the_matching_profile(tmp_path, hardening, profile_id):
+    """ISS-004: AlmaLinux 10 reaches parity with Rocky 10 hardening."""
+    intent = load_intent(ROOT / "profiles" / "examples" / "almalinux-10-2-workstation.yml")
+    intent["hardening"] = hardening
+    g = generate_intent(intent, tmp_path)
+    assert g.customizations["openscap"]["profile_id"] == profile_id
+    # AlmaLinux ships its own content, not the RHEL data stream.
+    assert g.customizations["openscap"]["datastream"].endswith("ssg-almalinux10-ds.xml")
+    scan = g.file("/etc/sysconfig/syncopated-scan")["data"]
+    assert f"PROFILE={profile_id}" in scan
+    assert "ssg-almalinux10-ds.xml" in scan
+
+
 @pytest.mark.parametrize("example", HARDENED)
 def test_no_post_override_of_audit_settings(generated, example):
     ks = generated[example].kickstart
