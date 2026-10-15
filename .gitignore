@@ -33,6 +33,9 @@ output/
 /profiles/*
 !/profiles/examples/
 
+# oh-my-mermaid architecture docs
+.omm/
+
 # Build-selection snapshots are generated artifacts; keep the directory only.
 /build-selections/*
 !/build-selections/.gitkeep
