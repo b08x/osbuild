@@ -304,7 +304,7 @@ def test_tmpfs_tmp_is_an_fstab_line(generated):
 def test_too_small_declared_disk_fails_at_generation(tmp_path):
     intent = cis_intent()
     intent["disk"]["size_gib"] = 120
-    with pytest.raises(RuntimeError, match=r"disk.size_gib=120 is too small for the compliant layout; it needs at least \d+ GiB"):
+    with pytest.raises(RuntimeError, match=r"disk.size_gib=120 is too small for the compliant layout; it needs at least \d+\s+GiB"):
         generate_intent(intent, tmp_path)
 
 
