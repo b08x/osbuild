@@ -1,0 +1,386 @@
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 58%]
+.................................................ssssFF..FF.......FFFFFF [ 77%]
+......s................................................................. [ 97%]
+..........s                                                              [100%]
+=================================== FAILURES ===================================
+_ test_example_depsolves_and_carries_the_tailoring[almalinux-10-2-workstation-nvidia] _
+
+generated = {'almalinux-10-2-workstation-nvidia': <intent_helpers.Generated object at 0x7f058d2dc6e0>, 'almalinux-10-2-workstation...Generated object at 0x7f058d3a7890>, 'fedora-43-workstation': <intent_helpers.Generated object at 0x7f058d363e10>, ...}
+example = 'almalinux-10-2-workstation-nvidia'
+tmp_path = PosixPath('/tmp/pytest-of-b08x/pytest-45/test_example_depsolves_and_car0')
+
+    @pytest.mark.parametrize("example", [p.stem for p in EXAMPLES])
+    def test_example_depsolves_and_carries_the_tailoring(generated, example, tmp_path):
+        g = generated[example]
+>       doc = manifest(g, tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_manifest.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+g = <intent_helpers.Generated object at 0x7f058d2dc6e0>
+tmp_path = PosixPath('/tmp/pytest-of-b08x/pytest-45/test_example_depsolves_and_car0')
+
+    def manifest(g, tmp_path):
+        intent = load_intent(next(p for p in EXAMPLES if p.stem == g.name))
+        image_type = "minimal-installer" if intent["distro"].startswith("fedora-") else "image-installer"
+        cmd = [IMAGE_BUILDER, "manifest", image_type, "--distro", intent["distro"], "--arch", intent["arch"],
+               "--blueprint", str(g.toml_path)]
+        for url in g.report["extra_repo_urls"]:
+            cmd += ["--extra-repo", url]
+        run = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp_path, timeout=1800)
+>       assert run.returncode == 0, run.stderr[-4000:]
+E       AssertionError: -jack-audio-connection-kit-devel, pipewire-jack-audio-connection-kit-libs, pipewire-pulseaudio, pipewire-utils, pulseaudio-utils, wireplumber, ffmpeg, x264, x265, google-chrome-stable, code, intel-media-driver, intel-audio-firmware, intel-gmmlib, intel-gpu-firmware, intel-vpl-gpu-rt, intel-vsc-firmware, @development, @rpm-development-tools, bats, btrfs-progs-devel, cargo, chromium-headless, gcc, gcc-c++, golang, lm_sensors-devel, postgresql-server, postgresql-contrib, pgvector, ruby-devel, jupyterlab, python3-jupyter-server, python3-jupyter-events, python3-jupyter-core, python3-jupyterlab-server, python3-jupyterlab_pygments, python3-ipykernel, python3-nbconvert, pykickstart, @container-management, distrobox, ipxe-roms-qemu, libvirt-daemon, nbd, podman, podman-compose, podman-docker, qemu-kvm, virt-install, @virtualization-host-environment, virt-viewer, cockpit, cockpit-bridge, cockpit-machines, cockpit-podman, cockpit-packagekit, cockpit-storaged, cockpit-ws, cockpit-ws-selinux, nvidia-driver, nvidia-driver-cuda, nvidia-driver-cuda-libs, nvidia-driver-libs, nvidia-gpu-firmware, nvidia-persistenced, nvidia-settings, nvtop, cuda-toolkit, nvidia-container-toolkit, cpulimit, gitflow, input-remapper, inxi, vips-devel, yadm, yaru-theme, ydotool: 
+E          Problem 1: conflicting requests
+E           - nothing provides (python3.12dist(pygments) < 3~~ with python3.12dist(pygments) >= 2.13) needed by python3-rich-14.3.0-1.el10_3.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 2: conflicting requests
+E           - nothing provides python3.12dist(babel) >= 2.10 needed by python3-jupyterlab-server-2.27.3-4.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 3: conflicting requests
+E           - nothing provides (python3dist(pygments) >= 2.4.1 with python3dist(pygments) < 3) needed by python3-jupyterlab_pygments-0.3.0-8.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 4: conflicting requests
+E           - nothing provides python3.12dist(pygments) >= 2.4.1 needed by python3-nbconvert-7.16.4-7.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 5: conflicting requests
+E           - nothing provides pkgconfig(libopenjp2) >= 2.4 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+E           - nothing provides pkgconfig(OpenEXR) >= 1.2.2 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+E           - nothing provides pkgconfig(libexif) >= 0.6 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+E          Problem 6: package python3-jupyter-server-2.15.0-3.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires python3.12dist(nbconvert) >= 6.4.4, but none of the providers can be installed
+E           - conflicting requests
+E           - nothing provides python3.12dist(pygments) >= 2.4.1 needed by python3-nbconvert-7.16.4-7.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 7: package jupyterlab-4.4.9-1.el10_2.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires (python3.12dist(jupyterlab-server) < 3~~ with python3.12dist(jupyterlab-server) >= 2.27.1), but none of the providers can be installed
+E           - conflicting requests
+E           - nothing provides python3.12dist(babel) >= 2.10 needed by python3-jupyterlab-server-2.27.3-4.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 8: package python3-ipykernel-6.29.3-11.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires python3.12dist(ipython) >= 7.23.1, but none of the providers can be installed
+E           - conflicting requests
+E           - nothing provides python3.12dist(pygments) >= 2.4 needed by python3-ipython-8.32.0-5.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/image-builder', 'manifest', 'image-installer', '--distro', 'almalinux-10.2', '--arch'...ded by python3-ipython-8.32.0-5.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce\n').returncode
+
+tests/test_manifest.py:41: AssertionError
+_ test_example_depsolves_and_carries_the_tailoring[almalinux-10-2-workstation] _
+
+generated = {'almalinux-10-2-workstation-nvidia': <intent_helpers.Generated object at 0x7f058d2dc6e0>, 'almalinux-10-2-workstation...Generated object at 0x7f058d3a7890>, 'fedora-43-workstation': <intent_helpers.Generated object at 0x7f058d363e10>, ...}
+example = 'almalinux-10-2-workstation'
+tmp_path = PosixPath('/tmp/pytest-of-b08x/pytest-45/test_example_depsolves_and_car1')
+
+    @pytest.mark.parametrize("example", [p.stem for p in EXAMPLES])
+    def test_example_depsolves_and_carries_the_tailoring(generated, example, tmp_path):
+        g = generated[example]
+>       doc = manifest(g, tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_manifest.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+g = <intent_helpers.Generated object at 0x7f058e05fed0>
+tmp_path = PosixPath('/tmp/pytest-of-b08x/pytest-45/test_example_depsolves_and_car1')
+
+    def manifest(g, tmp_path):
+        intent = load_intent(next(p for p in EXAMPLES if p.stem == g.name))
+        image_type = "minimal-installer" if intent["distro"].startswith("fedora-") else "image-installer"
+        cmd = [IMAGE_BUILDER, "manifest", image_type, "--distro", intent["distro"], "--arch", intent["arch"],
+               "--blueprint", str(g.toml_path)]
+        for url in g.report["extra_repo_urls"]:
+            cmd += ["--extra-repo", url]
+        run = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp_path, timeout=1800)
+>       assert run.returncode == 0, run.stderr[-4000:]
+E       AssertionError: 35-p052-fonts, urw-base35-standard-symbols-ps-fonts, urw-base35-z003-fonts, alsa-lib-devel, alsa-utils, pavucontrol, pipewire, pipewire-alsa, pipewire-devel, pipewire-gstreamer, pipewire-jack-audio-connection-kit-devel, pipewire-jack-audio-connection-kit-libs, pipewire-pulseaudio, pipewire-utils, pulseaudio-utils, wireplumber, ffmpeg, x264, x265, google-chrome-stable, code, intel-media-driver, intel-audio-firmware, intel-gmmlib, intel-gpu-firmware, intel-vpl-gpu-rt, intel-vsc-firmware, @development, @rpm-development-tools, bats, btrfs-progs-devel, cargo, chromium-headless, gcc, gcc-c++, golang, lm_sensors-devel, postgresql-server, postgresql-contrib, pgvector, ruby-devel, jupyterlab, python3-jupyter-server, python3-jupyter-events, python3-jupyter-core, python3-jupyterlab-server, python3-jupyterlab_pygments, python3-ipykernel, python3-nbconvert, pykickstart, @container-management, distrobox, ipxe-roms-qemu, libvirt-daemon, nbd, podman, podman-compose, podman-docker, qemu-kvm, virt-install, @virtualization-host-environment, virt-viewer, cockpit, cockpit-bridge, cockpit-machines, cockpit-podman, cockpit-packagekit, cockpit-storaged, cockpit-ws, cockpit-ws-selinux, cpulimit, gitflow, input-remapper, inxi, vips-devel, yadm, yaru-theme, ydotool: 
+E          Problem 1: conflicting requests
+E           - nothing provides (python3.12dist(pygments) < 3~~ with python3.12dist(pygments) >= 2.13) needed by python3-rich-14.3.0-1.el10_3.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 2: conflicting requests
+E           - nothing provides python3.12dist(babel) >= 2.10 needed by python3-jupyterlab-server-2.27.3-4.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 3: conflicting requests
+E           - nothing provides (python3dist(pygments) >= 2.4.1 with python3dist(pygments) < 3) needed by python3-jupyterlab_pygments-0.3.0-8.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 4: conflicting requests
+E           - nothing provides python3.12dist(pygments) >= 2.4.1 needed by python3-nbconvert-7.16.4-7.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 5: conflicting requests
+E           - nothing provides pkgconfig(libopenjp2) >= 2.4 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+E           - nothing provides pkgconfig(OpenEXR) >= 1.2.2 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+E           - nothing provides pkgconfig(libexif) >= 0.6 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+E          Problem 6: package python3-jupyter-server-2.15.0-3.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires python3.12dist(nbconvert) >= 6.4.4, but none of the providers can be installed
+E           - conflicting requests
+E           - nothing provides python3.12dist(pygments) >= 2.4.1 needed by python3-nbconvert-7.16.4-7.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 7: package jupyterlab-4.4.9-1.el10_2.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires (python3.12dist(jupyterlab-server) < 3~~ with python3.12dist(jupyterlab-server) >= 2.27.1), but none of the providers can be installed
+E           - conflicting requests
+E           - nothing provides python3.12dist(babel) >= 2.10 needed by python3-jupyterlab-server-2.27.3-4.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E          Problem 8: package python3-ipykernel-6.29.3-11.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires python3.12dist(ipython) >= 7.23.1, but none of the providers can be installed
+E           - conflicting requests
+E           - nothing provides python3.12dist(pygments) >= 2.4 needed by python3-ipython-8.32.0-5.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/image-builder', 'manifest', 'image-installer', '--distro', 'almalinux-10.2', '--arch'...ded by python3-ipython-8.32.0-5.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce\n').returncode
+
+tests/test_manifest.py:41: AssertionError
+_ test_example_depsolves_and_carries_the_tailoring[fedora-44-workstation-nvidia] _
+
+generated = {'almalinux-10-2-workstation-nvidia': <intent_helpers.Generated object at 0x7f058d2dc6e0>, 'almalinux-10-2-workstation...Generated object at 0x7f058d3a7890>, 'fedora-43-workstation': <intent_helpers.Generated object at 0x7f058d363e10>, ...}
+example = 'fedora-44-workstation-nvidia'
+tmp_path = PosixPath('/tmp/pytest-of-b08x/pytest-45/test_example_depsolves_and_car4')
+
+    @pytest.mark.parametrize("example", [p.stem for p in EXAMPLES])
+    def test_example_depsolves_and_carries_the_tailoring(generated, example, tmp_path):
+        g = generated[example]
+>       doc = manifest(g, tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_manifest.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+g = <intent_helpers.Generated object at 0x7f058d180180>
+tmp_path = PosixPath('/tmp/pytest-of-b08x/pytest-45/test_example_depsolves_and_car4')
+
+    def manifest(g, tmp_path):
+        intent = load_intent(next(p for p in EXAMPLES if p.stem == g.name))
+        image_type = "minimal-installer" if intent["distro"].startswith("fedora-") else "image-installer"
+        cmd = [IMAGE_BUILDER, "manifest", image_type, "--distro", intent["distro"], "--arch", intent["arch"],
+               "--blueprint", str(g.toml_path)]
+        for url in g.report["extra_repo_urls"]:
+            cmd += ["--extra-repo", url]
+        run = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp_path, timeout=1800)
+>       assert run.returncode == 0, run.stderr[-4000:]
+E       AssertionError: -vf-fonts, google-noto-serif-kannada-vf-fonts, google-noto-serif-khmer-vf-fonts, google-noto-serif-lao-vf-fonts, google-noto-serif-oriya-vf-fonts, google-noto-serif-sinhala-vf-fonts, google-noto-serif-tamil-vf-fonts, google-noto-serif-telugu-vf-fonts, google-noto-serif-thai-vf-fonts, google-noto-serif-vf-fonts, gnu-free-mono-fonts, gnu-free-sans-fonts, gnu-free-serif-fonts, google-noto-emoji-fonts, fontawesome-fonts-all, fira-code-fonts, jetbrains-mono-fonts, liberation-fonts-all, urw-base35-bookman-fonts, urw-base35-c059-fonts, urw-base35-d050000l-fonts, urw-base35-fonts, urw-base35-fonts-common, urw-base35-gothic-fonts, urw-base35-nimbus-mono-ps-fonts, urw-base35-nimbus-roman-fonts, urw-base35-nimbus-sans-fonts, urw-base35-p052-fonts, urw-base35-standard-symbols-ps-fonts, urw-base35-z003-fonts, material-icons-fonts, alsa-lib-devel, alsa-utils, pavucontrol, pipewire, pipewire-alsa, pipewire-devel, pipewire-gstreamer, pipewire-jack-audio-connection-kit-devel, pipewire-jack-audio-connection-kit-libs, pipewire-pulseaudio, pipewire-utils, pulseaudio-utils, wireplumber, ffmpeg, x264, x265, obs-studio, google-chrome-stable, code, intel-audio-firmware, intel-gmmlib, intel-gpu-firmware, intel-vpl-gpu-rt, intel-vsc-firmware, intel-mediasdk, intel-qpl, libva-intel-media-driver, @rpm-development-tools, bats, btrfs-progs-devel, cargo, chromium-headless, gcc, gcc-c++, golang, lm_sensors-devel, ruby-devel, @c-development, @development-tools, du-dust, gitui, postgresql16-contrib, postgresql16-pgvector, vips-devel, pykickstart, @container-management, distrobox, ipxe-roms-qemu, libvirt-daemon, nbd, podman, podman-compose, podman-docker, qemu-kvm, virt-install, virt-viewer, ipxe-roms, virt-manager, cockpit, cockpit-bridge, cockpit-machines, cockpit-podman, cockpit-packagekit, cockpit-storaged, cockpit-ws, cockpit-ws-selinux, cockpit-networkmanager, cockpit-sosreport, dunst, foot, grim, imv, kanshi, playerctl, slurp, sway, sway-config-fedora, sway-contrib, sway-systemd, sway-wallpapers, swaybg, swayidle, swaylock, waybar, wev, wlr-randr, wlsunset, wofi, xdg-desktop-portal-wlr, ydotool, nvidia-driver, nvidia-driver-cuda, nvidia-driver-cuda-libs, nvidia-driver-libs, nvidia-gpu-firmware, nvidia-persistenced, nvidia-settings, nvtop, cuda-toolkit, nvidia-container-toolkit: 
+E          Problem 1: package x264-0.165-5.20250608gitb35605ac.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e requires ffmpeg-libs(x86-64), but none of the providers can be installed
+E           - package ffmpeg-libs-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e conflicts with libavcodec-free provided by libavcodec-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+E           - package ffmpeg-libs-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 conflicts with libavcodec-free provided by libavcodec-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+E           - conflicting requests
+E          Problem 2: conflicting requests
+E           - package ffmpeg-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e requires ffmpeg-libs(x86-64) = 8.0.1-6.fc44, but none of the providers can be installed
+E           - package ffmpeg-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 requires ffmpeg-libs(x86-64) = 8.1.3-1.fc44, but none of the providers can be installed
+E           - package ffmpeg-libs-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e conflicts with libavutil-free provided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+E           - package ffmpeg-libs-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 conflicts with libavutil-free provided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/image-builder', 'manifest', 'minimal-installer', '--distro', 'fedora-44', '--arch', '...rovided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662\n').returncode
+
+tests/test_manifest.py:41: AssertionError
+___ test_example_depsolves_and_carries_the_tailoring[fedora-44-workstation] ____
+
+generated = {'almalinux-10-2-workstation-nvidia': <intent_helpers.Generated object at 0x7f058d2dc6e0>, 'almalinux-10-2-workstation...Generated object at 0x7f058d3a7890>, 'fedora-43-workstation': <intent_helpers.Generated object at 0x7f058d363e10>, ...}
+example = 'fedora-44-workstation'
+tmp_path = PosixPath('/tmp/pytest-of-b08x/pytest-45/test_example_depsolves_and_car5')
+
+    @pytest.mark.parametrize("example", [p.stem for p in EXAMPLES])
+    def test_example_depsolves_and_carries_the_tailoring(generated, example, tmp_path):
+        g = generated[example]
+>       doc = manifest(g, tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_manifest.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+g = <intent_helpers.Generated object at 0x7f058d3cf410>
+tmp_path = PosixPath('/tmp/pytest-of-b08x/pytest-45/test_example_depsolves_and_car5')
+
+    def manifest(g, tmp_path):
+        intent = load_intent(next(p for p in EXAMPLES if p.stem == g.name))
+        image_type = "minimal-installer" if intent["distro"].startswith("fedora-") else "image-installer"
+        cmd = [IMAGE_BUILDER, "manifest", image_type, "--distro", intent["distro"], "--arch", intent["arch"],
+               "--blueprint", str(g.toml_path)]
+        for url in g.report["extra_repo_urls"]:
+            cmd += ["--extra-repo", url]
+        run = subprocess.run(cmd, capture_output=True, text=True, cwd=tmp_path, timeout=1800)
+>       assert run.returncode == 0, run.stderr[-4000:]
+E       AssertionError: ari-vf-fonts, google-noto-serif-ethiopic-vf-fonts, google-noto-serif-georgian-vf-fonts, google-noto-serif-gujarati-vf-fonts, google-noto-serif-gurmukhi-vf-fonts, google-noto-serif-hebrew-vf-fonts, google-noto-serif-kannada-vf-fonts, google-noto-serif-khmer-vf-fonts, google-noto-serif-lao-vf-fonts, google-noto-serif-oriya-vf-fonts, google-noto-serif-sinhala-vf-fonts, google-noto-serif-tamil-vf-fonts, google-noto-serif-telugu-vf-fonts, google-noto-serif-thai-vf-fonts, google-noto-serif-vf-fonts, gnu-free-mono-fonts, gnu-free-sans-fonts, gnu-free-serif-fonts, google-noto-emoji-fonts, fontawesome-fonts-all, fira-code-fonts, jetbrains-mono-fonts, liberation-fonts-all, urw-base35-bookman-fonts, urw-base35-c059-fonts, urw-base35-d050000l-fonts, urw-base35-fonts, urw-base35-fonts-common, urw-base35-gothic-fonts, urw-base35-nimbus-mono-ps-fonts, urw-base35-nimbus-roman-fonts, urw-base35-nimbus-sans-fonts, urw-base35-p052-fonts, urw-base35-standard-symbols-ps-fonts, urw-base35-z003-fonts, material-icons-fonts, alsa-lib-devel, alsa-utils, pavucontrol, pipewire, pipewire-alsa, pipewire-devel, pipewire-gstreamer, pipewire-jack-audio-connection-kit-devel, pipewire-jack-audio-connection-kit-libs, pipewire-pulseaudio, pipewire-utils, pulseaudio-utils, wireplumber, ffmpeg, x264, x265, obs-studio, google-chrome-stable, code, intel-audio-firmware, intel-gmmlib, intel-gpu-firmware, intel-vpl-gpu-rt, intel-vsc-firmware, intel-mediasdk, intel-qpl, libva-intel-media-driver, @rpm-development-tools, bats, btrfs-progs-devel, cargo, chromium-headless, gcc, gcc-c++, golang, lm_sensors-devel, ruby-devel, @c-development, @development-tools, du-dust, gitui, postgresql16-contrib, postgresql16-pgvector, vips-devel, pykickstart, @container-management, distrobox, ipxe-roms-qemu, libvirt-daemon, nbd, podman, podman-compose, podman-docker, qemu-kvm, virt-install, virt-viewer, ipxe-roms, virt-manager, cockpit, cockpit-bridge, cockpit-machines, cockpit-podman, cockpit-packagekit, cockpit-storaged, cockpit-ws, cockpit-ws-selinux, cockpit-networkmanager, cockpit-sosreport, dunst, foot, grim, imv, kanshi, playerctl, slurp, sway, sway-config-fedora, sway-contrib, sway-systemd, sway-wallpapers, swaybg, swayidle, swaylock, waybar, wev, wlr-randr, wlsunset, wofi, xdg-desktop-portal-wlr, ydotool: 
+E          Problem 1: package x264-0.165-5.20250608gitb35605ac.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e requires ffmpeg-libs(x86-64), but none of the providers can be installed
+E           - package ffmpeg-libs-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e conflicts with libavcodec-free provided by libavcodec-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+E           - package ffmpeg-libs-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 conflicts with libavcodec-free provided by libavcodec-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+E           - conflicting requests
+E          Problem 2: conflicting requests
+E           - package ffmpeg-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e requires ffmpeg-libs(x86-64) = 8.0.1-6.fc44, but none of the providers can be installed
+E           - package ffmpeg-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 requires ffmpeg-libs(x86-64) = 8.1.3-1.fc44, but none of the providers can be installed
+E           - package ffmpeg-libs-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e conflicts with libavutil-free provided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+E           - package ffmpeg-libs-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 conflicts with libavutil-free provided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/image-builder', 'manifest', 'minimal-installer', '--distro', 'fedora-44', '--arch', '...rovided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662\n').returncode
+
+tests/test_manifest.py:41: AssertionError
+________ test_every_unselected_rule_exists[cis-l2-workstation-rocky/10] ________
+
+benchmark = ({'account_disable_post_pw_expiration', 'account_password_pam_faillock_password_auth', 'account_password_pam_faillock_...credit', 'accounts_password_pam_minclass', 'accounts_password_pam_minlen', 'accounts_password_pam_ocredit', ...}, ...})
+profile = 'cis-l2-workstation', target = 'rocky/10'
+
+    @needs_content
+    @pytest.mark.parametrize("target", TARGETS)
+    @pytest.mark.parametrize("profile", ["cis-l2-workstation", "pci-dss", "hipaa"])
+    def test_every_unselected_rule_exists(benchmark, profile, target):
+        rules, _ = benchmark
+        missing = set(unselected(profile, target)) - rules
+        if DATASTREAM.name == "ssg-rhel9-ds.xml":
+            missing -= RHEL10_ONLY
+>       assert not missing
+E       AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+
+tests/test_openscap_tailoring.py:57: AssertionError
+______ test_every_unselected_rule_exists[cis-l2-workstation-almalinux/10] ______
+
+benchmark = ({'account_disable_post_pw_expiration', 'account_password_pam_faillock_password_auth', 'account_password_pam_faillock_...credit', 'accounts_password_pam_minclass', 'accounts_password_pam_minlen', 'accounts_password_pam_ocredit', ...}, ...})
+profile = 'cis-l2-workstation', target = 'almalinux/10'
+
+    @needs_content
+    @pytest.mark.parametrize("target", TARGETS)
+    @pytest.mark.parametrize("profile", ["cis-l2-workstation", "pci-dss", "hipaa"])
+    def test_every_unselected_rule_exists(benchmark, profile, target):
+        rules, _ = benchmark
+        missing = set(unselected(profile, target)) - rules
+        if DATASTREAM.name == "ssg-rhel9-ds.xml":
+            missing -= RHEL10_ONLY
+>       assert not missing
+E       AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+
+tests/test_openscap_tailoring.py:57: AssertionError
+_____________ test_every_unselected_rule_exists[pci-dss-rocky/10] ______________
+
+benchmark = ({'account_disable_post_pw_expiration', 'account_password_pam_faillock_password_auth', 'account_password_pam_faillock_...credit', 'accounts_password_pam_minclass', 'accounts_password_pam_minlen', 'accounts_password_pam_ocredit', ...}, ...})
+profile = 'pci-dss', target = 'rocky/10'
+
+    @needs_content
+    @pytest.mark.parametrize("target", TARGETS)
+    @pytest.mark.parametrize("profile", ["cis-l2-workstation", "pci-dss", "hipaa"])
+    def test_every_unselected_rule_exists(benchmark, profile, target):
+        rules, _ = benchmark
+        missing = set(unselected(profile, target)) - rules
+        if DATASTREAM.name == "ssg-rhel9-ds.xml":
+            missing -= RHEL10_ONLY
+>       assert not missing
+E       AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+
+tests/test_openscap_tailoring.py:57: AssertionError
+___________ test_every_unselected_rule_exists[pci-dss-almalinux/10] ____________
+
+benchmark = ({'account_disable_post_pw_expiration', 'account_password_pam_faillock_password_auth', 'account_password_pam_faillock_...credit', 'accounts_password_pam_minclass', 'accounts_password_pam_minlen', 'accounts_password_pam_ocredit', ...}, ...})
+profile = 'pci-dss', target = 'almalinux/10'
+
+    @needs_content
+    @pytest.mark.parametrize("target", TARGETS)
+    @pytest.mark.parametrize("profile", ["cis-l2-workstation", "pci-dss", "hipaa"])
+    def test_every_unselected_rule_exists(benchmark, profile, target):
+        rules, _ = benchmark
+        missing = set(unselected(profile, target)) - rules
+        if DATASTREAM.name == "ssg-rhel9-ds.xml":
+            missing -= RHEL10_ONLY
+>       assert not missing
+E       AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+
+tests/test_openscap_tailoring.py:57: AssertionError
+______________ test_every_unselected_rule_exists[hipaa-rocky/10] _______________
+
+benchmark = ({'account_disable_post_pw_expiration', 'account_password_pam_faillock_password_auth', 'account_password_pam_faillock_...credit', 'accounts_password_pam_minclass', 'accounts_password_pam_minlen', 'accounts_password_pam_ocredit', ...}, ...})
+profile = 'hipaa', target = 'rocky/10'
+
+    @needs_content
+    @pytest.mark.parametrize("target", TARGETS)
+    @pytest.mark.parametrize("profile", ["cis-l2-workstation", "pci-dss", "hipaa"])
+    def test_every_unselected_rule_exists(benchmark, profile, target):
+        rules, _ = benchmark
+        missing = set(unselected(profile, target)) - rules
+        if DATASTREAM.name == "ssg-rhel9-ds.xml":
+            missing -= RHEL10_ONLY
+>       assert not missing
+E       AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+
+tests/test_openscap_tailoring.py:57: AssertionError
+____________ test_every_unselected_rule_exists[hipaa-almalinux/10] _____________
+
+benchmark = ({'account_disable_post_pw_expiration', 'account_password_pam_faillock_password_auth', 'account_password_pam_faillock_...credit', 'accounts_password_pam_minclass', 'accounts_password_pam_minlen', 'accounts_password_pam_ocredit', ...}, ...})
+profile = 'hipaa', target = 'almalinux/10'
+
+    @needs_content
+    @pytest.mark.parametrize("target", TARGETS)
+    @pytest.mark.parametrize("profile", ["cis-l2-workstation", "pci-dss", "hipaa"])
+    def test_every_unselected_rule_exists(benchmark, profile, target):
+        rules, _ = benchmark
+        missing = set(unselected(profile, target)) - rules
+        if DATASTREAM.name == "ssg-rhel9-ds.xml":
+            missing -= RHEL10_ONLY
+>       assert not missing
+E       AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+
+tests/test_openscap_tailoring.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_manifest.py::test_example_depsolves_and_carries_the_tailoring[almalinux-10-2-workstation-nvidia] - AssertionError: -jack-audio-connection-kit-devel, pipewire-jack-audio-connection-kit-libs, pipewire-pulseaudio, pipewire-utils, pulseaudio-utils, wireplumber, ffmpeg, x264, x265, google-chrome-stable, code, intel-media-driver, intel-audio-firmware, intel-gmmlib, intel-gpu-firmware, intel-vpl-gpu-rt, intel-vsc-firmware, @development, @rpm-development-tools, bats, btrfs-progs-devel, cargo, chromium-headless, gcc, gcc-c++, golang, lm_sensors-devel, postgresql-server, postgresql-contrib, pgvector, ruby-devel, jupyterlab, python3-jupyter-server, python3-jupyter-events, python3-jupyter-core, python3-jupyterlab-server, python3-jupyterlab_pygments, python3-ipykernel, python3-nbconvert, pykickstart, @container-management, distrobox, ipxe-roms-qemu, libvirt-daemon, nbd, podman, podman-compose, podman-docker, qemu-kvm, virt-install, @virtualization-host-environment, virt-viewer, cockpit, cockpit-bridge, cockpit-machines, cockpit-podman, cockpit-packagekit, cockpit-storaged, cockpit-ws, cockpit-ws-selinux, nvidia-driver, nvidia-driver-cuda, nvidia-driver-cuda-libs, nvidia-driver-libs, nvidia-gpu-firmware, nvidia-persistenced, nvidia-settings, nvtop, cuda-toolkit, nvidia-container-toolkit, cpulimit, gitflow, input-remapper, inxi, vips-devel, yadm, yaru-theme, ydotool: 
+   Problem 1: conflicting requests
+    - nothing provides (python3.12dist(pygments) < 3~~ with python3.12dist(pygments) >= 2.13) needed by python3-rich-14.3.0-1.el10_3.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 2: conflicting requests
+    - nothing provides python3.12dist(babel) >= 2.10 needed by python3-jupyterlab-server-2.27.3-4.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 3: conflicting requests
+    - nothing provides (python3dist(pygments) >= 2.4.1 with python3dist(pygments) < 3) needed by python3-jupyterlab_pygments-0.3.0-8.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 4: conflicting requests
+    - nothing provides python3.12dist(pygments) >= 2.4.1 needed by python3-nbconvert-7.16.4-7.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 5: conflicting requests
+    - nothing provides pkgconfig(libopenjp2) >= 2.4 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+    - nothing provides pkgconfig(OpenEXR) >= 1.2.2 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+    - nothing provides pkgconfig(libexif) >= 0.6 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+   Problem 6: package python3-jupyter-server-2.15.0-3.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires python3.12dist(nbconvert) >= 6.4.4, but none of the providers can be installed
+    - conflicting requests
+    - nothing provides python3.12dist(pygments) >= 2.4.1 needed by python3-nbconvert-7.16.4-7.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 7: package jupyterlab-4.4.9-1.el10_2.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires (python3.12dist(jupyterlab-server) < 3~~ with python3.12dist(jupyterlab-server) >= 2.27.1), but none of the providers can be installed
+    - conflicting requests
+    - nothing provides python3.12dist(babel) >= 2.10 needed by python3-jupyterlab-server-2.27.3-4.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 8: package python3-ipykernel-6.29.3-11.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires python3.12dist(ipython) >= 7.23.1, but none of the providers can be installed
+    - conflicting requests
+    - nothing provides python3.12dist(pygments) >= 2.4 needed by python3-ipython-8.32.0-5.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/image-builder', 'manifest', 'image-installer', '--distro', 'almalinux-10.2', '--arch'...ded by python3-ipython-8.32.0-5.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce\n').returncode
+FAILED tests/test_manifest.py::test_example_depsolves_and_carries_the_tailoring[almalinux-10-2-workstation] - AssertionError: 35-p052-fonts, urw-base35-standard-symbols-ps-fonts, urw-base35-z003-fonts, alsa-lib-devel, alsa-utils, pavucontrol, pipewire, pipewire-alsa, pipewire-devel, pipewire-gstreamer, pipewire-jack-audio-connection-kit-devel, pipewire-jack-audio-connection-kit-libs, pipewire-pulseaudio, pipewire-utils, pulseaudio-utils, wireplumber, ffmpeg, x264, x265, google-chrome-stable, code, intel-media-driver, intel-audio-firmware, intel-gmmlib, intel-gpu-firmware, intel-vpl-gpu-rt, intel-vsc-firmware, @development, @rpm-development-tools, bats, btrfs-progs-devel, cargo, chromium-headless, gcc, gcc-c++, golang, lm_sensors-devel, postgresql-server, postgresql-contrib, pgvector, ruby-devel, jupyterlab, python3-jupyter-server, python3-jupyter-events, python3-jupyter-core, python3-jupyterlab-server, python3-jupyterlab_pygments, python3-ipykernel, python3-nbconvert, pykickstart, @container-management, distrobox, ipxe-roms-qemu, libvirt-daemon, nbd, podman, podman-compose, podman-docker, qemu-kvm, virt-install, @virtualization-host-environment, virt-viewer, cockpit, cockpit-bridge, cockpit-machines, cockpit-podman, cockpit-packagekit, cockpit-storaged, cockpit-ws, cockpit-ws-selinux, cpulimit, gitflow, input-remapper, inxi, vips-devel, yadm, yaru-theme, ydotool: 
+   Problem 1: conflicting requests
+    - nothing provides (python3.12dist(pygments) < 3~~ with python3.12dist(pygments) >= 2.13) needed by python3-rich-14.3.0-1.el10_3.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 2: conflicting requests
+    - nothing provides python3.12dist(babel) >= 2.10 needed by python3-jupyterlab-server-2.27.3-4.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 3: conflicting requests
+    - nothing provides (python3dist(pygments) >= 2.4.1 with python3dist(pygments) < 3) needed by python3-jupyterlab_pygments-0.3.0-8.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 4: conflicting requests
+    - nothing provides python3.12dist(pygments) >= 2.4.1 needed by python3-nbconvert-7.16.4-7.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 5: conflicting requests
+    - nothing provides pkgconfig(libopenjp2) >= 2.4 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+    - nothing provides pkgconfig(OpenEXR) >= 1.2.2 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+    - nothing provides pkgconfig(libexif) >= 0.6 needed by vips-devel-8.18.7-1.el10.x86_64 from be82168a55a65e9227a6821c9c5fa8ac107af52db57a367c71103c3667617feb
+   Problem 6: package python3-jupyter-server-2.15.0-3.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires python3.12dist(nbconvert) >= 6.4.4, but none of the providers can be installed
+    - conflicting requests
+    - nothing provides python3.12dist(pygments) >= 2.4.1 needed by python3-nbconvert-7.16.4-7.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 7: package jupyterlab-4.4.9-1.el10_2.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires (python3.12dist(jupyterlab-server) < 3~~ with python3.12dist(jupyterlab-server) >= 2.27.1), but none of the providers can be installed
+    - conflicting requests
+    - nothing provides python3.12dist(babel) >= 2.10 needed by python3-jupyterlab-server-2.27.3-4.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+   Problem 8: package python3-ipykernel-6.29.3-11.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce requires python3.12dist(ipython) >= 7.23.1, but none of the providers can be installed
+    - conflicting requests
+    - nothing provides python3.12dist(pygments) >= 2.4 needed by python3-ipython-8.32.0-5.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/image-builder', 'manifest', 'image-installer', '--distro', 'almalinux-10.2', '--arch'...ded by python3-ipython-8.32.0-5.el10_1.noarch from 390230e35009c3cd243f6b4b3493d3e0e3a5bf009a4c3673134beb2afae3e0ce\n').returncode
+FAILED tests/test_manifest.py::test_example_depsolves_and_carries_the_tailoring[fedora-44-workstation-nvidia] - AssertionError: -vf-fonts, google-noto-serif-kannada-vf-fonts, google-noto-serif-khmer-vf-fonts, google-noto-serif-lao-vf-fonts, google-noto-serif-oriya-vf-fonts, google-noto-serif-sinhala-vf-fonts, google-noto-serif-tamil-vf-fonts, google-noto-serif-telugu-vf-fonts, google-noto-serif-thai-vf-fonts, google-noto-serif-vf-fonts, gnu-free-mono-fonts, gnu-free-sans-fonts, gnu-free-serif-fonts, google-noto-emoji-fonts, fontawesome-fonts-all, fira-code-fonts, jetbrains-mono-fonts, liberation-fonts-all, urw-base35-bookman-fonts, urw-base35-c059-fonts, urw-base35-d050000l-fonts, urw-base35-fonts, urw-base35-fonts-common, urw-base35-gothic-fonts, urw-base35-nimbus-mono-ps-fonts, urw-base35-nimbus-roman-fonts, urw-base35-nimbus-sans-fonts, urw-base35-p052-fonts, urw-base35-standard-symbols-ps-fonts, urw-base35-z003-fonts, material-icons-fonts, alsa-lib-devel, alsa-utils, pavucontrol, pipewire, pipewire-alsa, pipewire-devel, pipewire-gstreamer, pipewire-jack-audio-connection-kit-devel, pipewire-jack-audio-connection-kit-libs, pipewire-pulseaudio, pipewire-utils, pulseaudio-utils, wireplumber, ffmpeg, x264, x265, obs-studio, google-chrome-stable, code, intel-audio-firmware, intel-gmmlib, intel-gpu-firmware, intel-vpl-gpu-rt, intel-vsc-firmware, intel-mediasdk, intel-qpl, libva-intel-media-driver, @rpm-development-tools, bats, btrfs-progs-devel, cargo, chromium-headless, gcc, gcc-c++, golang, lm_sensors-devel, ruby-devel, @c-development, @development-tools, du-dust, gitui, postgresql16-contrib, postgresql16-pgvector, vips-devel, pykickstart, @container-management, distrobox, ipxe-roms-qemu, libvirt-daemon, nbd, podman, podman-compose, podman-docker, qemu-kvm, virt-install, virt-viewer, ipxe-roms, virt-manager, cockpit, cockpit-bridge, cockpit-machines, cockpit-podman, cockpit-packagekit, cockpit-storaged, cockpit-ws, cockpit-ws-selinux, cockpit-networkmanager, cockpit-sosreport, dunst, foot, grim, imv, kanshi, playerctl, slurp, sway, sway-config-fedora, sway-contrib, sway-systemd, sway-wallpapers, swaybg, swayidle, swaylock, waybar, wev, wlr-randr, wlsunset, wofi, xdg-desktop-portal-wlr, ydotool, nvidia-driver, nvidia-driver-cuda, nvidia-driver-cuda-libs, nvidia-driver-libs, nvidia-gpu-firmware, nvidia-persistenced, nvidia-settings, nvtop, cuda-toolkit, nvidia-container-toolkit: 
+   Problem 1: package x264-0.165-5.20250608gitb35605ac.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e requires ffmpeg-libs(x86-64), but none of the providers can be installed
+    - package ffmpeg-libs-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e conflicts with libavcodec-free provided by libavcodec-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+    - package ffmpeg-libs-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 conflicts with libavcodec-free provided by libavcodec-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+    - conflicting requests
+   Problem 2: conflicting requests
+    - package ffmpeg-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e requires ffmpeg-libs(x86-64) = 8.0.1-6.fc44, but none of the providers can be installed
+    - package ffmpeg-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 requires ffmpeg-libs(x86-64) = 8.1.3-1.fc44, but none of the providers can be installed
+    - package ffmpeg-libs-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e conflicts with libavutil-free provided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+    - package ffmpeg-libs-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 conflicts with libavutil-free provided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/image-builder', 'manifest', 'minimal-installer', '--distro', 'fedora-44', '--arch', '...rovided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662\n').returncode
+FAILED tests/test_manifest.py::test_example_depsolves_and_carries_the_tailoring[fedora-44-workstation] - AssertionError: ari-vf-fonts, google-noto-serif-ethiopic-vf-fonts, google-noto-serif-georgian-vf-fonts, google-noto-serif-gujarati-vf-fonts, google-noto-serif-gurmukhi-vf-fonts, google-noto-serif-hebrew-vf-fonts, google-noto-serif-kannada-vf-fonts, google-noto-serif-khmer-vf-fonts, google-noto-serif-lao-vf-fonts, google-noto-serif-oriya-vf-fonts, google-noto-serif-sinhala-vf-fonts, google-noto-serif-tamil-vf-fonts, google-noto-serif-telugu-vf-fonts, google-noto-serif-thai-vf-fonts, google-noto-serif-vf-fonts, gnu-free-mono-fonts, gnu-free-sans-fonts, gnu-free-serif-fonts, google-noto-emoji-fonts, fontawesome-fonts-all, fira-code-fonts, jetbrains-mono-fonts, liberation-fonts-all, urw-base35-bookman-fonts, urw-base35-c059-fonts, urw-base35-d050000l-fonts, urw-base35-fonts, urw-base35-fonts-common, urw-base35-gothic-fonts, urw-base35-nimbus-mono-ps-fonts, urw-base35-nimbus-roman-fonts, urw-base35-nimbus-sans-fonts, urw-base35-p052-fonts, urw-base35-standard-symbols-ps-fonts, urw-base35-z003-fonts, material-icons-fonts, alsa-lib-devel, alsa-utils, pavucontrol, pipewire, pipewire-alsa, pipewire-devel, pipewire-gstreamer, pipewire-jack-audio-connection-kit-devel, pipewire-jack-audio-connection-kit-libs, pipewire-pulseaudio, pipewire-utils, pulseaudio-utils, wireplumber, ffmpeg, x264, x265, obs-studio, google-chrome-stable, code, intel-audio-firmware, intel-gmmlib, intel-gpu-firmware, intel-vpl-gpu-rt, intel-vsc-firmware, intel-mediasdk, intel-qpl, libva-intel-media-driver, @rpm-development-tools, bats, btrfs-progs-devel, cargo, chromium-headless, gcc, gcc-c++, golang, lm_sensors-devel, ruby-devel, @c-development, @development-tools, du-dust, gitui, postgresql16-contrib, postgresql16-pgvector, vips-devel, pykickstart, @container-management, distrobox, ipxe-roms-qemu, libvirt-daemon, nbd, podman, podman-compose, podman-docker, qemu-kvm, virt-install, virt-viewer, ipxe-roms, virt-manager, cockpit, cockpit-bridge, cockpit-machines, cockpit-podman, cockpit-packagekit, cockpit-storaged, cockpit-ws, cockpit-ws-selinux, cockpit-networkmanager, cockpit-sosreport, dunst, foot, grim, imv, kanshi, playerctl, slurp, sway, sway-config-fedora, sway-contrib, sway-systemd, sway-wallpapers, swaybg, swayidle, swaylock, waybar, wev, wlr-randr, wlsunset, wofi, xdg-desktop-portal-wlr, ydotool: 
+   Problem 1: package x264-0.165-5.20250608gitb35605ac.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e requires ffmpeg-libs(x86-64), but none of the providers can be installed
+    - package ffmpeg-libs-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e conflicts with libavcodec-free provided by libavcodec-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+    - package ffmpeg-libs-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 conflicts with libavcodec-free provided by libavcodec-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+    - conflicting requests
+   Problem 2: conflicting requests
+    - package ffmpeg-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e requires ffmpeg-libs(x86-64) = 8.0.1-6.fc44, but none of the providers can be installed
+    - package ffmpeg-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 requires ffmpeg-libs(x86-64) = 8.1.3-1.fc44, but none of the providers can be installed
+    - package ffmpeg-libs-8.0.1-6.fc44.x86_64 from 55e04581b1443aa6932f4c4abcfd92b9373c61be49976b9d4e740a39ee76ce5e conflicts with libavutil-free provided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+    - package ffmpeg-libs-8.1.3-1.fc44.x86_64 from 1ba7e3b502b8a7aea1bf2136fe41edf670dfc3b8f835c17020cc2c134dce3261 conflicts with libavutil-free provided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662
+  
+assert 1 == 0
+ +  where 1 = CompletedProcess(args=['/usr/bin/image-builder', 'manifest', 'minimal-installer', '--distro', 'fedora-44', '--arch', '...rovided by libavutil-free-8.0.1-6.fc44.x86_64 from 6052a38fa22b5ef958a14866eaf5fbb6c912cfe2efdbd76aba466fc33fa21662\n').returncode
+FAILED tests/test_openscap_tailoring.py::test_every_unselected_rule_exists[cis-l2-workstation-rocky/10] - AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+FAILED tests/test_openscap_tailoring.py::test_every_unselected_rule_exists[cis-l2-workstation-almalinux/10] - AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+FAILED tests/test_openscap_tailoring.py::test_every_unselected_rule_exists[pci-dss-rocky/10] - AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+FAILED tests/test_openscap_tailoring.py::test_every_unselected_rule_exists[pci-dss-almalinux/10] - AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+FAILED tests/test_openscap_tailoring.py::test_every_unselected_rule_exists[hipaa-rocky/10] - AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+FAILED tests/test_openscap_tailoring.py::test_every_unselected_rule_exists[hipaa-almalinux/10] - AssertionError: assert not {'auditd_data_disk_error_action_stig', 'auditd_data_disk_full_action_stig', 'auditd_data_retention_num_logs'}
+10 failed, 355 passed, 6 skipped in 792.82s (0:13:12)
+rc=1

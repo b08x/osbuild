@@ -1,0 +1,129 @@
+{
+  "stage": "interview",
+  "title": "Backlog remediation (US-ISS-001..009)",
+  "goalSlug": "backlog-remediation",
+  "questions": [
+    {
+      "id": "iss001-fragments",
+      "prompt": "ISS-001: the component .toml files are not duplicates. Each one is a fragment that a .yml file names in its `fragment:` key and that blueprint-components.toml.j2 appends to the blueprint as written. hardening.yml reads profile_id and datastream from the openscap-*.toml fragments. What should happen to them?",
+      "description": "Deleting the fragments as the backlog asks would remove [[customizations.files]] blocks (for example the NVIDIA CDI script) and break hardening builds. The workstation/*.toml blueprints are legacy files that no task reads.",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Keep the fragments in components/. Delete only the legacy workstation/*.toml blueprints. Correct the acceptance criterion to: every .toml file in components/ is named by a `fragment:` key, and no orphan fragment exists.",
+      "recommendedOptionIds": ["keep-fragments"],
+      "options": [
+        { "id": "keep-fragments", "label": "Keep fragments; delete workstation/*.toml; add an orphan-fragment check" },
+        { "id": "move-fragments", "label": "Move fragments to components/fragments/ so that components/ holds only .yml files" },
+        { "id": "inline-fragments", "label": "Move fragment content into a YAML key (for example `extra_toml: |`) and delete every .toml file" }
+      ],
+      "required": true
+    },
+    {
+      "id": "iss001-inflight-goals",
+      "prompt": "ISS-001C and ISS-004C send work to existing goals that have no verification.md (component-files-only-tracker, package-tracker-per-distro-components, fedora-44-blueprint). package_tracker.py already parses .yml components. How should this goal treat those three goals?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Run each goal's done-condition checks now. Write verification.md for each goal whose checks pass. For each goal whose checks fail, list the failures in its verification.md. Do not re-run the old plans.",
+      "recommendedOptionIds": ["verify-only"],
+      "options": [
+        { "id": "verify-only", "label": "Verify and record verification.md; fix small gaps only" },
+        { "id": "finish-all", "label": "Finish any remaining plan steps inside this goal" },
+        { "id": "out", "label": "Out of scope; leave them as they are" }
+      ],
+      "required": true
+    },
+    {
+      "id": "iss002-nvidia",
+      "prompt": "ISS-002: no task reads files/fedora/43/x86_64/sources/*.toml. sources.yml builds URLs from vars `osbuild_repo` + `osbuild_sources`, and intent builds set osbuild_sources to []. NVIDIA repos come from nvidia.yml `repo_urls` and from a %post script that writes the rpmfusion-nonfree-nvidia-driver .repo file. What should ISS-002 deliver?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Reframe it: add a preflight assertion and a BATS test. Both fail when the resolved repo URL list holds more than one NVIDIA driver provider (cuda, negativo17, negativo17-lts, rpmfusion-nvidia). Do not add a new schema selector until a second provider is actually wired in.",
+      "recommendedOptionIds": ["assert-only"],
+      "options": [
+        { "id": "assert-only", "label": "Mutual-exclusion assertion + BATS test only" },
+        { "id": "selector", "label": "Add nvidia_driver_provider to the intent schema and defaults, and filter repo_urls by it" },
+        { "id": "drop", "label": "Close ISS-002 as not reproducible; document why" }
+      ],
+      "required": true
+    },
+    {
+      "id": "dead-files",
+      "prompt": "No task, playbook or test reads files/*/*/x86_64/sources/*.toml or templates/etc/osbuild-composer/repositories/*.json(.j2). (repo_keys.yml only mentions fedora-43.json.j2 in a comment.) What should happen to these unused files?",
+      "description": "This decision also settles ISS-003 (static fedora-43.json versus fedora-43.json.j2).",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Delete the static fedora-43.json (ISS-003). Keep the .json.j2 templates and the sources/*.toml files, but list them as unused in the goal's verification notes so that a later goal can delete them or wire them in.",
+      "recommendedOptionIds": ["delete-static-only"],
+      "options": [
+        { "id": "delete-static-only", "label": "Delete only static fedora-43.json; record the other unused files" },
+        { "id": "delete-all-dead", "label": "Delete every unread sources/*.toml and repositories/* template" },
+        { "id": "wire-in", "label": "Wire the .json.j2 templates into a task that deploys them to /etc/osbuild-composer/repositories/" }
+      ],
+      "required": true
+    },
+    {
+      "id": "iss004-parity",
+      "prompt": "ISS-004: which parity work is in scope?",
+      "answerMode": "multi-custom",
+      "recommendedAnswer": "Port the openscap-cis-l2-workstation, openscap-hipaa, openscap-pci-dss and gui-toolkit components to AlmaLinux 10, using the AlmaLinux SCAP datastream. Add syncopated.yml to Fedora 43 only if the syncopated repo publishes a Fedora 43 tree. Fedora 44 scaffolding stays out of scope; it belongs to goals/fedora-44-blueprint.",
+      "recommendedOptionIds": ["alma-openscap", "alma-gui", "f43-syncopated"],
+      "options": [
+        { "id": "alma-openscap", "label": "AlmaLinux 10 OpenSCAP components (CIS-L2, HIPAA, PCI-DSS)" },
+        { "id": "alma-gui", "label": "AlmaLinux 10 gui-toolkit.yml" },
+        { "id": "f43-syncopated", "label": "Fedora 43 syncopated.yml (if the repo serves F43)" },
+        { "id": "r9-syncopated", "label": "Rocky 9 syncopated source + component" },
+        { "id": "f44", "label": "Fedora 44 tree scaffolding (components/frames/sources)" }
+      ],
+      "required": true
+    },
+    {
+      "id": "iss005-passlib",
+      "prompt": "ISS-005: passlib is not broken here. passlib.yml asserts that passlib can be imported, requirements.txt pins passlib>=1.7, and commit b66940c added python3-passlib to the workstations. Ansible's password_hash('sha512') needs passlib on Python 3.13+. What should change?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Keep passlib. Add a pytest that renders a credential hash on the controller Python and checks that it matches ^\\$6\\$ and that kickstart.toml.j2 and the blueprint user stage accept it. Close ISS-005 with that evidence.",
+      "recommendedOptionIds": ["keep-test"],
+      "options": [
+        { "id": "keep-test", "label": "Keep passlib; add hash-format tests" },
+        { "id": "openssl", "label": "Replace with `openssl passwd -6` on the controller; drop passlib" },
+        { "id": "yescrypt", "label": "Switch to yescrypt via mkpasswd; drop passlib" }
+      ],
+      "required": true
+    },
+    {
+      "id": "iss008-profiles",
+      "prompt": "ISS-008: which example intent profiles should be added to profiles/examples/?",
+      "answerMode": "multi-custom",
+      "recommendedAnswer": "fedora-43-workstation.yml, fedora-43-workstation-nvidia.yml, rocky-9-workstation.yml and rocky-9-workstation-nvidia.yml. Fedora 44 profiles are skipped while F44 is out of scope. pytest checks every file in profiles/examples/ against the schema.",
+      "recommendedOptionIds": ["f43", "r9", "glob-test"],
+      "options": [
+        { "id": "f43", "label": "Fedora 43 (base + nvidia)" },
+        { "id": "r9", "label": "Rocky 9 (base + nvidia)" },
+        { "id": "f44", "label": "Fedora 44 (base + nvidia)" },
+        { "id": "glob-test", "label": "Parametrize the schema test over profiles/examples/*.yml" }
+      ],
+      "required": true
+    },
+    {
+      "id": "iss009-fixtures",
+      "prompt": "ISS-009: what should happen to the 4 tracked files in build-selections/?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Move the three rocky-10-latest-*.toml files to goals/standalone-workstation-hardening/baseline/ if a test or goal names them; otherwise delete them with `git rm`. Delete the dated build-fedora-workstation-*.yaml export. Ignore build-selections/* except .gitkeep.",
+      "recommendedOptionIds": ["move-if-referenced"],
+      "options": [
+        { "id": "move-if-referenced", "label": "Move the files that something references to baseline/; git rm the rest" },
+        { "id": "rm-all", "label": "git rm all four files" },
+        { "id": "untrack-keep-local", "label": "`git rm --cached` all four files (keep the local copies)" }
+      ],
+      "required": true
+    },
+    {
+      "id": "delivery",
+      "prompt": "How should the work be delivered?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Use one git-flow feature branch, feature/backlog-remediation, with one or more commits per US-ISS item. After the goal finishes, update backlog.json with each item's status and its corrected premise.",
+      "recommendedOptionIds": ["feature-branch"],
+      "options": [
+        { "id": "feature-branch", "label": "One feature branch, commits per US-ISS item, update backlog.json" },
+        { "id": "per-item-branches", "label": "One branch per US-ISS item" },
+        { "id": "on-development", "label": "Commit directly on development" }
+      ],
+      "required": true
+    }
+  ]
+}
