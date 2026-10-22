@@ -9,7 +9,5 @@ repo_urls: []
 services: []
 kernel_args: []
 packages:
-  - "ffmpeg"
-  - "x264"
   - "x265"
   - "obs-studio"

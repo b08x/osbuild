@@ -1,0 +1,32 @@
+# Static, non-composable part of the Fedora 44 Vagrant box blueprint.
+# name/description/version/distro, packages, [customizations] (hostname =
+# osbuild_hostname), [customizations.kernel] and
+# [customizations.services] are rendered by templates/blueprint-components.toml.j2
+# from the selected components; do not define them here.
+
+[customizations.firewall.services]
+enabled = ["ssh"]
+
+[customizations.timezone]
+timezone = "UTC"
+ntpservers = ["2.fedora.pool.ntp.org"]
+
+[customizations.locale]
+languages = ["en_US.UTF-8"]
+keyboard = "us"
+
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "20 GiB"
+
+[[customizations.files]]
+path = "/etc/dnf/dnf.conf"
+mode = "0755"
+data = """
+# see `man dnf.conf` for defaults and possible options
+
+[main]
+fastestmirror=1
+max_parallel_downloads=10
+clean_requirements_on_remove=True
+"""

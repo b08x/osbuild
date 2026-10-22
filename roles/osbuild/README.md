@@ -176,10 +176,10 @@ Which groups apply depends on what you build:
 |---|---|---|
 | `osbuild_distro` | `fedora-43` | Target distribution as `image-builder list` names it (`rocky-10.2`, not `rocky-10`) |
 | `osbuild_arch` | `x86_64` | Target architecture |
-| `osbuild_image_type` | `minimal-installer` on a Fedora build host, else `image-installer` | image-builder image type (`image-installer`, `qcow2`, `container`, …) |
+| `osbuild_image_type` | `minimal-installer` on a Fedora build host, else `image-installer` | image-builder image type (`image-installer`, `qcow2`, `container`, `generic-vagrant-libvirt`, `generic-vagrant-virtualbox`, …) |
 | `osbuild_blueprint_name` | `custom` | Names the prepared `<name>.toml` and `build-<name>.sh`. Give every variant its own name, or variants overwrite each other's files |
 | `osbuild_output_dir` | `/var/tmp/osbuild-images` | Where the blueprint, build script and image go |
-| `osbuild_output_filename` | `<blueprint>-<distro>.iso` | Final image name. Use `.tar` for container types |
+| `osbuild_output_filename` | `<blueprint>-<distro>.iso` | Final image name. Use `.tar` for container types, `.box` for Vagrant box types |
 | `osbuild_container_tag` | `localhost/<blueprint>:latest` | Container types only: tag the build script applies after `podman load` |
 
 ### Build mode
@@ -462,6 +462,29 @@ osbuild_kickstart_home_min_gib: 50
         osbuild_image_type: qcow2
         osbuild_kickstart_enabled: false
         osbuild_blueprint_components: [base, gnome-desktop, fonts, development]
+```
+
+### Fedora 44 Minimal Headless Vagrant Box (Libvirt)
+
+```yaml
+- hosts: builder
+  roles:
+    - role: osbuild
+      vars:
+        osbuild_distro: fedora-44
+        osbuild_arch: x86_64
+        osbuild_image_type: generic-vagrant-libvirt
+        osbuild_blueprint_name: fedora-44-vagrant-minimal
+        osbuild_blueprint_description: "Fedora 44 Minimal Headless Vagrant Box"
+        osbuild_blueprint_components:
+          - base
+        osbuild_blueprint_frame_path: "fedora/44/x86_64/frames/vagrant.toml"
+        osbuild_output_filename: "fedora-44-vagrant-minimal.box"
+        osbuild_kickstart_enabled: false
+        osbuild_kickstart_sudoers: false
+        osbuild_firstboot_enabled: false
+        osbuild_flathub_enabled: false
+        osbuild_sources: []
 ```
 
 ### Using Static Blueprint

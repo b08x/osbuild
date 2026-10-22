@@ -14,6 +14,7 @@ Dedicated repository for composing and building custom OS appliances, immutable 
 │   ├── build.yml                # Installer ISOs: one playbook, driven by an intent
 │   ├── osbuild.yml              # Host-native bootc image or VM disk image (no ISOs)
 │   ├── composer_cli.yml         # Alternative daemon-driven builder playbook
+│   ├── osbuild-fedora44-vagrant.yml # Fedora 44 minimal headless Vagrant box (.box)
 │   └── osbuild-rocky-cuda-container.yml
 ├── schema/
 │   └── intent.schema.json       # What an intent may say (validated before any task)
@@ -39,7 +40,7 @@ Dedicated repository for composing and building custom OS appliances, immutable 
 
 ## Package Tracker (`scripts/package_tracker.py`)
 
-The component files are the only package data. A *target* is one `roles/osbuild/files/<distro>/<major>/<arch>/` directory: `rocky/10/x86_64`, `rocky/9/x86_64`, `almalinux/10/x86_64` or `fedora/43/x86_64`. The tracker lists, searches, adds and removes packages in `<target>/components/*.yml`. Edits touch only the `packages:` list of one file: comments, key order and the order of existing packages stay, and new packages are appended.
+The component files are the only package data. A *target* is one `roles/osbuild/files/<distro>/<major>/<arch>/` directory: `rocky/10/x86_64`, `rocky/9/x86_64`, `almalinux/10/x86_64`, `fedora/43/x86_64` or `fedora/44/x86_64`. The tracker lists, searches, adds and removes packages in `<target>/components/*.yml`. Edits touch only the `packages:` list of one file: comments, key order and the order of existing packages stay, and new packages are appended.
 
 ### CLI
 
@@ -138,7 +139,7 @@ Build-host details an intent never sets are derived by the role: the image type,
 
 ### Other Images
 
-Containers and bootc images keep their playbooks:
+Containers, bootc images, and Vagrant boxes keep their playbooks:
 
 ```bash
 # Rocky Linux 10.2 CUDA Application Container
@@ -146,14 +147,19 @@ ansible-playbook playbooks/osbuild-rocky-cuda-container.yml
 
 # Host-native bootc container image (or -e osbuild_build_bootc=false -e osbuild_image_type=qcow2)
 ansible-playbook osbuild.yml
+
+# Fedora 44 Minimal Headless Vagrant Box (Libvirt)
+ansible-playbook playbooks/osbuild-fedora44-vagrant.yml
+bash /var/tmp/osbuild-images/build-fedora-44-vagrant-minimal.sh
+vagrant box add --name syncopated/fedora44-minimal /var/tmp/osbuild-images/fedora-44-vagrant-minimal-*.box
 ```
 
 ### Key Role Options
 
 | Variable | Default | Description |
 |---|---|---|
-| `osbuild_distro` | Auto-detected | Target OS (e.g. `fedora-43`, `rocky-10.2`, `almalinux-10.2`) |
-| `osbuild_image_type` | Auto-detected | `image-installer`, `minimal-installer`, `qcow2`, `container` |
+| `osbuild_distro` | Auto-detected | Target OS (e.g. `fedora-44`, `fedora-43`, `rocky-10.2`, `almalinux-10.2`) |
+| `osbuild_image_type` | Auto-detected | `image-installer`, `minimal-installer`, `qcow2`, `container`, `generic-vagrant-libvirt`, `generic-vagrant-virtualbox` |
 | `osbuild_only_generate` | `true` | Generates blueprint and build script without running image-builder |
 | `osbuild_build_bootc` | `false` | Set `true` to build a bootc container image |
 | `osbuild_blueprint_components` | per distro in `osbuild.yml` | Component files (`files/<distro>/<major>/<arch>/components/<name>.yml`) the blueprint is composed from. The only variable that selects packages; an intent sets it from `components` + `hardening` |

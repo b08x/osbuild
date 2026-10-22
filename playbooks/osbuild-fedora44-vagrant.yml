@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Prepare a Fedora 44 Minimal Headless Vagrant Box (Libvirt) on gir.
+#
+# Generated with the Syncopated Appliance Builder skill.
+# Uses the role default (osbuild_only_generate: true): the play writes the blueprint
+# and build-<blueprint>.sh to osbuild_output_dir and builds nothing.
+# Run the script to build, or pass -e osbuild_only_generate=false to build here.
+#
+#   ansible-playbook playbooks/osbuild-fedora44-vagrant.yml
+#   bash /var/tmp/osbuild-images/build-fedora-44-vagrant-minimal.sh
+#
+# Output is a Vagrant box archive (.box) containing a QCOW2 disk image, Vagrantfile,
+# and metadata.json from image-builder's "generic-vagrant-libvirt" image type.
+#
+# Image-builder automatically configures:
+#   - User: vagrant (with standard insecure public SSH key)
+#   - Sudoers: /etc/sudoers.d/vagrant (passwordless NOPASSWD: ALL)
+#   - Package: qemu-guest-agent
+#   - Services: multi-user.target (headless) and cloud-init
+#
+# To import into Vagrant once built:
+#   vagrant box add --name syncopated/fedora44-minimal /var/tmp/osbuild-images/fedora-44-vagrant-minimal-<commit>.box
+
+- name: Prepare Fedora 44 Minimal Headless Vagrant Box
+  hosts: builder
+  become: true
+  gather_facts: false
+  vars:
+    osbuild_distro: "fedora-44"
+    osbuild_arch: "x86_64"
+    osbuild_image_type: generic-vagrant-libvirt
+
+    osbuild_blueprint_name: "fedora-44-vagrant-minimal"
+    osbuild_blueprint_description: "Fedora 44 Minimal Headless Vagrant Box"
+    osbuild_blueprint_version: "1.0.0"
+
+    # Minimal headless stack: base kernel, networking, CLI tools, and python runtime
+    osbuild_blueprint_components:
+      - base
+    osbuild_blueprint_frame_path: "fedora/44/x86_64/frames/vagrant.toml"
+
+    osbuild_build_bootc: false
+    osbuild_only_generate: true
+
+    # Disable installer kickstart and ISO-specific features
+    osbuild_kickstart_enabled: false
+    osbuild_kickstart_sudoers: false
+    osbuild_firstboot_enabled: false
+    osbuild_flathub_enabled: false
+
+    # Use component repo_urls only; don't bleed host repos into target compose
+    osbuild_sources: []
+
+    osbuild_output_dir: "/var/tmp/osbuild-images"
+    osbuild_output_filename: "fedora-44-vagrant-minimal-{{ _git_commit }}.box"
+
+    osbuild_build_retries: 1
+
+  pre_tasks:
+    - name: Gather facts as unprivileged connection user
+      ansible.builtin.setup:
+      become: false
+      tags: ["always"]
+
+    - name: Set image name commit
+      ansible.builtin.set_fact:
+        _git_commit: >-
+          {{ lookup('ansible.builtin.pipe',
+             'git -C ' ~ (playbook_dir | quote) ~ ' describe --always --abbrev=7 --dirty --exclude "*"') }}
+      tags: ["always"]
+
+    - name: List image types known to the installed image-builder
+      ansible.builtin.command: image-builder list
+      register: _image_builder_list
+      changed_when: false
+      tags: ["always"]
+
+    - name: Verify image-builder can build the requested distro and image type
+      ansible.builtin.assert:
+        that:
+          - _wanted in _image_builder_list.stdout_lines
+        fail_msg: >-
+          '{{ _wanted }}' is not in `image-builder list` on {{ inventory_hostname }}.
+          Upgrade image-builder or change osbuild_distro.
+        success_msg: "image-builder supports '{{ _wanted }}'."
+      vars:
+        _wanted: "{{ osbuild_distro }} type:{{ osbuild_image_type }} arch:{{ osbuild_arch }}"
+      tags: ["always"]
+
+  roles:
+    - role: osbuild

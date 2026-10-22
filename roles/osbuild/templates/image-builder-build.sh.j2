@@ -60,11 +60,14 @@ fi
 sudo image-builder build {{ osbuild_image_type | quote }} \
   --distro {{ osbuild_distro | quote }} \
   --arch {{ osbuild_arch | quote }} \
+{% if osbuild_image_size | default('', true) %}
+  --image-size {{ osbuild_image_size | quote }} \
+{% endif %}
   --blueprint {{ (osbuild_blueprint_name ~ '.toml') | quote }}{% for url in osbuild_extra_repo_urls | default([]) %} \
   --extra-repo {{ url | quote }}{% endfor %}
 
 
-image=$(find . -maxdepth 2 -type f \( -name '*.iso' -o -name '*.qcow2' -o -name '*.img' -o -name '*.tar' \) \
+image=$(find . -maxdepth 2 -type f \( -name '*.iso' -o -name '*.qcow2' -o -name '*.img' -o -name '*.tar' -o -name '*.box' \) \
   -newer "$stamp" -printf '%T@ %p\n' | sort -rn | head -n1 | cut -d' ' -f2-)
 if [ -z "$image" ]; then
   echo "image-builder finished but no new image was found under $PWD" >&2

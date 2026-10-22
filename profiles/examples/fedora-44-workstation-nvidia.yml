@@ -30,6 +30,7 @@ intent:
     - development
     - containers-virt
     - cockpit
+    - syncopated
     - sway
     - nvidia
   hardening: none

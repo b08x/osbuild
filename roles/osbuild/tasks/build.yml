@@ -37,6 +37,7 @@
       ansible.builtin.shell: >
         image-builder build {{ osbuild_image_type }}
         --distro {{ osbuild_distro }}
+        {{ ('--image-size ' ~ (osbuild_image_size | quote)) if osbuild_image_size | default('', true) else '' }}
         --blueprint {{ osbuild_blueprint_name }}.toml \
         {{ _osbuild_extra_repo_flags }}
       args:
@@ -91,7 +92,7 @@
     - name: Find generated image file
       ansible.builtin.find:
         paths: "{{ osbuild_output_dir }}"
-        patterns: "*.iso,*.qcow2,*.img"
+        patterns: "*.iso,*.qcow2,*.img,*.tar,*.box"
         recurse: true
         depth: 2
       register: _osbuild_image_files

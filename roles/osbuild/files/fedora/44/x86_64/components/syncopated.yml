@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Blueprint component "syncopated" for Fedora 44 (x86_64).
+# yadm comes from the syncopated COPR (b08x/syncopated, fedora-44 chroot);
+# cpulimit, input-remapper, inxi, vips-devel and yaru-theme come from the
+# Fedora repos. Names verified against live repodata (2026-10-15). Entries
+# starting with @ are comps groups. Versions are never pinned here; use
+# osbuild_package_pins.
+# Not on Fedora 44: gitflow (COPR builds are EL-only). ydotool lives in the
+# sway component here; ocenaudio has no Fedora build (as on EL).
+label: "syncopated"
+repo_urls:
+  - "https://download.copr.fedorainfracloud.org/results/b08x/syncopated/fedora-44-x86_64/"
+services: []
+kernel_args: []
+fragment: syncopated.toml
+packages:
+  - "cpulimit"
+  - "input-remapper"
+  - "inxi"
+  - "vips-devel"
+  - "yadm"
+  - "yaru-theme"

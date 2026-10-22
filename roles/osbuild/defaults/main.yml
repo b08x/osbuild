@@ -54,6 +54,11 @@ osbuild_blueprint_description: "Custom Workstation"
 # or `network-installer`. Other options: qcow2, ami, vhd, vmdk.
 osbuild_image_type: "{{ 'minimal-installer' if ansible_distribution == 'Fedora' else 'image-installer' }}"
 
+# Optional total disk image size passed to `image-builder build --image-size`
+# (e.g. "20 GiB"). When empty, image-builder uses the blueprint filesystem
+# customizations or its distro/image-type default size.
+osbuild_image_size: ""
+
 # Default: prepare the blueprint and write build-<blueprint>.sh next to it in
 # osbuild_output_dir, without running image-builder. Run that script on the
 # build host to build the image. Set false (-e osbuild_only_generate=false) to
@@ -156,6 +161,7 @@ osbuild_build_retries: 1
 # Each component can define its required sources.
 # Common sources are always included (distro-specific):
 osbuild_distro_sources_fedora:
+  - updates
   - rpmfusion-free
   - rpmfusion-free-updates
   - rpmfusion-nonfree

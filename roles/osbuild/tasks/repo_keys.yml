@@ -2,6 +2,15 @@
 ---
 # Fetch PGP gpgkeys for osbuild-composer repositories
 #
+# Runs only when the build host's distribution family matches the target's
+# (Fedora host for a Fedora target, EL host for an EL target). The repo URLs
+# and key paths in vars/<host>.yml are templated with the target's major
+# version, so on a cross-family host they describe repos that do not exist
+# (an EL host building fedora-44 would stat RPM-GPG-KEY-EPEL-44); a
+# cross-family build never depsolves against the host's repos anyway
+# (osbuild_sources is empty; the components' repo_urls supply the target's
+# repos), so there is nothing to check.
+#
 # Supports any URL scheme accepted by ansible.builtin.get_url:
 #   - https://, http://  (remote fetch with cert validation + timeout)
 #   - file://           (local file read; useful for distribution-gpg-keys)
@@ -24,6 +33,10 @@
     - repos
     - gpgkeys
     - always
+  vars:
+    _osbuild_host_matches_target: >-
+      {{ (ansible_distribution == 'Fedora') == (osbuild_target_distribution == 'Fedora') }}
+  when: _osbuild_host_matches_target | bool
   block:
     - name: Install distribution-gpg-keys package
       ansible.builtin.dnf:

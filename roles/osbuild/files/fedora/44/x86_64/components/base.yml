@@ -9,6 +9,7 @@
 # packages below belong to this component.
 label: "Base system: kernel, networking, CLI tools, ansible runtime"
 repo_urls:
+  - "https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/"
   - "http://download1.rpmfusion.org/free/fedora/releases/44/Everything/x86_64/os/"
   - "http://download1.rpmfusion.org/free/fedora/updates/44/x86_64/"
   - "http://download1.rpmfusion.org/nonfree/fedora/releases/44/Everything/x86_64/os/"

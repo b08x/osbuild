@@ -182,4 +182,9 @@ fi
 # Harmless when cockpit is not installed.
 systemctl unmask cockpit.socket cockpit.service || true
 systemctl enable cockpit.socket || true
+
+# If online during install, swap out Fedora's ffmpeg-free stubs for full ffmpeg from RPM Fusion.
+if command -v dnf >/dev/null 2>&1 && rpm -q libavcodec-free >/dev/null 2>&1; then
+  dnf swap -y ffmpeg-free ffmpeg --allowerasing || true
+fi
 %end

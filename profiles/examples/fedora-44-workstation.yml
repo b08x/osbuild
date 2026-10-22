@@ -26,6 +26,7 @@ intent:
     - development
     - containers-virt
     - cockpit
+    - syncopated
     - sway
   hardening: none
   disk:

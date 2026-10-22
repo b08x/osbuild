@@ -1,6 +1,13 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+## [0.6.0] - 2026-10-16
+
+### 🚀 Features
+
+- ✨ feat(vagrant): add Fedora 44 minimal headless Vagrant box playbook (`playbooks/osbuild-fedora44-vagrant.yml`) and `frames/vagrant.toml`
+- ✨ feat(osbuild): add `*.box` artifact recognition and copying in `image-builder-build.sh.j2` and `tasks/build.yml`
+- ✨ feat(fedora44): support Fedora 44 workstation profiles and base components
+
 ## [0.5.0] - 2026-10-11
 
 ### 🚀 Features

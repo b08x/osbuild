@@ -40,9 +40,9 @@ Resolve these, in priority order:
 - **Image kind.** "Container" is ambiguous — always ask:
   - *application container* → playbook, image-builder type `container` (OCI archive, no kernel, no driver);
   - *bootc OS image* → playbook, `osbuild_build_bootc: true` (Rocky bootc is unverified, say so).
-  - Installer ISO → intent. VM image (`qcow2`) → playbook.
+  - Installer ISO → intent. VM image (`qcow2`) or Vagrant box (`generic-vagrant-libvirt`, `generic-vagrant-virtualbox`) → playbook.
 - **Distro + version** as `image-builder list` names it (`rocky-10.2`,
-  `almalinux-10.2`, `fedora-43`; not `rocky-10`). Hardening needs `rocky-10.x` or `almalinux-10.x`.
+  `almalinux-10.2`, `fedora-44`, `fedora-43`; not `rocky-10`). Hardening needs `rocky-10.x` or `almalinux-10.x`.
 - **Hardware/stack** (NVIDIA/CUDA, Intel oneAPI, audio, desktop) → components.
 - **ISO only:** hardening profile (`none`, `cis-l2-workstation`, `pci-dss`,
   `hipaa`), disk size in GiB (a "512 GB" disk is 476 GiB, "1 TB" is 931 GiB —
@@ -97,13 +97,13 @@ Default to generate-only: the role writes files, the user runs the build.
    ```
 
 3. Components: the names in `files/<target>/<major>/<arch>/components/`.
-   All four targets (`rocky/10`, `rocky/9`, `almalinux/10`, `fedora/43`)
-   share `base anaconda gnome-desktop fonts audio multimedia google-chrome
-   vscode intel-graphics development containers-virt cockpit nvidia`; Rocky 10
-   adds `gui-toolkit intel-oneapi cuda-container`; Rocky 10 and AlmaLinux 10
-   add `syncopated`; Fedora 43 adds `sway`. `python3 scripts/package_tracker.py
-   playbook profiles/<name>.yml list|add|remove <component>` edits the list in
-   place.
+   All five targets (`rocky/10`, `rocky/9`, `almalinux/10`, `fedora/43`,
+   `fedora/44`) share `base anaconda gnome-desktop fonts audio multimedia
+   google-chrome vscode intel-graphics development containers-virt cockpit
+   nvidia`; Rocky 10 adds `gui-toolkit intel-oneapi cuda-container`; Rocky 10
+   and AlmaLinux 10 add `syncopated`; Fedora 43 and 44 add `sway`.
+   `python3 scripts/package_tracker.py playbook profiles/<name>.yml list|add|remove <component>`
+   edits the list in place.
 
 ### What the role derives (never put these in an intent)
 
@@ -151,10 +151,11 @@ The former hard rules are enforced in the role; an intent cannot set them:
 - `remote_logging.enabled: true` → systemd-journal-upload over mTLS; an
   unreachable log host only produces log lines and retries.
 
-## 3. Containers, bootc and qcow2: playbooks
+## 3. Containers, bootc, VM and Vagrant: playbooks
 
 | Need | Start from | Host | Blueprint source |
 |------|-----------|------|------------------|
+| Vagrant box (Libvirt / VirtualBox) | `playbooks/osbuild-fedora44-vagrant.yml` | `builder` | components + `frames/vagrant.toml` |
 | CUDA application container | `playbooks/osbuild-rocky-cuda-container.yml` | `builder` | components (`cuda-container` + `frames/container.toml`) |
 | Host-native bootc image, or a VM image (`-e osbuild_build_bootc=false -e osbuild_image_type=qcow2`; installer types are refused) | `playbooks/osbuild.yml` (= root `osbuild.yml`) | `osbuild_targets` | components, chosen per `ansible_distribution` |
 
@@ -164,8 +165,10 @@ The former hard rules are enforced in the role; an intent cannot set them:
   `image-builder list` assert, as the container playbook does.
 - For non-installer types set `osbuild_kickstart_enabled: false`,
   `osbuild_kickstart_sudoers: false`, `osbuild_firstboot_enabled: false`;
-  containers also `osbuild_flathub_enabled: false`. Name container output
+  containers and minimal boxes also `osbuild_flathub_enabled: false`. Name container output
   `.tar` and set `osbuild_container_tag` (the build script `podman load`s it).
+  Vagrant box targets must use non-installer frames (`frames/vagrant.toml` omitting
+  Anaconda `[customizations.installer]`) and produce `.box` archives.
 - NVIDIA in an application container: `cuda-toolkit` (or runtime libs), never
   the `cuda` meta package (pulls `nvidia-driver` + kmod). The host supplies the
   driver via nvidia-container-toolkit CDI (`podman run --device nvidia.com/gpu=all`).
