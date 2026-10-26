@@ -66,3 +66,4 @@ packages:
   - "yq"
   - "lld"
   - "python3-passlib"
+  - "systemd-devel"

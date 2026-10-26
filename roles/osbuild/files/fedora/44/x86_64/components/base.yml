@@ -83,3 +83,4 @@ packages:
   - "zoxide"
   - "lld"
   - "python3-passlib"
+  - "systemd-devel"
