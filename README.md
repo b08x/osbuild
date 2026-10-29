@@ -1,6 +1,6 @@
 # OSBuild Image Builder & Package Tracker
 
-Dedicated repository for composing and building custom OS appliances, immutable bootc containers, and installer ISOs across **Fedora**, **AlmaLinux**, and **Rocky Linux** using Red Hat `image-builder` and `osbuild`.
+Dedicated repository for composing and building custom OS appliances, immutable bootc containers, and installer ISOs across **Fedora**, **AlmaLinux**, and **Rocky Linux** using Red Hat `image-builder` and `osbuild`. It is the floor of a three-repository stack — the companion `workstation` repository converges the machines these images install; see [Where This Sits](#where-this-sits).
 
 ## Why This Exists
 
@@ -82,6 +82,69 @@ The repository that embodies this discipline is laid out as follows:
     └── skills/
         └── syncopated/          # Same SKILL.md, for Claude Code
 ```
+
+---
+
+## Where This Sits
+
+### The three repositories
+
+Three repositories provision one machine, in order, and this one is the floor:
+
+| Layer | Repository | Transforms |
+|---|---|---|
+| **0 — base image** | `osbuild` (this repository) | an intent into a blueprint, a build script, and a bootable ISO |
+| **1 — host** | `workstation` (`~/WorkspaceV3/Syncopated/workstation`) | an installed system into a converged one, through `ansible-pull` of `local.yml` |
+| **2 — user** | dotfiles (yadm) | a converged host into a user environment, through `yadm clone` and `yadm bootstrap` |
+
+The image-building roles and blueprints lived in `workstation` until they moved
+here; `workstation/AGENTS.md` records the move. The two repositories share the
+builder hosts (`gir`, `tinybot` — this repository's `builder` group) and the
+`syncopated` skill: the Specifier phase of `workstation`'s 6-phase workflow
+crosses into this repository to design an image.
+
+### How the image hands off
+
+This repository composes the floor; converging a running machine belongs to
+Layer 1. The handoff runs through one injected script:
+
+1. `roles/osbuild/tasks/blueprint.yml` injects the first-login splash —
+   `/usr/local/bin/syncopated-firstboot`, its launcher, and its XDG autostart
+   entry — into every prepared blueprint, gated by `osbuild_firstboot_enabled`
+   (on by default; container builds switch it off).
+2. At first graphical login the splash updates the system, sets up the language
+   toolchains, runs `sudo ansible-pull` **only when the image carries
+   `/etc/syncopated-ansible-pull.conf`**, then offers a reboot and sets the
+   default boot target.
+3. The playbook writes that file only when both `osbuild_ansible_pull_repo` and
+   `osbuild_ansible_pull_args` are set (role defaults: `""` and `[]`). The
+   intent schema has no such field — an intent cannot arm the pull; a playbook
+   can. The skip and run paths are covered by
+   `roles/osbuild/tests/firstboot/firstboot.bats`.
+4. The splash then offers the user layer: it downloads yadm to `~/.local/bin`
+   when it is missing and prints the clone and bootstrap commands without
+   running them.
+
+One path is deliberately shared. When Layer 1 runs on an image built here — the
+armed first-login pull — `workstation`'s `common` role deploys its own
+`syncopated-firstboot` to `/usr/local/bin/syncopated-firstboot`, overwriting
+the injected splash at the same path — single ownership, next writer wins; the
+handoff itself is recorded in `workstation/docs/end-to-end-validation.md`.
+
+### What this repository does not do
+
+- **It does not converge a running host.** Convergence is Layer 1's job
+  (`ansible-pull --tags system local.yml`); the user layer is Layer 2's.
+- **An intent-built ISO does not converge at first login.** Without a playbook
+  setting `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args`, the
+  splash's pull step is skipped: the system updates itself, installs yadm's
+  binary and prints the dotfiles commands — but `local.yml` never runs, so no
+  host convergence happens.
+- **No single run has yet been validated end to end across both repositories.**
+  Each repository proves its own stages; the composition is validated at the
+  seams — the ISO, the injected splash, the pull entry point. The full
+  boundary, including the compositions that remain unvalidated, is stated in
+  `workstation/docs/end-to-end-validation.md`.
 
 ---
 

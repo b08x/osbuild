@@ -1,0 +1,436 @@
+# AGENTS.md
+
+## OSBuild Image Builder Repository
+
+This repository builds custom workstation images for Fedora, AlmaLinux, and Rocky Linux using Red Hat `image-builder` and `osbuild`. It supports traditional ISO builds (through intents) and bootc container images, following a three-layer architecture: base image → host → user (dotfiles).
+
+## Quick Commands for Agents
+
+### Essential Commands
+
+**Build ISO from Intent**
+```bash
+ansible-playbook playbooks/build.yml -e @profiles/<name>.yml
+```
+
+**Build bootc Container**
+```bash
+ansible-playbook osbuild.yml
+```
+
+**Package Management (TUI)**
+```bash
+python3 scripts/package_tracker.py tui
+```
+
+**Package Operations**
+```bash
+python3 scripts/package_tracker.py list --target rocky/10/x86_64
+python3 scripts/package_tracker.py search nvidia
+python3 scripts/package_tracker.py add --target rocky/10/x86_64 base htop --verify
+python3 scripts/package_tracker.py remove --target rocky/10/x86_64 base htop
+```
+
+**Test Suites**
+```bash
+python3 -m pytest tests/
+bats roles/osbuild/tests/
+ansible-playbook roles/osbuild/tests/validate_*.yml
+```
+
+**Verify Intent Schema**
+```bash
+python3 -c "import jsonschema, yaml, sys; jsonschema.validate(yaml.safe_load(open('profiles/my-intent.yml')), yaml.safe_load(open('schema/intent.schema.json')))"
+```
+
+## Architecture Overview
+
+### Repository Layers
+
+1. **Base Image** (`this repository`): Composes correctness into the machine before it exists
+   - `osbuild.yml` - Bootc / VM image playbook
+   - `composer_cli.yml` - Alternative daemon-driven workflow
+   - `playbooks/build.yml` - Universal installer ISO builder
+
+2. **Host** (`workstation` repository): Converges the running machine into correctness after it exists
+   - Post-install configuration via `ansible-pull`
+
+3. **User** (`dotfiles`): Manages user layer (yadm)
+
+### Three-Repository Stack
+
+| Layer | Repository | Purpose |
+|-------|------------|---------|
+| 0 — base image | `osbuild` (this repo) | An intent into a blueprint, build script, and bootable ISO |
+| 1 — host | `workstation` | An installed system into a converged one |
+| 2 — user | dotfiles (yadm) | A converged host into a user environment |
+
+### Component-Based Architecture
+
+**Component Files** (`roles/osbuild/files/<distro>/<major>/<arch>/components/<name>.yml`):
+- Single source of truth for packages, services, repos, kernel args, fragments
+- `scripts/package_tracker.py` edits them safely (comments, order preserved)
+- Example: `nvidia.yml` defines NVIDIA driver, CUDA, Container Toolkit
+
+**Component Merging**:
+- Selected components merged with frame (`frames/workstation.toml`)
+- `packages`, `services`, `kernel_args` de-duplicated
+- Supports multiple OpenSCAP profiles (CIS, PCI-DSS, HIPAA) via separate components
+
+**Two Build Modes**:
+- **Traditional**: ISO / qcow2 via `image-builder-cli`
+- **Bootc**: Atomic container images using inverted Ansible pattern
+
+### Inverted Ansible Pattern (bootc)
+
+```
+Traditional:           Inverted Pattern (this role):
+┌──────────────────┐   ┌──────────────────┐
+│  Deploy Image    │   │  Build Container │
+└────────┬─────────┘   └────────┬─────────┘
+         │                        │
+         v                        v
+┌──────────────────┐   ┌──────────────────┐
+│ Run Ansible      │   │ Run Ansible      │
+│ (post-deploy)    │   │ (build-time)     │
+└────────┬─────────┘   └────────┬─────────┘
+         │                        │
+         v                        v
+┌──────────────────┐   ┌──────────────────┐
+│ Modify /etc/     │   │ Compile /usr/etc/│
+│ (mutable)        │   │ (immutable)      │
+└──────────────────┘   └────────┬─────────┘
+                               │
+                               v
+                      ┌──────────────────┐
+                      │  Ship Image      │
+                      └────────┬─────────┘
+                               │
+                               v
+                      ┌──────────────────┐
+                      │ Runtime Merges   │
+                      │ /usr/etc + /etc  │
+                      └──────────────────┘
+```
+
+## Building Images
+
+### Traditional Installer ISO
+
+1. **Create/Edit Intent**
+   ```bash
+   cp profiles/examples/rocky-10-2-workstation-nvidia-components.yml profiles/studio.yml
+   $EDITOR profiles/studio.yml                    # name, hostname, disk.size_gib, users, locale
+   ```
+
+2. **Build**
+   ```bash
+   ansible-playbook playbooks/build.yml -e @profiles/studio.yml
+   bash /var/tmp/osbuild-images/build-studio.sh   # builds studio-<commit>.iso
+   ```
+
+3. **Installation**
+   - Boots from ISO, asks only LUKS passphrase when `disk.encrypt: true`
+   - Each user signs in with temporary password `syncopated`, chooses new one at GDM
+   - Root locked, `wheel` uses sudo
+
+### Bootc Container Image
+
+```bash
+ansible-playbook osbuild.yml
+bash /var/tmp/osbuild-images/build-workstation.sh   # → quay.io/syncopated/workstation:latest
+```
+
+### Other Images
+
+```bash
+# Rocky Linux 10.2 CUDA Application Container
+ansible-playbook playbooks/osbuild-rocky-cuda-container.yml
+
+# Host-native bootc container image (or VM disk)
+ansible-playbook osbuild.yml -e osbuild_build_bootc=false -e osbuild_image_type=qcow2
+
+# Fedora 44 Minimal Headless Vagrant Box
+ansible-playbook playbooks/osbuild-fedora44-vagrant.yml
+bash /var/tmp/osbuild-images/build-fedora-44-vagrant-minimal.sh
+vagrant box add --name syncopated/fedora44-minimal /var/tmp/osbuild-images/fedora-44-vagrant-minimal-*.box
+```
+
+## Package Management
+
+### Component Files Structure
+
+Target directories (`roles/osbuild/files/<distro>/<major>/<arch>/components/`):
+- `rocky/10/x86_64/` - Rocky Linux 10 workstation components
+- `rocky/9/x86_64/` - Rocky Linux 9 workstation components
+- `almalinux/10/x86_64/` - AlmaLinux 10 workstation components
+- `fedora/43/x86_64/` - Fedora 43 workstation components
+- `fedora/44/x86_64/` - Fedora 44 workstation components
+
+### Commands
+
+**List components in target**
+```bash
+python3 scripts/package_tracker.py list --target rocky/10/x86_64
+```
+
+**Search packages across targets**
+```bash
+python3 scripts/package_tracker.py search nvidia
+```
+
+**Add packages to component**
+```bash
+python3 scripts/package_tracker.py add --target rocky/10/x86_64 base htop --verify
+```
+
+**Remove packages**
+```bash
+python3 scripts/package_tracker.py remove --target rocky/10/x86_64 base htop
+```
+
+**Verify against repos**
+```bash
+python3 scripts/package_tracker.py verify --target rocky/10/x86_64 base
+```
+
+**Playbook component selection**
+```bash
+python3 scripts/package_tracker.py playbook profiles/my-workstation.yml list
+python3 scripts/package_tracker.py playbook profiles/my-workstation.yml add gui-toolkit --after fonts
+```
+
+**Interactive TUI**
+```bash
+python3 scripts/package_tracker.py tui
+```
+
+## Testing and Validation
+
+### Agent Skill Automation
+
+The **Syncopated Appliance Builder Skill** at `.claude/skills/syncopated/` turns plain language into intents:
+
+```text
+/syncopated Rocky Linux 10.2 workstation ISO with NVIDIA drivers for a 1 TB NVMe laptop, user ada
+```
+
+**Verification Commands** (run by skill):
+```bash
+ansible-playbook playbooks/build.yml -e @profiles/<name>.yml
+shellcheck /var/tmp/osbuild-images/build-<name>.sh
+ansible-lint
+bash -c 'image-builder manifest image-installer --distro rocky-10.2 --arch x86_64 --blueprint <name>.toml --extra-repo <URL> > m.json'
+```
+
+**Test Suites**:
+```bash
+python3 -m pytest tests/                                    # pytest suite: intents, disk sizing, tailoring, parity, remote logging e2e, manifest, VM install
+bats roles/osbuild/tests/                                 # role's BATS tests
+```
+
+### Validation Commands
+
+**Disk sizing math**:
+```bash
+python3 -m pytest tests/test_disk_sizing.py tests/test_intent.py
+```
+
+**Rendered kickstarts**:
+```bash
+ksvalidator=$(which ksvalidator) && python3 -m pytest tests/test_disk_sizing.py tests/test_intent.py -k ksvalidator
+```
+
+**Firstboot injection**:
+```bash
+ansible-playbook roles/osbuild/tests/validate_firstboot_injection.yml
+```
+
+**Kickstart validation**:
+```bash
+bats roles/osbuild/tests/kickstart/
+ansible-playbook roles/osbuild/tests/validate_kickstart_injection.yml -e ksvalidator=$(which ksvalidator)
+```
+
+**VM install test**:
+```bash
+SYNCOPATED_VM_ISO=<iso> python3 -m pytest tests/test_vm_install.py -s
+```
+
+### 48-Hour Burn-in Acceptance
+
+```bash
+sudo du -sh /var/log/audit                       # at or under 512 MB (CIS, PCI-DSS) / 2 GiB (HIPAA)
+df -h /var/log/audit
+sudo ls -l /var/log/audit                        # audit.log + at most num_logs - 1 rotated files
+journalctl -b -0 --since -48h -t syncopated-audit
+last -x shutdown reboot runlevel | head          # no unexpected halts or runlevel 1
+uptime
+sudo syncopated-scan                             # tailored report: deviations "not selected"
+```
+
+## Important Gotchas and Non-Obvious Patterns
+
+### Component Management
+
+**Component files are immutable sources**:
+- Only `packages:` list changes via `scripts/package_tracker.py`
+- Comments, key order, package order preserved byte-for-byte
+- One component per concern: `nvidia.yml`, `intel-oneapi.yml`, `containers-virt.yml`
+
+**Repository resolution**:
+- `repo_urls` from selected components become `--extra-repo`
+- Dropping a component drops its repositories (cascade effect)
+- Component without `repo_urls` uses target base repos
+
+### Build Process Nuances
+
+**Intent vs Playbook variables**:
+- Intents (`profiles/*.yml`) define user intent
+- Playbooks (`playbooks/*.yml`) define build environment
+- Build host computes variables intent never sets (extra repos, image type)
+
+**Package pinning**:
+- `osbuild_package_pins` restricts version with `{package: version}`
+- Unpinned packages get `*` during build
+- Only affects component blueprint composition
+
+**Remote logging setup**:
+- Controlled at playbook level, not intent level
+- Requires both `osbuild_ansible_pull_repo` AND `osbuild_ansible_pull_args` to be set
+- Kickstart injection happens only when both variables are non-empty
+
+### Architecture Patterns
+
+**Role Inversion (bootc)**:
+- Ansible runs INSIDE Containerfile during image build
+- Configurations target `/usr/etc` (vendor, immutable) not `/etc` (runtime)
+- Atomic updates via `bootc switch`, no configuration drift
+
+**Component-to-Playbook Selection**:
+- Components (`.yml` files) define package content
+- Playbooks (`.yml` files) select which components to build from
+- Intents merge components with frame + kickstart
+
+### Tool Interaction
+
+**Package tracker output**:
+- `list` shows `[x]` for selected components in playbooks
+- `add` refuses names that have no component file for the target
+- `remove` refuses to empty a component (minimum one package required)
+
+**Repository verification**:
+- `verify` command checks package availability against target's repos
+- Uses `dnf repoquery --repofrompath` with prefix-based repo IDs
+- Comps groups (`@name`) marked as `skipped: comps group`
+
+## Project Structure Summary
+
+### Directory Tree
+
+```
+osbuild/
+├── lib/osbuild_progress_viewer/           # Ruby TUI progress viewer
+│   ├── cli.rb, model.rb, panel.rb, etc.
+│   └── spec/                              # RSpec tests
+├── gems/osbuild_progress/                  # Ruby gem CLI tools
+│   └── lib/osbuild_progress/              # Progress parsing library
+├── roles/osbuild/                         # Main Ansible role
+│   ├── library/                          # Ansible modules
+│   ├── files/                           # Component files & blueprints
+│   ├── tasks/                           # Role tasks
+│   ├── vars/                            # Distribution-specific vars
+│   └── tests/                           # Role validation tests
+├── playbooks/                            # Ansible playbooks
+│   ├── build.yml                         # Intent-based ISO builder
+│   ├── osbuild.yml                        # Bootc/VML image builder
+│   └── osbuild-*.yml                      # Specialized builders
+├── scripts/                              # Python tools
+│   └── package_tracker.py                # Component package manager
+├── spec/                                # RSpec for Ruby gems
+├── features/                            # Cucumber BDD features
+├── tests/                               # Python pytest suite
+├── profiles/                            # Intent examples
+│   ├── examples/                        # Committed examples
+│   └── *.yml                            # User intents (gitignored)
+├── schema/                              # Intent validation
+│   └── intent.schema.json               # JSON schema
+├── requirements.txt                      # Python dependencies
+├── requirements.yml                      # Ansible collections
+├── .github/                             # GitHub workflows
+└── .claude/skills/syncopated/            # Claude AI skill
+```
+
+### Key Files
+
+**Critical for Agents**:
+- `scripts/package_tracker.py` - Package management CLI
+- `playbooks/build.yml` - ISO build orchestrator
+- `roles/osbuild/README.md` - Role documentation
+- `schema/intent.schema.json` - Intent validation
+- `.claude/skills/syncopated/` - Automated intent generation
+
+**Component Files Examples**:
+- `roles/osbuild/files/fedora/44/x86_64/components/nvidia.yml`
+- `roles/osbuild/files/rocky/10/x86_64/components/intel-oneapi.yml`
+- `roles/osbuild/files/almalinux/10/x86_64/components/base.yml`
+
+## Debugging Common Issues
+
+### Build Failures
+
+**Dependency Errors**:
+```bash
+# Verify repository URLs are accessible
+curl -I <repo-url>
+# Check component repo_urls in target component files
+python3 scripts/package_tracker.py list --target rocky/10/x86_64
+```
+
+**Package Not Found**:
+```bash
+# Check package name spelling
+python3 scripts/package_tracker.py search <partial-name>
+# Verify package exists in target repos
+# Look at component files: roles/osbuild/files/<distro>/<major>/<arch>/components/
+```
+
+**Disk Sizing Issues**:
+```bash
+python3 -m pytest tests/test_disk_sizing.py --tb=short
+```
+
+### Runtime Issues
+
+**Firstboot Splash**:
+```bash
+# Check for missing tools
+ls -la /usr/local/bin/syncopated-*
+# Test firstboot script
+files/firstboot/syncopated-firstboot
+```
+
+**Package Tracker**:
+```bash
+# Ensure Python dependencies
+pip install -r requirements.txt
+# Check for questionary/rich
+python3 -c "import questionary, rich; print('OK')"
+```
+
+## Next Steps for New Agents
+
+1. **Read the Skill Documentation** (in `.claude/skills/syncopated/`)
+2. **Practice with Example** from README: "A new workstation ISO"
+3. **Test with Python**: `python3 scripts/package_tracker.py tui --help`
+4. **Validate Intent**: `python3 -c "import jsonschema, yaml; print('schema OK')"` if modules exist
+5. **Understand Component File Structure**: Explore `roles/osbuild/files/rocky/10/x86_64/components/`
+6. **Learn Build Process**: Run a simple example and trace through the playbooks
+
+## Architecture Decision Records
+
+See the complete goal package at `goals/standalone-workstation-hardening/goal.md` for detailed specifications and acceptance criteria.
+
+---
+
+*This AGENTS.md is generated from the repository analysis and should be updated when the codebase changes significantly.*
