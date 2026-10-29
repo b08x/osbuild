@@ -33,6 +33,7 @@ output/
 /profiles/*
 !/profiles/examples/
 !/profiles/b08x-path-fix-f44.yml
+!/profiles/b08x-cosmic-path-fix-f44.yml
 
 # oh-my-mermaid architecture docs
 .omm/

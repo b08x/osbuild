@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Fedora Workstation 44 (COSMIC Desktop) for b08x on host gir: clean PATH,
+# no Linuxbrew, deterministic Ruby (rbenv global) and Python (uv-managed 3.14).
+#
+#   ansible-playbook playbooks/build.yml -e @profiles/b08x-cosmic-path-fix-f44.yml
+#
+# Hardening is none: OpenSCAP profiles exist only for rocky-10.x /
+# almalinux-10.x in this repo. A Fedora 44 CIS L2 profile is a follow-up.
+#
+# Secure Boot is not compatible with the unsigned proprietary NVIDIA modules:
+# disable it or enroll a MOK on the target machine. /usr is sized for CUDA
+# (80 GiB) because nvidia is selected.
+intent:
+  version: 1
+  name: b08x-cosmic-path-fix-f44
+  description: >-
+    Fedora Workstation 44 COSMIC Desktop for b08x (clean PATH, no Linuxbrew,
+    deterministic Ruby/Python)
+  distro: fedora-44
+  arch: x86_64
+  hostname: gir
+  components:
+    - base
+    - anaconda
+    - cosmic-desktop
+    - fonts
+    - audio
+    - multimedia
+    - google-chrome
+    - vscode
+    - intel-graphics
+    - development
+    - containers-virt
+    - cockpit
+    - syncopated
+    - nvidia
+    - gui-toolkit
+    - toolchain-runtimes
+  hardening: none
+  disk:
+    # Declared disk size: 476 GiB is a 512 GB disk. Smaller disks abort the
+    # install; larger ones give the surplus to /home.
+    size_gib: 476
+    encrypt: false
+    tmp: tmpfs
+  users:
+    - name: b08x
+      gecos: Robert Pannick
+      uid: 1000
+      groups:
+        - wheel
+        - input
+        - video
+        - audio
+        - render
+  locale:
+    language: en_US.UTF-8
+    keyboard: us
+    timezone: America/New_York
+  remote_logging:
+    enabled: false
