@@ -194,7 +194,7 @@ For full options and architectural comparison, see [`roles/composer_cli/README.m
 
 ## Agent Skill
 
-This repository includes the **Syncopated Appliance Builder Skill** at `.agents/skills/syncopated/SKILL.md`, with an identical copy at `.claude/skills/syncopated/SKILL.md` for Claude Code. Edit both copies together.
+This repository includes the **Syncopated Appliance Builder Skill** at `../../.agents/skills/syncopated`, with an identical copy at `.claude/skills/syncopated/SKILL.md` for Claude Code. Edit both copies together.
 
 The skill turns a plain-language request into an **intent file** under `profiles/` (installer ISOs) or a playbook (containers, bootc), generates the blueprint and build script, and verifies them. It never builds the image; the final step is running the generated `build-<name>.sh`. Invoke it from Claude Code:
 
