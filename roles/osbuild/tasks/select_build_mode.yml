@@ -10,13 +10,15 @@
     osbuild_build_bootc: "{{ osbuild_build_bootc | default(false) | bool }}"
     osbuild_only_generate: "{{ osbuild_only_generate | default(true) | bool }}"
 
+# Extra vars outrank set_fact, so `-e osbuild_only_generate=false` stays the
+# string "false" (truthy) after the task above; cast where the value is used.
 - name: Determine resolved build mode
   ansible.builtin.set_fact:
     osbuild_resolved_build_mode: >-
       {{
-        osbuild_build_bootc
+        (osbuild_build_bootc | bool)
         | ternary('bootc_image',
-          osbuild_only_generate
+          (osbuild_only_generate | bool)
           | ternary('generate_only', 'traditional_iso')
         )
       }}

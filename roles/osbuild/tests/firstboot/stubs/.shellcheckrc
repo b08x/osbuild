@@ -1,0 +1,3 @@
+# The stubs source ${STUB_DIR}/_lib.sh, a path set by the BATS harness at
+# run time; shellcheck cannot resolve it.
+disable=SC1091

@@ -1,4 +1,5 @@
-# First-login splash (roles/osbuild/files/firstboot/). Injected into every
+# First-login splash (roles/osbuild/files/firstboot/) and the templated user
+# conf (roles/osbuild/templates/syncopated-user.conf.j2). Injected into every
 # prepared blueprint by tasks/blueprint.yml; edit the source files, not this.
 {% for f in _osbuild_firstboot_files %}
 
@@ -8,6 +9,14 @@ mode = "{{ f.mode }}"
 data = '''
 {{ lookup('ansible.builtin.file', 'firstboot/' ~ f.src, rstrip=false) }}'''
 {% endfor %}
+{% if osbuild_users | length > 0 %}
+
+[[customizations.files]]
+path = "/etc/syncopated-user.conf"
+mode = "0644"
+data = '''
+{{ lookup('ansible.builtin.template', 'syncopated-user.conf.j2', rstrip=false) }}'''
+{% endif %}
 {% if _osbuild_ansible_pull_enabled | bool %}
 
 [[customizations.files]]

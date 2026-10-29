@@ -3,3 +3,5 @@
 collections:
   - name: ansible.utils    # ansible.utils.validate (playbooks/build.yml intent check)
     version: ">=2.10.0"
+  - name: containers.podman  # podman modules for container image handling
+    version: ">=1.10.0"

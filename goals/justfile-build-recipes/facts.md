@@ -1,0 +1,32 @@
+# Facts
+
+- A Justfile exists at the repository root; `just` with no arguments lists all recipes grouped as build, test, pkg and setup.
+- The Justfile variable `host` defaults to `tinybot`, is overridden by the `OSBUILD_HOST` environment variable or `just host=<name> ...`, and every playbook recipe passes `--limit {{host}}`.
+- `just iso <intent>` runs `ansible-playbook playbooks/build.yml -e @<resolved intent file> -e osbuild_only_generate=false`.
+- The intent argument resolves in order: an existing file path, then `profiles/<intent>.yml`, then `profiles/examples/<intent>.yml`; otherwise the recipe exits 1 and prints the available intent names.
+- `just intents` lists every intent name from `profiles/` and `profiles/examples/`, each marked `local` or `example`.
+- `just bootc` runs `ansible-playbook playbooks/osbuild.yml`.
+- `just qcow2` runs `ansible-playbook playbooks/osbuild.yml -e osbuild_build_bootc=false -e osbuild_image_type=qcow2 -e osbuild_only_generate=false` and takes no intent argument.
+- `just cuda-container` runs `ansible-playbook playbooks/osbuild-rocky-cuda-container.yml -e osbuild_only_generate=false`, then loads the OCI archive into the builder's podman store over SSH (`podman load` + `podman tag`).
+- `just vagrant` runs `ansible-playbook playbooks/osbuild-fedora44-vagrant.yml -e osbuild_only_generate=false`.
+- `just vagrant-add` runs `fetch` for the Vagrant box first, then `RBENV_VERSION=system vagrant box add --name syncopated/fedora44-minimal` on the box in `./dist/`.
+- Every build recipe forwards trailing arguments to `ansible-playbook` unchanged (e.g. `just iso studio -e foo=bar`, `just bootc --check`).
+- Build recipes never prompt for input and exit with the playbook's non-zero exit code on failure.
+- Built artifacts stay on the builder in `/var/tmp/osbuild-images/`; the build recipe output shows the artifact path.
+- `just fetch <intent>` reads `intent.name` from the resolved intent file and rsyncs `{{host}}:/var/tmp/osbuild-images/<name>-*` into `./dist/`; `dist/` is in `.gitignore`.
+- `just check-host` checks SSH reachability of `{{host}}`, passwordless privilege escalation (`sudo -n true`), and the presence of `image-builder`; it exits 1 naming the first failed check.
+- `just lint` runs `ansible-lint`, `rubocop`, `shellcheck` on every tracked file with a sh/bash shebang (excluding `*.j2` templates), and `validate-intents`.
+- `just validate-intents` validates every `profiles/examples/*.yml` against `schema/intent.schema.json` and exits 1 on the first invalid file.
+- `just test-py`, `test-bats`, `test-role`, `test-ruby` and `test-features` run `pytest tests/`, `bats -r roles/osbuild/tests/`, each `roles/osbuild/tests/validate_*.yml` with `-i roles/osbuild/tests/inventory`, `bundle exec rspec`, and `bundle exec cucumber`; `just test` runs all five.
+- `just ci-lint` runs `lint` plus `just --fmt --check --unstable` and a `just --list` check; `just ci-test` runs `test`; both exit non-zero on the first failure.
+- `just test-manifest`, `just test-vm <iso>` and `just mutant` exist and are not part of `test` or `ci-test`.
+- `just pkg <args>` passes all arguments to `scripts/package_tracker.py` via `.venv/bin/python`; `pkg-tui`, `pkg-search <name>` and `pkg-verify <target> [component]` wrap the matching subcommands; `add` and `remove` have no shortcut recipe.
+- `just pkg-verify-all` runs `verify` for all five targets (almalinux/10, fedora/43, fedora/44, rocky/10, rocky/9, x86_64), exits 1 if any fail, and is not part of `ci-test`.
+- `just setup` creates `.venv` if absent, installs `requirements.txt`, installs `requirements.yml` collections, runs `bundle install`, uses no sudo, and succeeds when run twice in a row.
+- `just setup` exits 1 with a pointer to the yadm bootstrap when `ruby -v` does not match `.ruby-version`; it never installs Ruby.
+- `just doctor` prints found/missing for bats, shellcheck, ansible-lint, rsync, ssh, vagrant and ksvalidator and changes nothing.
+- `requirements.yml` lists the `containers.podman` collection.
+- `composer_cli.yml`, `playbooks/composer_cli.yml` and `roles/composer_cli/` are deleted; `git grep composer_cli` matches nothing outside `CHANGELOG.md` and `goals/`; no recipe name contains `composer`.
+- AGENTS.md and README.md quick-command sections show the `just` recipes for each build scenario.
+- No CI pipeline file (`.gitlab-ci.yml`, `.github/workflows/`) is added by this goal.
+- Manual acceptance: `just iso fedora-44-workstation` completes on `tinybot` and its output shows the ISO path.

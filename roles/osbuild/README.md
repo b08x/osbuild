@@ -141,7 +141,7 @@ This role supports two build modes:
 
 - **Ansible Version**: ansible-core 2.15 or higher (tested with 2.21)
 - **Python**: Python 3.11+ on the controller, with `jsonschema` and `passlib` (`dnf install python3-jsonschema python3-passlib`, or `pip install -r requirements.txt`)
-- **Collections**: `ansible.utils` (`ansible-galaxy collection install -r requirements.yml`), `ansible.posix`, `community.general`
+- **Collections**: `ansible.utils` (`ansible-galaxy collection install -r requirements.yml`), `ansible.posix`, `community.general`, `containers.podman` (>=1.10.0; the bootc path calls `containers.podman.podman_image`)
 
 ## Installation
 
@@ -190,6 +190,11 @@ By default the role builds nothing. It prepares `<osbuild_output_dir>/<blueprint
 |---|---|---|
 | `osbuild_only_generate` | `true` | `true`: write blueprint + build script only. `false`: run image-builder in the play |
 | `osbuild_build_bootc` | `false` | Take the bootc path instead (see [bootc](#bootc-only)); wins over `osbuild_only_generate` |
+
+Passed as `-e` extra vars, both arrive as strings that outrank the role's
+`set_fact` normalization — `-e osbuild_only_generate=false` is the truthy
+string `"false"` until the role casts it with `| bool` at each use site
+(`roles/osbuild/tasks/select_build_mode.yml`).
 
 These apply only with `osbuild_only_generate: false`:
 
@@ -907,7 +912,7 @@ which writes the `.repo` file into the image.
 
 One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first graphical login of each user. It shows a splash, updates the system with `dnf`, sets up language toolchains (rbenv global Ruby, uv-managed Python, pipx, Bun), downloads `yadm` when it is missing, and prints the `yadm clone` and `yadm bootstrap` commands for the dotfiles repository (`https://github.com/b08x/dots.git`). It does not run the clone or bootstrap; the user runs them when ready. The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
 
-`tasks/blueprint.yml` appends the firstboot files to every prepared blueprint, static or composed, inside one `blockinfile` block (`# BEGIN/END syncopated-firstboot`). The blueprints in `files/` and `templates/blueprint-components.toml.j2` do not contain copies. Edit only `files/firstboot/`.
+`tasks/blueprint.yml` appends the firstboot files to every prepared blueprint, static or composed, inside one `blockinfile` block (`# BEGIN/END syncopated-firstboot`). The blueprints in `files/` and `templates/blueprint-components.toml.j2` do not contain copies. Edit only `files/firstboot/`; the one exception is `/etc/syncopated-user.conf`, which is rendered from the Jinja2 template `templates/syncopated-user.conf.j2` (see [Firstboot Environment Scripts](#firstboot-environment-scripts)).
 
 | Installed path | Mode | Purpose |
 |---|---|---|
@@ -986,7 +991,7 @@ Linuxbrew (`/home/linuxbrew/.linuxbrew`), Intel oneAPI (`/opt/intel/oneapi`), en
 
 The script is called by `syncopated-firstboot` as the `toolchains` step. Environment overrides: `SYNCOPATED_RUBY_VERSION`, `SYNCOPATED_UV_PYTHON_VERSION`, `SYNCOPATED_SKIP_RBENV_INSTALL`. A build-time assertion verifies `syncopated-firstboot` calls `syncopated-toolchains` when the script is injected.
 
-**`/etc/syncopated-user.conf`** — Sets `WORKSTATION_USER` to the first installer user's name. `local.yml` reads this file to resolve `workstation_user` without `lookup('env', 'USER')`, making non-interactive `ansible-pull` runs deterministic. A build-time assertion in `tasks/blueprint.yml` verifies the value matches `osbuild_users[0].name`, and `tasks/intent.yml` asserts the first user has `uid: 1000`.
+**`/etc/syncopated-user.conf`** — Sets `WORKSTATION_USER` to the first installer user's name. This file is the one firstboot artifact that is not a static copy from `files/firstboot/`: `templates/firstboot-files.toml.j2` renders `templates/syncopated-user.conf.j2` — whose single data line is `WORKSTATION_USER={{ osbuild_users[0].name }}` — into the blueprint's `[[customizations.files]]` block whenever the intent defines at least one user, so the value is baked in from the intent itself; edit the intent, not the template. `local.yml` reads this file to resolve `workstation_user` without `lookup('env', 'USER')`, making non-interactive `ansible-pull` runs deterministic, and `tasks/intent.yml` asserts the first user has `uid: 1000`.
 
 A build-time assertion in `tasks/components.yml` rejects any component that includes Linuxbrew or Homebrew packages (`linuxbrew`, `homebrew`, `brew-cask`); the image uses DNF only.
 

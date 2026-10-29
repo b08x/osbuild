@@ -1,6 +1,7 @@
 # /etc/syncopated-user.conf
-# Baked into the image by the osbuild role.
+# Baked into the image by the osbuild role from the first installer user
+# (osbuild_users[0], intent `users[0]`); edit the intent, not this file.
 # Read by local.yml to resolve workstation_user without lookup('env', 'USER').
-# The kickstart creates user b08x with uid 1000; this file makes that
+# The kickstart creates this user with uid 1000; this file makes that
 # resolution deterministic for non-interactive ansible-pull runs.
-WORKSTATION_USER=b08x
+WORKSTATION_USER={{ osbuild_users[0].name }}

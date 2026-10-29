@@ -1,0 +1,212 @@
+[
+  {
+    "id": "fact-1",
+    "text": "A Justfile exists at the repository root; `just` with no arguments lists all recipes grouped as build, test, pkg and setup.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-2",
+    "text": "The Justfile variable `host` defaults to `tinybot`, is overridden by the `OSBUILD_HOST` environment variable or `just host=<name> ...`, and every playbook recipe passes `--limit {{host}}`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-3",
+    "text": "`just iso <intent>` runs `ansible-playbook playbooks/build.yml -e @<resolved intent file> -e osbuild_only_generate=false`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-4",
+    "text": "The intent argument resolves in order: an existing file path, then `profiles/<intent>.yml`, then `profiles/examples/<intent>.yml`; otherwise the recipe exits 1 and prints the available intent names.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-5",
+    "text": "`just intents` lists every intent name from `profiles/` and `profiles/examples/`, each marked `local` or `example`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-6",
+    "text": "`just bootc` runs `ansible-playbook playbooks/osbuild.yml`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-7",
+    "text": "`just qcow2` runs `ansible-playbook playbooks/osbuild.yml -e osbuild_build_bootc=false -e osbuild_image_type=qcow2 -e osbuild_only_generate=false` and takes no intent argument.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-8",
+    "text": "`just cuda-container` runs `ansible-playbook playbooks/osbuild-rocky-cuda-container.yml -e osbuild_only_generate=false`, then loads the OCI archive into the builder's podman store over SSH (`podman load` + `podman tag`).",
+    "comment": "Revised at plan review: option (b) for the in-play podman load gap.",
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-9",
+    "text": "`just vagrant` runs `ansible-playbook playbooks/osbuild-fedora44-vagrant.yml -e osbuild_only_generate=false`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-10",
+    "text": "`just vagrant-add` runs `fetch` for the Vagrant box first, then `RBENV_VERSION=system vagrant box add --name syncopated/fedora44-minimal` on the box in `./dist/`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-11",
+    "text": "Every build recipe forwards trailing arguments to `ansible-playbook` unchanged (e.g. `just iso studio -e foo=bar`, `just bootc --check`).",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-12",
+    "text": "Build recipes never prompt for input and exit with the playbook's non-zero exit code on failure.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-13",
+    "text": "Built artifacts stay on the builder in `/var/tmp/osbuild-images/`; the build recipe output shows the artifact path.",
+    "comment": null,
+    "recommendedAutomatedVerification": false,
+    "automatedVerification": false
+  },
+  {
+    "id": "fact-14",
+    "text": "`just fetch <intent>` reads `intent.name` from the resolved intent file and rsyncs `{{host}}:/var/tmp/osbuild-images/<name>-*` into `./dist/`; `dist/` is in `.gitignore`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-15",
+    "text": "`just check-host` checks SSH reachability of `{{host}}`, passwordless privilege escalation (`sudo -n true`), and the presence of `image-builder`; it exits 1 naming the first failed check.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-16",
+    "text": "`just lint` runs `ansible-lint`, `rubocop`, `shellcheck` on every tracked file with a sh/bash shebang (excluding `*.j2` templates), and `validate-intents`.",
+    "comment": "Revised at plan review: shellcheck by shebang, not by directory.",
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-17",
+    "text": "`just validate-intents` validates every `profiles/examples/*.yml` against `schema/intent.schema.json` and exits 1 on the first invalid file.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-18",
+    "text": "`just test-py`, `test-bats`, `test-role`, `test-ruby` and `test-features` run `pytest tests/`, `bats -r roles/osbuild/tests/`, each `roles/osbuild/tests/validate_*.yml` with `-i roles/osbuild/tests/inventory`, `bundle exec rspec`, and `bundle exec cucumber`; `just test` runs all five.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-19",
+    "text": "`just ci-lint` runs `lint` plus `just --fmt --check --unstable` and a `just --list` check; `just ci-test` runs `test`; both exit non-zero on the first failure.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-20",
+    "text": "`just test-manifest`, `just test-vm <iso>` and `just mutant` exist and are not part of `test` or `ci-test`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-21",
+    "text": "`just pkg <args>` passes all arguments to `scripts/package_tracker.py` via `.venv/bin/python`; `pkg-tui`, `pkg-search <name>` and `pkg-verify <target> [component]` wrap the matching subcommands; `add` and `remove` have no shortcut recipe.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-22",
+    "text": "`just pkg-verify-all` runs `verify` for all five targets (almalinux/10, fedora/43, fedora/44, rocky/10, rocky/9, x86_64), exits 1 if any fail, and is not part of `ci-test`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-23",
+    "text": "`just setup` creates `.venv` if absent, installs `requirements.txt`, installs `requirements.yml` collections, runs `bundle install`, uses no sudo, and succeeds when run twice in a row.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-24",
+    "text": "`just setup` exits 1 with a pointer to the yadm bootstrap when `ruby -v` does not match `.ruby-version`; it never installs Ruby.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-25",
+    "text": "`just doctor` prints found/missing for bats, shellcheck, ansible-lint, rsync, ssh, vagrant and ksvalidator and changes nothing.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-26",
+    "text": "`requirements.yml` lists the `containers.podman` collection.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-27",
+    "text": "`composer_cli.yml`, `playbooks/composer_cli.yml` and `roles/composer_cli/` are deleted; `git grep composer_cli` matches nothing outside `CHANGELOG.md` and `goals/`; no recipe name contains `composer`.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-28",
+    "text": "AGENTS.md and README.md quick-command sections show the `just` recipes for each build scenario.",
+    "comment": null,
+    "recommendedAutomatedVerification": false,
+    "automatedVerification": false
+  },
+  {
+    "id": "fact-29",
+    "text": "No CI pipeline file (`.gitlab-ci.yml`, `.github/workflows/`) is added by this goal.",
+    "comment": null,
+    "recommendedAutomatedVerification": true,
+    "automatedVerification": true
+  },
+  {
+    "id": "fact-30",
+    "text": "Manual acceptance: `just iso fedora-44-workstation` completes on `tinybot` and its output shows the ISO path.",
+    "comment": null,
+    "recommendedAutomatedVerification": false,
+    "automatedVerification": false
+  }
+]

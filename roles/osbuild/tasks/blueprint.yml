@@ -47,7 +47,6 @@
       - { src: syncopated-path.sh, path: /etc/profile.d/syncopated-path.sh, mode: "0644" }
       - { src: rbenv.sh, path: /etc/profile.d/rbenv.sh, mode: "0644" }
       - { src: syncopated-toolchains, path: /usr/local/bin/syncopated-toolchains, mode: "0755" }
-      - { src: syncopated-user.conf, path: /etc/syncopated-user.conf, mode: "0644" }
   block:
     - name: Assert first-login files fit in TOML literal strings
       ansible.builtin.assert:
@@ -97,23 +96,6 @@
         _path_script: "{{ lookup('ansible.builtin.file', 'firstboot/syncopated-path.sh', rstrip=false) }}"
         _path_line: "{{ _path_script.split('\n') | select('match', '^PATH=') | first | default('') }}"
       when: "'syncopated-path.sh' in (_osbuild_firstboot_files | map(attribute='src') | list)"
-
-    # Hardening: /etc/syncopated-user.conf must set WORKSTATION_USER to the
-    # first installer user, matching the kickstart user creation.
-    - name: Assert user config matches the first installer user
-      ansible.builtin.assert:
-        that:
-          - "_user_conf is search('WORKSTATION_USER=' ~ osbuild_users[0].name)"
-        fail_msg: >-
-          /etc/syncopated-user.conf must set WORKSTATION_USER to the first
-          installer user ({{ osbuild_users[0].name }}). local.yml reads this
-          file to resolve workstation_user without lookup('env', 'USER').
-        quiet: true
-      vars:
-        _user_conf: "{{ lookup('ansible.builtin.file', 'firstboot/syncopated-user.conf', rstrip=false) }}"
-      when:
-        - "'syncopated-user.conf' in (_osbuild_firstboot_files | map(attribute='src') | list)"
-        - osbuild_users | length > 0
 
     # Hardening: the firstboot splash must include the toolchains step
     # when syncopated-toolchains is injected.

@@ -46,27 +46,34 @@ to survive its author; that is the bar.
 ## Quick Start
 
 ```bash
-# Prerequisites: ansible-core, Python 3 with passlib importable on the
-# controller (dnf install python3-passlib), root on a builder host
-# (gir or tinybot), x86_64, Fedora 43/44 · AlmaLinux 10 · Rocky 9/10
+# Prerequisites: just, Python 3, Ruby matching .ruby-version (yadm bootstrap),
+# passwordless sudo on a builder host (gir or tinybot), x86_64,
+# Fedora 43/44 · AlmaLinux 10 · Rocky 9/10
+just setup                                     # .venv, pip, galaxy collections, bundle (Ruby must match .ruby-version)
+just doctor                                    # bats, shellcheck, ansible-lint, ... found/missing
+just check-host                                # ssh, sudo -n, image-builder on the builder
 
 # 1. Copy the closest example intent and edit it
 cp profiles/examples/rocky-10-2-workstation-openscap-cis-l2-workstation.yml profiles/studio.yml
 $EDITOR profiles/studio.yml                    # name, hostname, disk.size_gib, users, locale
 
-# 2. Generate the blueprint and build script (validates the intent first)
-ansible-playbook playbooks/build.yml -e @profiles/studio.yml
-
-# 3. Build the ISO
-bash /var/tmp/osbuild-images/build-studio.sh  # → studio-<commit>.iso
+# 2. Validate the intent and build the ISO in the play on the builder
+just iso studio                                # → Output File: /var/tmp/osbuild-images/studio-<commit>.iso
+just fetch studio                              # rsync the ISO to ./dist/
 ```
 
-Other images keep their playbooks:
+`just iso` accepts a path, a name in `profiles/`, or a name in
+`profiles/examples/` (`just intents` lists them). Recipes run on `tinybot`;
+`just host=gir iso studio` or `OSBUILD_HOST=gir just iso studio` picks another
+builder. Trailing arguments go to `ansible-playbook` (`just iso studio --check`).
+Without `just`, `ansible-playbook playbooks/build.yml -e @profiles/studio.yml`
+generates the blueprint and `build-studio.sh` without building.
+
+Other images:
 
 ```bash
-# Host-native bootc container image (or VM disk)
-ansible-playbook osbuild.yml
-bash /var/tmp/osbuild-images/build-workstation.sh   # → quay.io/syncopated/workstation:latest
+# Host-native bootc container image (or a VM disk: just qcow2)
+just bootc                                     # ansible-playbook playbooks/osbuild.yml
 
 # Watch builds live on the builder hosts
 bundle exec bin/osbuild-progress
@@ -84,8 +91,9 @@ before touching code.
 
 **What this repository is**: An Ansible build repository for composing
 workstation images across Fedora, AlmaLinux, and Rocky Linux. Roles live in
-`roles/`, playbooks in `playbooks/`, and the root `osbuild.yml` /
-`composer_cli.yml` are thin `import_playbook` wrappers.
+`roles/`, playbooks in `playbooks/`, and the root `osbuild.yml` is a thin
+`import_playbook` wrapper. The root `Justfile` is the command interface:
+`just` lists every build, test, package and setup recipe.
 
 **Where things live**:
 
@@ -93,8 +101,7 @@ workstation images across Fedora, AlmaLinux, and Rocky Linux. Roles live in
 |------|----------|
 | `AGENTS.md` | Project conventions, commands, testing, gotchas — read this before editing |
 | `roles/osbuild/` | Primary role: image-builder CLI workflow, intent engine, kickstart, hardening, firstboot, progress |
-| `roles/composer_cli/` | Alternative role: osbuild-composer daemon over the Weldr API |
-| `playbooks/` | `build.yml` (intent → ISO), `osbuild.yml` (bootc / VM image), `composer_cli.yml`, `osbuild-fedora44-vagrant.yml`, `osbuild-rocky-cuda-container.yml` |
+| `playbooks/` | `build.yml` (intent → ISO), `osbuild.yml` (bootc / VM image), `osbuild-fedora44-vagrant.yml`, `osbuild-rocky-cuda-container.yml` |
 | `profiles/` | Your intents (gitignored); `profiles/examples/` — 13 committed examples, one per ISO variant |
 | `schema/intent.schema.json` | What an intent may say (validated before any task) |
 | `roles/osbuild/files/<distro>/<major>/<arch>/` | Component files and frames per target — 5 targets, see [Package Tracker](#package-tracker-scriptspackage_trackerpy) |
@@ -298,18 +305,26 @@ play checks before anything else.
 ### Other Images
 
 ```bash
-# Rocky Linux 10.2 CUDA Application Container → /var/tmp/osbuild-images/rocky-10-2-cuda-container-<commit>.tar
-ansible-playbook playbooks/osbuild-rocky-cuda-container.yml
+# Rocky Linux 10.2 CUDA Application Container → /var/tmp/osbuild-images/rocky-10-2-cuda-container-<commit>.tar,
+# loaded into the builder's podman store as localhost/rocky-10-2-cuda-container:<commit>
+just cuda-container
 
-# Host-native bootc container image (or -e osbuild_build_bootc=false -e osbuild_image_type=qcow2)
-ansible-playbook osbuild.yml
-bash /var/tmp/osbuild-images/build-workstation.sh   # → quay.io/syncopated/workstation:latest
+# Host-native bootc container image
+just bootc
+# VM disk image (playbooks/osbuild.yml with osbuild_build_bootc=false, osbuild_image_type=qcow2)
+just qcow2
 
 # Fedora 44 Minimal Headless Vagrant Box (Libvirt)
-ansible-playbook playbooks/osbuild-fedora44-vagrant.yml
-bash /var/tmp/osbuild-images/build-fedora-44-vagrant-minimal.sh
-vagrant box add --name syncopated/fedora44-minimal /var/tmp/osbuild-images/fedora-44-vagrant-minimal-*.box
+just vagrant
+just vagrant-add                               # fetch the box to ./dist/, then vagrant box add
 ```
+
+Each recipe runs the playbook with `-e osbuild_only_generate=false`, so the
+image builds inside the play; artifacts stay in `/var/tmp/osbuild-images/` on
+the builder until `just fetch <name>` copies them to `./dist/`. `<name>` resolves
+to a path, a `profiles/` intent, or a `profiles/examples/` intent; when it
+resolves to none of these (e.g. `fedora-44-vagrant-minimal`, which has no
+intent), `fetch` treats it as a literal artifact prefix.
 
 ### Key Role Options
 
@@ -433,6 +448,11 @@ python3 scripts/package_tracker.py remove --target rocky/10/x86_64 base htop
 python3 scripts/package_tracker.py verify --target rocky/10/x86_64 base
 ```
 
+The `just` recipes run the same commands through `.venv/bin/python`:
+`just pkg <args>` passes any subcommand through, `just pkg-tui`,
+`just pkg-search nvidia`, `just pkg-verify rocky/10 base`, and
+`just pkg-verify-all` (every target; exits 1 if any fails).
+
 `--target` is required for every command except `search`; without it the
 command exits with status 2 and lists the available targets. A unique prefix
 such as `rocky/10` works too. If another component of the same target already
@@ -486,41 +506,20 @@ dnf repoquery -q --repofrompath=r,<repo URL> --repo r --qf '%{name} %{repoid}\n'
 
 ---
 
-## Alternative Workflow: `composer_cli` (Builds Through the osbuild-composer Daemon)
-
-In addition to the primary `osbuild` role (which invokes Red Hat's unified
-`image-builder` CLI directly), the repository provides `roles/composer_cli`
-as an alternative daemon-driven workflow. It provisions the `osbuild-composer`
-systemd service, configures distribution repositories (RPMFusion, CRB, EPEL),
-deploys declarative blueprints to `/etc/osbuild-composer/blueprints/`, and uses
-`composer-cli` (Fedora) or `weldr-client` (EL 9/10) over the Weldr socket API.
-
-```bash
-# Provision osbuild-composer and push blueprint to builder hosts (gir, tinybot)
-ansible-playbook composer_cli.yml
-
-# Or execute with custom parameters and start compose immediately
-ansible-playbook composer_cli.yml \
-  -e composer_cli_blueprint_name="workstation" \
-  -e composer_cli_compose_type="qcow2" \
-  -e composer_cli_start_compose=true
-```
-
-Composes land in `/var/lib/osbuild-composer/outputs`; fetch one with
-`composer-cli compose image <UUID>`. For full options and the architectural
-comparison, see [`roles/composer_cli/README.md`](roles/composer_cli/README.md).
-
----
-
 ## Testing
+
+`just test` runs every suite below; `just lint` runs ansible-lint, rubocop,
+shellcheck and `just validate-intents`. CI calls `just ci-lint` and
+`just ci-test`. `just test-manifest`, `just test-vm <iso>` and `just mutant`
+are separate.
 
 | Suite | Command | Covers |
 |---|---|---|
-| pytest | `python3 -m pytest tests/` | intents, disk sizing, OpenSCAP tailoring, component parity, package tracker, remote logging e2e, manifest, VM install |
-| BATS | `bats -r roles/osbuild/tests/` | firstboot injection, kickstart injection, hardening (`audit-warn`, `audit-notify`, `scan`), preflight |
-| Validate playbooks | `ansible-playbook roles/osbuild/tests/validate_*.yml` | build modes, firstboot injection, hardening, kickstart injection, repo preflight |
-| Cucumber | `features/` (10 `.feature` files) | misuse boundaries, module contract, parser CLI, progress file/parser, provisioning, quality gates, README schema |
-| RSpec | `bundle exec rspec` | the `osbuild_image_build` module, the progress gem, the viewer |
+| pytest | `just test-py` (`.venv/bin/python -m pytest tests/`; pytest starts ksvalidator and ansible-playbook from the venv) | intents, disk sizing, OpenSCAP tailoring, component parity, package tracker, remote logging e2e, manifest, VM install |
+| BATS | `just test-bats` (`bats -r roles/osbuild/tests/`) | firstboot injection, kickstart injection, hardening (`audit-warn`, `audit-notify`, `scan`), preflight |
+| Validate playbooks | `just test-role` (`ansible-playbook -i roles/osbuild/tests/inventory roles/osbuild/tests/validate_*.yml`) | build modes, firstboot injection, hardening, kickstart injection, repo preflight |
+| Cucumber | `just test-features` (`bundle exec cucumber`, `features/`) | misuse boundaries, module contract, parser CLI, progress file/parser, provisioning, quality gates, README schema |
+| RSpec | `just test-ruby` (`bundle exec rspec`) | the `osbuild_image_build` module, the progress gem, the viewer |
 
 Targeted validation:
 
@@ -618,7 +617,6 @@ sudo syncopated-scan                             # tailored report: deviations "
 |----------|---------------|
 | [`AGENTS.md`](AGENTS.md) | Project conventions, commands, testing, gotchas — the agent onboarding file |
 | [`roles/osbuild/README.md`](roles/osbuild/README.md) | Role reference: variables, tasks, module, build modes |
-| [`roles/composer_cli/README.md`](roles/composer_cli/README.md) | The daemon-driven alternative: full options and architectural comparison |
 | [`goals/standalone-workstation-hardening/goal.md`](goals/standalone-workstation-hardening/goal.md) | The hardening goal package: specifications, facts, plan, acceptance criteria |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history |
 

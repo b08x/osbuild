@@ -8,39 +8,58 @@ This repository builds custom workstation images for Fedora, AlmaLinux, and Rock
 
 ### Essential Commands
 
+The root `Justfile` is the command interface; `just` lists every recipe
+(groups `build`, `pkg`, `setup`, `test`). Playbook recipes run on the builder
+`tinybot`; override with `just host=gir <recipe>` or `OSBUILD_HOST=gir`. Build
+recipes build inside the play (`-e osbuild_only_generate=false`), never prompt,
+and pass trailing arguments to `ansible-playbook` (`just bootc --check`).
+
+**Controller Setup**
+```bash
+just setup          # .venv + requirements.txt, requirements.yml collections, bundle install (exits 1 unless ruby -v matches .ruby-version)
+just doctor         # bats, shellcheck, ansible-lint, rsync, ssh, vagrant, ksvalidator
+just check-host     # ssh, passwordless sudo, image-builder on the builder
+```
+
 **Build ISO from Intent**
 ```bash
-ansible-playbook playbooks/build.yml -e @profiles/<name>.yml
+just iso <name>     # ansible-playbook playbooks/build.yml -e @profiles/<name>.yml -e osbuild_only_generate=false
+just intents        # names from profiles/ (local) and profiles/examples/ (example)
+just fetch <name>   # rsync <builder>:/var/tmp/osbuild-images/<intent.name>-* to ./dist/
 ```
 
-**Build bootc Container**
+**Other Images**
 ```bash
-ansible-playbook osbuild.yml
+just bootc          # ansible-playbook playbooks/osbuild.yml
+just qcow2          # playbooks/osbuild.yml -e osbuild_build_bootc=false -e osbuild_image_type=qcow2
+just cuda-container # playbooks/osbuild-rocky-cuda-container.yml, then podman load on the builder
+just vagrant        # playbooks/osbuild-fedora44-vagrant.yml
+just vagrant-add    # fetch the box, then vagrant box add syncopated/fedora44-minimal
 ```
 
-**Package Management (TUI)**
+**Package Management**
 ```bash
-python3 scripts/package_tracker.py tui
-```
-
-**Package Operations**
-```bash
-python3 scripts/package_tracker.py list --target rocky/10/x86_64
-python3 scripts/package_tracker.py search nvidia
-python3 scripts/package_tracker.py add --target rocky/10/x86_64 base htop --verify
-python3 scripts/package_tracker.py remove --target rocky/10/x86_64 base htop
+just pkg-tui
+just pkg list --target rocky/10/x86_64
+just pkg-search nvidia
+just pkg add --target rocky/10/x86_64 base htop --verify
+just pkg remove --target rocky/10/x86_64 base htop
+just pkg-verify rocky/10 base
+just pkg-verify-all  # every target; not part of ci-test
 ```
 
 **Test Suites**
 ```bash
-python3 -m pytest tests/
-bats roles/osbuild/tests/
-ansible-playbook roles/osbuild/tests/validate_*.yml
+just test            # test-py, test-bats, test-role, test-ruby, test-features
+just lint            # ansible-lint, rubocop, shellcheck, validate-intents
+just ci-lint         # lint + just --fmt --check --unstable + recipe list check
+just ci-test         # test
+just test-manifest; just test-vm <iso>; just mutant   # outside test / ci-test
 ```
 
 **Verify Intent Schema**
 ```bash
-python3 -c "import jsonschema, yaml, sys; jsonschema.validate(yaml.safe_load(open('profiles/my-intent.yml')), yaml.safe_load(open('schema/intent.schema.json')))"
+just validate-intents   # every profiles/examples/*.yml against schema/intent.schema.json
 ```
 
 ## Architecture Overview
@@ -49,7 +68,7 @@ python3 -c "import jsonschema, yaml, sys; jsonschema.validate(yaml.safe_load(ope
 
 1. **Base Image** (`this repository`): Composes correctness into the machine before it exists
    - `osbuild.yml` - Bootc / VM image playbook
-   - `composer_cli.yml` - Alternative daemon-driven workflow
+   - `Justfile` - Command interface for builds, tests, package tracking, setup
    - `playbooks/build.yml` - Universal installer ISO builder
 
 2. **Host** (`workstation` repository): Converges the running machine into correctness after it exists
@@ -125,8 +144,8 @@ Traditional:           Inverted Pattern (this role):
 
 2. **Build**
    ```bash
-   ansible-playbook playbooks/build.yml -e @profiles/studio.yml
-   bash /var/tmp/osbuild-images/build-studio.sh   # builds studio-<commit>.iso
+   just iso studio     # builds on tinybot → Output File: /var/tmp/osbuild-images/studio-<commit>.iso
+   just fetch studio   # copies the ISO to ./dist/
    ```
 
 3. **Installation**
@@ -137,23 +156,21 @@ Traditional:           Inverted Pattern (this role):
 ### Bootc Container Image
 
 ```bash
-ansible-playbook osbuild.yml
-bash /var/tmp/osbuild-images/build-workstation.sh   # → quay.io/syncopated/workstation:latest
+just bootc          # ansible-playbook playbooks/osbuild.yml --limit tinybot
 ```
 
 ### Other Images
 
 ```bash
-# Rocky Linux 10.2 CUDA Application Container
-ansible-playbook playbooks/osbuild-rocky-cuda-container.yml
+# Rocky Linux 10.2 CUDA Application Container (podman load + tag on the builder)
+just cuda-container
 
-# Host-native bootc container image (or VM disk)
-ansible-playbook osbuild.yml -e osbuild_build_bootc=false -e osbuild_image_type=qcow2
+# VM disk image
+just qcow2
 
 # Fedora 44 Minimal Headless Vagrant Box
-ansible-playbook playbooks/osbuild-fedora44-vagrant.yml
-bash /var/tmp/osbuild-images/build-fedora-44-vagrant-minimal.sh
-vagrant box add --name syncopated/fedora44-minimal /var/tmp/osbuild-images/fedora-44-vagrant-minimal-*.box
+just vagrant
+just vagrant-add    # fetch to ./dist/, then vagrant box add --name syncopated/fedora44-minimal
 ```
 
 ## Package Management
@@ -290,6 +307,10 @@ sudo syncopated-scan                             # tailored report: deviations "
 - Playbooks (`playbooks/*.yml`) define build environment
 - Build host computes variables intent never sets (extra repos, image type)
 
+**Extra vars arrive as truthy strings**:
+- `-e osbuild_only_generate=false` outranks the role's `set_fact` normalization (extra vars outrank `set_fact`)
+- The role casts with `| bool` at each use site (`roles/osbuild/tasks/select_build_mode.yml`)
+
 **Package pinning**:
 - `osbuild_package_pins` restricts version with `{package: version}`
 - Unpinned packages get `*` during build
@@ -357,7 +378,6 @@ osbuild/
 │   └── intent.schema.json               # JSON schema
 ├── requirements.txt                      # Python dependencies
 ├── requirements.yml                      # Ansible collections
-├── .github/                             # GitHub workflows
 └── .claude/skills/syncopated/            # Claude AI skill
 ```
 
