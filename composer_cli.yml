@@ -1,3 +1,0 @@
----
-- name: Import playbooks/composer_cli.yml
-  ansible.builtin.import_playbook: playbooks/composer_cli.yml
