@@ -2,6 +2,53 @@
 
 Dedicated repository for composing and building custom OS appliances, immutable bootc containers, and installer ISOs across **Fedora**, **AlmaLinux**, and **Rocky Linux** using Red Hat `image-builder` and `osbuild`.
 
+## Why This Exists
+
+An installer ISO is an unusual thing to keep as a personal artifact. Images
+are normally institutional property — built by a platform team, stamped by a
+pipeline, consumed by a fleet — and the individual keeps, at most, dotfiles:
+the user layer, version-controlled, portable, and silent about the machine
+underneath. This repository is the complement to its sibling across the hall,
+the `workstation` repository: that one converges machines into correctness
+after they exist, and this one composes correctness into the machine before
+it exists. One is the verb; the other is the noun. The floor, and the
+building raised on it.
+
+This discipline is older than the tooling, and it was learned before Docker
+made immodesty fashionable. In the same vSphere years behind a global travel
+website that calibrated what scale means, a great deal of time went into
+kickstarts: trimming the image as bare as it could be made without sacrificing
+anything the application on top needed. When load moved, machines spun up to
+meet it, and when a change was behind the load, the answer was not to update a
+running estate but to re-image — the change landed as a new image, and the
+machine was re-made in seconds. I am fudging the number; the satisfaction is
+recalled accurately.
+
+Which is what this repository is, at the core, for: easy to restore — an intent becomes a bootable ISO that installs the machine unattended, so the workstation is re-made in minutes, not hours. Dotfiles
+manage the user layer well — drift with a changelog — but they do
+not capture the machine, and trying to capture the state of this current
+workstation so that it can be replicated has been slow toil, the kind where a
+person occasionally stops to wonder whether the attention is being spent on
+something that does not deserve it. The question is recorded here because it
+has not been retired, only provisionally answered each time an image boots.
+
+The provisional answer is enough. If what I want out of this works — at least
+for me — then the position is validated, and when assistance is offered to
+anyone who may need it, an enterprise or a small business or otherwise, it can
+be offered without hesitation. The restore point is the credential. The machinery that produces it takes the discipline seriously even where the scale does not
+obviously require it. Component files are the only package data, audited
+against the repositories they cite; intents are validated against a formal
+schema before any task may act; the hardening profiles are borrowed from
+institutions with auditors — CIS L2 Workstation, HIPAA, PCI-DSS — and applied
+to a fleet whose entire audit committee shares one desk. The images are built
+on members of the very fleet they are meant to restore, which the author
+chooses to find tidy rather than circular. And the final acceptance test
+cannot run in CI: install the hardened image on the physical test laptop and
+live on it for 48 hours. The machine has to survive its author; that is the
+bar.
+
+The repository that embodies this discipline is laid out as follows:
+
 ## Repository Structure
 
 ```text
@@ -40,7 +87,7 @@ Dedicated repository for composing and building custom OS appliances, immutable 
 
 ## Package Tracker (`scripts/package_tracker.py`)
 
-The component files are the only package data. A *target* is one `roles/osbuild/files/<distro>/<major>/<arch>/` directory: `rocky/10/x86_64`, `rocky/9/x86_64`, `almalinux/10/x86_64`, `fedora/43/x86_64` or `fedora/44/x86_64`. The tracker lists, searches, adds and removes packages in `<target>/components/*.yml`. Edits touch only the `packages:` list of one file: comments, key order and the order of existing packages stay, and new packages are appended.
+The component files are the only package data. A *target* is one `roles/osbuild/files/<distro>/<major>/<arch>/` directory: `rocky/10/x86_64`, `rocky/9/x86_64`, `almalinux/10/x86_64`, `fedora/43/x86_64` or `fedora/44/x86_64`. The tracker lists, searches, adds and removes packages in `<target>/components/*.yml`. The tracker touches only the `packages:` list of one file: comments, key order and the order of existing packages stay, and it appends new packages.
 
 ### CLI
 
@@ -121,19 +168,19 @@ The play validates the intent before anything else and stops naming the offendin
 | `build-<name>.sh` | Runs `image-builder build` with the components' extra repositories |
 | `<name>.credentials.txt` | The initial password of each user, `syncopated` by default (also printed once at the end of the play) |
 
-**The install asks nothing.** Boot the ISO and walk away: the installer picks the target disk (install media, removable, read-only and USB disks excluded; NVMe first, then the largest), shows a 30-second countdown on a console naming the disk's model, serial and size (any key aborts), and installs. The only possible prompt is the LUKS passphrase when `disk.encrypt` is true. Each user signs in with the temporary password and chooses a new one (GDM asks); root is locked, `wheel` uses sudo. A new password is generated on every run and only its SHA-512 hash reaches the ISO.
+**The install asks nothing except the LUKS passphrase** (shown only when `disk.encrypt` is true). Boot the ISO and walk away: the installer picks the target disk (install media, removable, read-only and USB disks excluded; NVMe first, then the largest), shows a 30-second countdown on a console naming the disk's model, serial and size (any key aborts), and installs. The only possible prompt is the LUKS passphrase when `disk.encrypt` is true. Each user signs in with the temporary password and chooses a new one (GDM asks); root is locked, `wheel` uses sudo. Every user signs in with the initial password `syncopated`; the play hashes it with a fresh random salt on every run, and only the SHA-512 hash reaches the ISO.
 
 **Disk.** Volume sizes are computed when you generate, from `disk.size_gib` (declare the disk in GiB: a 512 GB disk is 476 GiB). A smaller disk aborts the install with both sizes on screen; a larger one gives the surplus to `/home`. `disk.serial` pins the install to one disk (`lsblk -dno SERIAL`). `hardening: none` gets `/`, `/usr`, `/var`, `/home`; any hardening profile gets the compliant layout with separate `/var/tmp`, `/var/log` and a `nodev,nosuid,noexec` `/var/log/audit` (4 GiB for CIS and PCI-DSS, 10 GiB for HIPAA). `nvidia`/`cuda-container` raise `/usr` to 80 GiB.
 
-**Hardening** (`cis-l2-workstation`, `pci-dss`, `hipaa`; Rocky 10) applies the stock OpenSCAP profile at build time through a tailoring made for a standalone workstation, with no central log collector:
+**Hardening** (`cis-l2-workstation`, `pci-dss`, `hipaa`; Rocky 10 and AlmaLinux 10 — the schema rejects a hardening profile on any other distro) applies the stock OpenSCAP profile at build time tailoring it for a standalone workstation with no central log collector:
 
-- auditd rotates within a fixed cap (`max_log_file` × `num_logs` = 32 MB × 16 for CIS and PCI-DSS, 64 MB × 32 for HIPAA) and never halts, suspends or drops to single-user mode: `admin_space_left_action` and `disk_full_action` rotate, `disk_error_action` logs.
+- auditd rotates within a fixed cap (`max_log_file` × `num_logs` = 32 MB × 16 for CIS and PCI-DSS, 64 MB × 32 for HIPAA) and does not halt, suspend or drop to single-user mode: `admin_space_left_action` and `disk_full_action` rotate, `disk_error_action` logs.
 - Below 25 % free on `/var/log/audit`, `syncopated-audit-warn` logs a warning to the journal, writes a motd and Cockpit banner, and shows `wheel` users a GNOME critical notification that returns at each login while the condition holds.
 - CIS and PCI-DSS drop the per-syscall `dac_modification_*` and `file_deletion_events_*` rules, which fire on every file save and rename of a desktop session. CIS also drops the `unsuccessful_file_modification_*` rules, which log every failed read of `/proc/<pid>/*` by htop, top and system monitors. HIPAA keeps every audit rule.
 - `password_min_length` (CIS and PCI-DSS) sets the minimum password length the profile enforces; by default CIS requires 14 characters, PCI-DSS 12.
 - The deviations are unselected in the tailoring, not overridden afterwards. `sudo syncopated-scan` evaluates the host against the stock and the tailored profile and writes HTML and ARF reports to `/var/lib/syncopated/scans/<timestamp>/`; the tailored report lists the deviations as not selected.
 
-**Remote logging** is off by default. `remote_logging: {enabled: true, url: https://logs:19532, ca_cert, client_cert, client_key}` (PEM text or controller paths) is the only change needed to ship the journal, audit events included, with `systemd-journal-upload` over mTLS. An unreachable log host changes nothing on the workstation; the uploader logs the failure and retries every 30 s.
+**Remote logging** is off by default. `remote_logging: {enabled: true, url: https://logs:19532, ca_cert, client_cert, client_key}` (PEM text or controller paths) is the only change needed to ship the journal, audit events included, with `systemd-journal-upload` over mTLS. An unreachable log host does not affect the workstation's operation; the uploader logs the failure and retries every 30 s.
 
 Build-host details an intent never sets are derived by the role: the image type, the extra repositories (Rocky CRB, Plus and RT, CUDA, ... come from the components' `repo_urls`; the build host's own repositories never reach another distribution's compose), the openscap component, `/usr` sizing for CUDA, and no blueprint user next to the kickstart. Your intents live in `profiles/` (gitignored); only `profiles/examples/` is committed. `passlib` must be importable by the controller's Python (`dnf install python3-passlib`); the play checks before anything else.
 
@@ -142,11 +189,12 @@ Build-host details an intent never sets are derived by the role: the image type,
 Containers, bootc images, and Vagrant boxes keep their playbooks:
 
 ```bash
-# Rocky Linux 10.2 CUDA Application Container
+# Rocky Linux 10.2 CUDA Application Container → /var/tmp/osbuild-images/rocky-10-2-cuda-container-<commit>.tar
 ansible-playbook playbooks/osbuild-rocky-cuda-container.yml
 
 # Host-native bootc container image (or -e osbuild_build_bootc=false -e osbuild_image_type=qcow2)
 ansible-playbook osbuild.yml
+bash /var/tmp/osbuild-images/build-workstation.sh   # → quay.io/syncopated/workstation:latest
 
 # Fedora 44 Minimal Headless Vagrant Box (Libvirt)
 ansible-playbook playbooks/osbuild-fedora44-vagrant.yml
@@ -188,6 +236,8 @@ ansible-playbook composer_cli.yml \
   -e composer_cli_start_compose=true
 ```
 
+Composes land in `/var/lib/osbuild-composer/outputs`; fetch one with `composer-cli compose image <UUID>`.
+
 For full options and architectural comparison, see [`roles/composer_cli/README.md`](roles/composer_cli/README.md).
 
 ---
@@ -196,7 +246,7 @@ For full options and architectural comparison, see [`roles/composer_cli/README.m
 
 This repository includes the **Syncopated Appliance Builder Skill** at `../../.agents/skills/syncopated`, with an identical copy at `.claude/skills/syncopated/SKILL.md` for Claude Code. Edit both copies together.
 
-The skill turns a plain-language request into an **intent file** under `profiles/` (installer ISOs) or a playbook (containers, bootc), generates the blueprint and build script, and verifies them. It never builds the image; the final step is running the generated `build-<name>.sh`. Invoke it from Claude Code:
+The skill turns a plain-language request into an **intent file** under `profiles/` (installer ISOs) or a playbook (containers, bootc), generates the blueprint and build script, and verifies them. It generates the blueprint and build script but does not run them; the final step is yours: `bash /var/tmp/osbuild-images/build-<name>.sh`. Invoke it from Claude Code:
 
 ```text
 /syncopated <request>
@@ -263,7 +313,7 @@ The skill searches the component files with `scripts/package_tracker.py search` 
 /syncopated drop htop from the Rocky workstation builds
 ```
 
-Removal also covers what exists only for that package: component `services:` units, `kernel_args`, fragments, and `repo_urls`. An explicit removal does not exclude a package that another package requires, so the generated RPM list is checked afterwards.
+The skill also removes what exists only for that package: component `services:` units, `kernel_args`, fragments, and `repo_urls`. Removing a package explicitly does not exclude a package that another package requires, so the skill checks the generated RPM list afterwards.
 
 **Keeping the skill current**
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.7.0] - 2026-10-29
+
+### 🚀 Features
+
+- ✨ feat(osbuild): add `b08x-path-fix-f44` intent with deterministic environment
+- ✨ feat(components): add `gui-toolkit` component for Fedora 44 (GTK4, Qt5/Qt6, theming tools)
+- ✨ feat(components): add `toolchain-runtimes` component for Fedora 44 (Ruby, rbenv, Node.js, uv, gcc, make)
+- ✨ feat(firstboot): add `syncopated-path.sh` — deterministic 7-entry PATH via `/etc/profile.d/`
+- ✨ feat(firstboot): add `rbenv.sh` — rbenv init for all login shells
+- ✨ feat(firstboot): add `syncopated-toolchains` — rbenv Ruby 4.0.4, uv Python 3.14, pipx, Bun
+- ✨ feat(firstboot): add `syncopated-user.conf` — `/etc/syncopated-user.conf` for deterministic `local.yml` user resolution
+- ✨ feat(firstboot): integrate toolchain setup step into `syncopated-firstboot` splash
+
+### 🛡️ Hardening
+
+- 🛡️ assert(blueprint): PATH script safety — no Linuxbrew, oneAPI, or ad-hoc paths; `~/.local/bin` first
+- 🛡️ assert(blueprint): `user.conf` matches first installer user; `syncopated-firstboot` calls `syncopated-toolchains`
+- 🛡️ assert(intent): first user must have `uid: 1000` for deterministic `local.yml` resolution
+- 🛡️ assert(components): no Linuxbrew/Homebrew packages allowed in any component
+
 ## [0.6.0] - 2026-10-16
 
 ### 🚀 Features

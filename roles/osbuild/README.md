@@ -245,7 +245,7 @@ packages:                  # "@name" is a comps group
 
 `packages`, `services` and `kernel_args` are merged across the selected components and de-duplicated; `osbuild_extra_packages` and `osbuild_package_pins` still apply. `templates/blueprint-components.toml.j2` renders the result after the blueprint header and `[customizations] hostname = osbuild_hostname`, followed by the frame and each fragment. Because `repo_urls` flow into `--extra-repo`, dropping a component drops its repositories. A fragment may contain only array-of-tables (`[[...]]`) entries: the role renders `[customizations.kernel]` and `[customizations.services]` itself.
 
-Four targets ship component files and a `frames/workstation.toml`: `rocky/10`, `rocky/9`, `almalinux/10` and `fedora/43` (all `x86_64`). They share these names: `base`, `anaconda`, `gnome-desktop`, `fonts`, `audio`, `multimedia`, `google-chrome`, `vscode`, `intel-graphics`, `development`, `containers-virt`, `cockpit` and `nvidia`. Rocky 10 adds `gui-toolkit`, `intel-oneapi`; `rocky/10` and `almalinux/10` add `syncopated` (the b08x/syncopated COPR), `rocky/10` also has `openscap-cis-l2-workstation`, `openscap-hipaa` and `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)); Fedora 43 adds `sway`; `rocky/10` also has `cuda-container` for `frames/container.toml`. The schema is documented in `defaults/main.yml`, and `tests/validate_schema.py` checks every component file.
+Five targets ship component files and a `frames/workstation.toml`: `rocky/10`, `rocky/9`, `almalinux/10`, `fedora/43` and `fedora/44` (all `x86_64`). They share these names: `base`, `anaconda`, `gnome-desktop`, `fonts`, `audio`, `multimedia`, `google-chrome`, `vscode`, `intel-graphics`, `development`, `containers-virt`, `cockpit` and `nvidia`. Rocky 10 adds `gui-toolkit`, `intel-oneapi`; `rocky/10` and `almalinux/10` add `syncopated` (the b08x/syncopated COPR), `rocky/10` also has `openscap-cis-l2-workstation`, `openscap-hipaa` and `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)); Fedora 43 adds `sway`; `rocky/10` also has `cuda-container` for `frames/container.toml`. Fedora 44 adds `gui-toolkit`, `toolchain-runtimes`, `syncopated` and `sway`. The schema is documented in `defaults/main.yml`, and `tests/validate_schema.py` checks every component file.
 
 Edit component packages with `scripts/package_tracker.py`:
 
@@ -905,24 +905,29 @@ which writes the `.repo` file into the image.
 
 ### First-Login Splash (yadm dotfiles)
 
-One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first graphical login of each user. It shows a splash, updates the system with `dnf`, downloads `yadm` when it is missing, and prints the `yadm clone` and `yadm bootstrap` commands for the dotfiles repository (`https://github.com/b08x/dots.git`). It does not run the clone or bootstrap; the user runs them when ready. The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
+One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first graphical login of each user. It shows a splash, updates the system with `dnf`, sets up language toolchains (rbenv global Ruby, uv-managed Python, pipx, Bun), downloads `yadm` when it is missing, and prints the `yadm clone` and `yadm bootstrap` commands for the dotfiles repository (`https://github.com/b08x/dots.git`). It does not run the clone or bootstrap; the user runs them when ready. The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
 
-`tasks/blueprint.yml` appends the three files to every prepared blueprint, static or composed, inside one `blockinfile` block (`# BEGIN/END syncopated-firstboot`). The blueprints in `files/` and `templates/blueprint-components.toml.j2` do not contain copies. Edit only `files/firstboot/`.
+`tasks/blueprint.yml` appends the firstboot files to every prepared blueprint, static or composed, inside one `blockinfile` block (`# BEGIN/END syncopated-firstboot`). The blueprints in `files/` and `templates/blueprint-components.toml.j2` do not contain copies. Edit only `files/firstboot/`.
 
 | Installed path | Mode | Purpose |
 |---|---|---|
-| `/usr/local/bin/syncopated-firstboot` | 0755 | Splash, system update and reboot offer, tool report, printed yadm commands |
+| `/usr/local/bin/syncopated-firstboot` | 0755 | Splash, system update, toolchain setup, reboot offer, tool report, printed yadm commands |
 | `/usr/local/bin/syncopated-firstboot-launcher` | 0755 | Opens a terminal running the script unless the user's marker exists |
 | `/etc/xdg/autostart/syncopated-firstboot.desktop` | 0644 | Starts the launcher at graphical login |
+| `/usr/local/bin/syncopated-toolchains` | 0755 | Sets up rbenv global Ruby, uv-managed Python, pipx and Bun |
+| `/etc/profile.d/syncopated-path.sh` | 0644 | Deterministic 7-entry PATH (no Linuxbrew, oneAPI, or ad-hoc paths) |
+| `/etc/profile.d/rbenv.sh` | 0644 | Initializes rbenv shims for all login shells |
+| `/etc/syncopated-user.conf` | 0644 | Sets `WORKSTATION_USER` for deterministic `local.yml` user resolution |
 
 The script runs these steps in order:
 
 1. Waits up to 30 s for the network, then runs `sudo dnf -y upgrade --refresh` in the terminal. A failed update is reported and setup continues; without `dnf` the step is skipped.
-2. If `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args` were both set at build time, runs `sudo ansible-pull -U <repo> <args>` right after the update (see [ansible-pull](#ansible-pull)). A failure is reported and setup continues.
-3. If the update installed anything (dnf did not print `Nothing to do.`), offers **Reboot now** or **Continue setup**. **Reboot now** runs `sudo systemctl reboot` and writes no marker, so the splash opens again at the next login; there the update finds nothing to do, no reboot is offered, and setup continues.
-4. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. Apart from the package update and the optional reboot, this is the only system change. The script does not set DNF repo priorities or install flatpaks.
-5. Prints a ready/missing report for `git yadm gum ansible podman zsh flatpak nvidia-smi`. Missing tools do not change the exit status.
-6. Prints the dotfiles commands, unstyled and indented by two spaces, without running them:
+2. Sets up language toolchains by running `/usr/local/bin/syncopated-toolchains`. This installs rbenv global Ruby (4.0.4 by default), uv-managed Python (3.14 by default) with a `python3` symlink in `~/.local/bin`, pipx, and Bun (via `bun.sh`). The step is skipped when `syncopated-toolchains` is not in the image. Errors are reported but do not stop setup.
+3. If `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args` were both set at build time, runs `sudo ansible-pull -U <repo> <args>` right after the update (see [ansible-pull](#ansible-pull)). A failure is reported and setup continues.
+4. If the update installed anything (dnf did not print `Nothing to do.`), offers **Reboot now** or **Continue setup**. **Reboot now** runs `sudo systemctl reboot` and writes no marker, so the splash opens again at the next login; there the update finds nothing to do, no reboot is offered, and setup continues.
+5. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. Apart from the package update and the optional reboot, this is the only system change. The script does not set DNF repo priorities or install flatpaks.
+6. Prints a ready/missing report for `git yadm gum ansible podman zsh flatpak nvidia-smi ruby uv rbenv bun`. Missing tools do not change the exit status.
+7. Prints the dotfiles commands, unstyled and indented by two spaces, without running them:
 
    ```bash
    yadm clone --no-bootstrap https://github.com/b08x/dots.git
@@ -930,7 +935,7 @@ The script runs these steps in order:
    ```
 
    When `yadm` is not on `PATH`, the script downloads it to `~/.local/bin/yadm` (`curl -fsSL`, mode 0755) before printing the commands. If the download fails, the equivalent `mkdir -p ~/.local/bin && curl … && chmod 0755 …` line is printed instead. `SYNCOPATED_DOTFILES_URL` and `SYNCOPATED_YADM_URL` change the clone and download URLs.
-7. Writes the marker.
+8. Writes the marker.
 
 Without `gum`, the script uses plain-text prompts and output. The launcher sets `SYNCOPATED_PAUSE_ON_EXIT=1`, so the window waits for Enter and the printed commands stay on screen.
 
@@ -954,10 +959,36 @@ osbuild_ansible_pull_args: ["-C", "main", "-i", "localhost,", "local.yml"]
 **Tests.**
 
 ```bash
-shellcheck -x roles/osbuild/files/firstboot/syncopated-firstboot{,-launcher}
+shellcheck -x roles/osbuild/files/firstboot/syncopated-firstboot{,-launcher} roles/osbuild/files/firstboot/syncopated-toolchains roles/osbuild/files/firstboot/syncopated-path.sh roles/osbuild/files/firstboot/rbenv.sh
 bats roles/osbuild/tests/firstboot/                                  # stubbed yadm/gum/sudo/systemctl/dnf; asserts yadm and git are never run; curl runs only to download a missing yadm
 ansible-playbook roles/osbuild/tests/validate_firstboot_injection.yml  # all blueprints, run twice
 ```
+
+### Firstboot Environment Scripts
+
+Four additional scripts ship alongside the firstboot splash to provide a deterministic environment on the installed workstation. They are injected by `tasks/blueprint.yml` inside the same `blockinfile` block.
+
+**`/etc/profile.d/syncopated-path.sh`** — Sets a deterministic 7-entry `PATH` sourced by `/etc/profile`:
+
+```
+$HOME/.local/bin : $HOME/.cargo/bin : $HOME/go/bin : $HOME/.bun/bin : /usr/local/bin : /usr/bin : /bin
+```
+
+Linuxbrew (`/home/linuxbrew/.linuxbrew`), Intel oneAPI (`/opt/intel/oneapi`), environment-modules, and ad-hoc user paths (`~/Tools/bin`, `~/Workspace/bin`) are explicitly excluded. `~/.local/bin` is first so uv-managed tools, pipx, and user pip installs take precedence over system packages. A build-time assertion in `tasks/blueprint.yml` verifies the PATH assignment is safe and deterministic.
+
+**`/etc/profile.d/rbenv.sh`** — Initializes rbenv shims for all login shells. Sets `RBENV_ROOT` to `~/.rbenv` and runs `rbenv init -` when rbenv is available.
+
+**`/usr/local/bin/syncopated-toolchains`** — Sets up language toolchains at first login. Runs as the logged-in user (refuses root). Idempotent: every step checks before acting.
+
+- **Ruby**: Installs Ruby 4.0.4 via `rbenv install` (requires `gcc` and `make`), sets it as `rbenv global`, and configures `~/.gemrc` with `--user-install`.
+- **Python**: Installs Python 3.14 via `uv python install`, symlinks `~/.local/bin/python3` to the uv-managed binary, and installs `pipx` via `uv tool install`.
+- **Bun**: Installs Bun via `bun.sh` (not in Fedora DNF repos). Lands in `~/.bun/bin`, already on `PATH`.
+
+The script is called by `syncopated-firstboot` as the `toolchains` step. Environment overrides: `SYNCOPATED_RUBY_VERSION`, `SYNCOPATED_UV_PYTHON_VERSION`, `SYNCOPATED_SKIP_RBENV_INSTALL`. A build-time assertion verifies `syncopated-firstboot` calls `syncopated-toolchains` when the script is injected.
+
+**`/etc/syncopated-user.conf`** — Sets `WORKSTATION_USER` to the first installer user's name. `local.yml` reads this file to resolve `workstation_user` without `lookup('env', 'USER')`, making non-interactive `ansible-pull` runs deterministic. A build-time assertion in `tasks/blueprint.yml` verifies the value matches `osbuild_users[0].name`, and `tasks/intent.yml` asserts the first user has `uid: 1000`.
+
+A build-time assertion in `tasks/components.yml` rejects any component that includes Linuxbrew or Homebrew packages (`linuxbrew`, `homebrew`, `brew-cask`); the image uses DNF only.
 
 ### Flathub Remote
 
