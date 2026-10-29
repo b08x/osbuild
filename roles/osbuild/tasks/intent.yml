@@ -92,3 +92,16 @@
   vars:
     _dir: "{{ role_path }}/files/{{ osbuild_components_dir }}"
   loop: "{{ osbuild_blueprint_components }}"
+
+# Hardening: the first installer user must have uid 1000 for deterministic
+# /etc/syncopated-user.conf resolution in local.yml.
+- name: Assert first user has uid 1000 for deterministic Ansible resolution
+  ansible.builtin.assert:
+    that:
+      - intent.users | length > 0
+      - intent.users[0].uid | default(1000) == 1000
+    fail_msg: >-
+      intent.users[0].uid must be 1000 (or unset, defaulting to 1000).
+      local.yml resolves workstation_user from /etc/syncopated-user.conf,
+      which is written for uid 1000. A different uid breaks that resolution.
+    quiet: true

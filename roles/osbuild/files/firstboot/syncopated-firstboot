@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # syncopated-firstboot: first-login splash, run as the logged-in user.
-#   System:   update the system with dnf, run ansible-pull when the image
-#             carries an ansible-pull configuration, offer a reboot when
-#             updates were installed, set the default boot target, report
-#             installed tools.
+#   System:   update the system with dnf, set up language toolchains
+#             (rbenv global Ruby, uv-managed Python, pipx), run ansible-pull
+#             when the image carries an ansible-pull configuration, offer a
+#             reboot when updates were installed, set the default boot target,
+#             report installed tools.
 #   Dotfiles: download yadm to ~/.local/bin when it is missing, then print the
 #             commands that clone a dotfiles repository and run
 #             `yadm bootstrap`. The script does not run those; the user runs
@@ -30,18 +31,18 @@ DOTFILES_URL=${SYNCOPATED_DOTFILES_URL:-https://github.com/b08x/dots.git}
 # osbuild_ansible_pull_args are set; defines ANSIBLE_PULL_REPO (string) and
 # ANSIBLE_PULL_ARGS (array). Without the file there is no ansible_pull step.
 ANSIBLE_PULL_CONF=${SYNCOPATED_ANSIBLE_PULL_CONF:-/etc/syncopated-ansible-pull.conf}
-read -r -a CHECK_TOOLS <<<"${SYNCOPATED_CHECK_TOOLS:-git yadm gum ansible podman zsh flatpak nvidia-smi}"
+read -r -a CHECK_TOOLS <<<"${SYNCOPATED_CHECK_TOOLS:-git yadm gum ansible podman zsh flatpak nvidia-smi ruby uv rbenv bun}"
 
 # Step return codes.
 RC_OK=0
 RC_FAILED=1
 RC_SKIPPED=2
 
-SYSTEM_STEPS=(update target)
+SYSTEM_STEPS=(update toolchains target)
 ANSIBLE_PULL_ENABLED=0
 if [[ -r $ANSIBLE_PULL_CONF ]]; then
   ANSIBLE_PULL_ENABLED=1
-  SYSTEM_STEPS=(update ansible_pull target)
+  SYSTEM_STEPS=(update toolchains ansible_pull target)
 fi
 # Set by update_system when dnf installed or upgraded at least one package.
 UPDATES_INSTALLED=0
@@ -374,6 +375,22 @@ update_system() {
   return "$RC_OK"
 }
 
+# Set up deterministic language toolchains: rbenv global Ruby, uv-managed
+# Python, pipx, Bun. Runs as the logged-in user. Skipped when the script is absent.
+setup_toolchains() {
+  if [[ ! -x /usr/local/bin/syncopated-toolchains ]]; then
+    info "syncopated-toolchains not found; toolchain setup skipped."
+    return "$RC_SKIPPED"
+  fi
+  info "Setting up language toolchains (Ruby, Python, Bun)…"
+  if /usr/local/bin/syncopated-toolchains; then
+    ok "Toolchains ready"
+    return "$RC_OK"
+  fi
+  warn "Toolchain setup had errors. Run later: /usr/local/bin/syncopated-toolchains"
+  return "$RC_FAILED"
+}
+
 # Run ansible-pull as root with the repository and arguments from
 # $ANSIBLE_PULL_CONF. Skipped when the configuration is incomplete or
 # ansible-pull is not installed.
@@ -488,6 +505,7 @@ main() {
   # System setup: runs on every login until the marker exists.
   wait_for_network
   run_step update update_system
+  run_step toolchains setup_toolchains
   ((ANSIBLE_PULL_ENABLED)) && run_step ansible_pull run_ansible_pull
   if ((UPDATES_INSTALLED)) && offer_reboot; then
     return 0

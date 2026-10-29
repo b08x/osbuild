@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Blueprint component "toolchain-runtimes" for Fedora 44 (x86_64).
+# Language runtimes and version managers: Ruby (system + rbenv), Python (uv),
+# Node.js. Bun is installed at firstboot via syncopated-toolchains (not in DNF).
+# Complements the "development" component, which carries compilers and build
+# tools (gcc, cargo, golang, -devel packages).
+# uv is also listed in base.yml; deduplicated by | unique in components.yml.
+# Versions are never pinned here; use osbuild_package_pins.
+label: "Language runtimes and version managers (Ruby, rbenv, uv, Node.js)"
+repo_urls: []
+services: []
+kernel_args: []
+packages:
+  - "ruby"
+  - "ruby-devel"
+  - "rubygems"
+  - "rbenv"
+  - "nodejs"
+  - "uv"
+  - "python3-devel"
+  - "gcc"
+  - "make"

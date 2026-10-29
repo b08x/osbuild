@@ -62,3 +62,20 @@
       {{ ((osbuild_extra_repo_urls | default([]))
           + (osbuild_blueprint_components | map('extract', _osbuild_bp_components)
              | map(attribute='repo_urls', default=[]) | flatten | list)) | unique | list }}
+
+# Hardening: no component may ship Linuxbrew/Homebrew packages. The image's
+# only package manager is DNF; Linuxbrew is a Layer 2 (yadm) concern.
+- name: Assert no component includes Linuxbrew or Homebrew packages
+  ansible.builtin.assert:
+    that:
+      - _linuxbrew_pkgs | length == 0
+    fail_msg: >-
+      Component packages must not include Linuxbrew/Homebrew packages.
+      Found: {{ _linuxbrew_pkgs | join(', ') }}.
+      Linuxbrew is a Layer 2 (yadm) concern; the image uses DNF only.
+    quiet: true
+  vars:
+    _linuxbrew_pkgs: >-
+      {{ _osbuild_bp_packages
+         | select('search', 'linuxbrew|homebrew|brew-cask')
+         | list }}

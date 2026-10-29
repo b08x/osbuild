@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# syncopated-toolchains: deterministic Ruby, Python, and Bun environments.
+# Called from syncopated-firstboot. Runs as the logged-in user.
+# Idempotent: every step checks before acting.
+#
+# Overrides (used by tests): SYNCOPATED_RUBY_VERSION,
+# SYNCOPATED_UV_PYTHON_VERSION, SYNCOPATED_SKIP_RBENV_INSTALL.
+
+set -euo pipefail
+
+RBENV_VERSION=${SYNCOPATED_RUBY_VERSION:-4.0.4}
+UV_PYTHON_VERSION=${SYNCOPATED_UV_PYTHON_VERSION:-3.14}
+
+log() { printf '  [toolchains] %s\n' "$*"; }
+err() { printf '  [toolchains] ERROR: %s\n' "$*" >&2; }
+
+# --- Ruby: rbenv global version ------------------------------------------------
+# Install Ruby via rbenv if not already present, then set it global.
+# This is the SSOT — no project-local .ruby-version is shipped in the image.
+setup_ruby() {
+  if ! command -v rbenv >/dev/null 2>&1; then
+    log "rbenv not found; skipping Ruby setup."
+    return 0
+  fi
+
+  if ! rbenv versions --bare 2>/dev/null | grep -qx "$RBENV_VERSION"; then
+    if [[ -n ${SYNCOPATED_SKIP_RBENV_INSTALL:-} ]]; then
+      log "Ruby $RBENV_VERSION not installed (skip flag set); skipping."
+    else
+      # Pre-flight: rbenv install compiles Ruby from source; needs gcc + make.
+      if ! command -v gcc >/dev/null 2>&1; then
+        err "gcc not found; cannot compile Ruby $RBENV_VERSION. Install gcc and retry."
+        return 1
+      fi
+      if ! command -v make >/dev/null 2>&1; then
+        err "make not found; cannot compile Ruby $RBENV_VERSION. Install make and retry."
+        return 1
+      fi
+      log "Installing Ruby $RBENV_VERSION via rbenv (this takes a few minutes)…"
+      rbenv install "$RBENV_VERSION"
+    fi
+  fi
+
+  if rbenv versions --bare 2>/dev/null | grep -qx "$RBENV_VERSION"; then
+    rbenv global "$RBENV_VERSION"
+    log "rbenv global: $(rbenv global)"
+  else
+    err "Ruby $RBENV_VERSION is not available; rbenv global not set."
+    return 1
+  fi
+
+  # Ensure gems install to ~/.gem/ruby/X.Y.0/ consistently.
+  mkdir -p "$HOME/.gem"
+  if [[ ! -f "$HOME/.gemrc" ]] || ! grep -q 'gem: --user-install' "$HOME/.gemrc" 2>/dev/null; then
+    echo 'gem: --user-install' >>"$HOME/.gemrc"
+    log "Configured ~/.gemrc with --user-install"
+  fi
+}
+
+# --- Python: uv-managed Python + pipx ------------------------------------------
+setup_python() {
+  if ! command -v uv >/dev/null 2>&1; then
+    log "uv not found; skipping Python setup."
+    return 0
+  fi
+
+  log "Installing Python $UV_PYTHON_VERSION via uv…"
+  uv python install "$UV_PYTHON_VERSION"
+
+  # Symlink python3 → uv-managed Python in ~/.local/bin.
+  # ~/.local/bin is first in PATH (see /etc/profile.d/syncopated-path.sh),
+  # so python3 resolves to the uv-managed Python.
+  local uv_python_bin
+  uv_python_bin=$(uv python find "$UV_PYTHON_VERSION" 2>/dev/null || true)
+  if [[ -n $uv_python_bin ]]; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sf "$uv_python_bin" "$HOME/.local/bin/python3"
+    log "Symlinked ~/.local/bin/python3 → $uv_python_bin"
+  else
+    err "Could not find uv-managed Python $UV_PYTHON_VERSION."
+    return 1
+  fi
+
+  # Install pipx via uv (per-user tool, not a system package).
+  if ! command -v pipx >/dev/null 2>&1; then
+    log "Installing pipx via uv…"
+    uv tool install pipx
+  else
+    log "pipx already installed."
+  fi
+}
+
+# --- Bun: installed via official script (not in Fedora DNF) -------------------
+# bun is not packaged in Fedora repositories; install via bun.sh.
+# Installs to ~/.bun/bin/bun, which is already in PATH via syncopated-path.sh.
+setup_bun() {
+  if command -v bun >/dev/null 2>&1; then
+    log "bun already installed ($(bun --version))."
+    return 0
+  fi
+
+  if ! command -v curl >/dev/null 2>&1; then
+    err "curl not found; cannot install bun. Install curl and retry."
+    return 1
+  fi
+
+  log "Installing bun via bun.sh…"
+  curl -fsSL https://bun.sh/install | bash
+
+  if command -v bun >/dev/null 2>&1; then
+    log "bun installed ($(bun --version))."
+  else
+    err "bun installation failed."
+    return 1
+  fi
+}
+
+main() {
+  # Pre-flight: refuse to run as root (writes to user-owned paths only).
+  if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
+    err "Run syncopated-toolchains as your own user, not as root."
+    return 1
+  fi
+
+  # Pre-flight: HOME must be set and writable.
+  if [[ -z ${HOME:-} ]]; then
+    err "HOME is not set; cannot proceed."
+    return 1
+  fi
+  if [[ ! -w $HOME ]]; then
+    err "HOME ($HOME) is not writable."
+    return 1
+  fi
+
+  # Pre-flight: at least one toolchain manager must be available.
+  if ! command -v rbenv >/dev/null 2>&1 && ! command -v uv >/dev/null 2>&1; then
+    err "Neither rbenv nor uv is available; nothing to set up."
+    return 1
+  fi
+
+  log "Setting up language toolchains (Ruby $RBENV_VERSION, Python $UV_PYTHON_VERSION, Bun)"
+  setup_ruby || err "Ruby setup had errors (continuing)"
+  setup_python || err "Python setup had errors (continuing)"
+  setup_bun || err "Bun setup had errors (continuing)"
+  log "Toolchain setup complete."
+}
+
+main "$@"

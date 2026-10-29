@@ -32,6 +32,7 @@ output/
 # Build intents: personal profiles stay local; examples are committed.
 /profiles/*
 !/profiles/examples/
+!/profiles/b08x-path-fix-f44.yml
 
 # oh-my-mermaid architecture docs
 .omm/
