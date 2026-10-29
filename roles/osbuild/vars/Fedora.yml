@@ -22,7 +22,7 @@ osbuild_repo:
     gpgkey_url: "file:///usr/share/distribution-gpg-keys/fedora/RPM-GPG-KEY-fedora-{{ _osbuild_distro_major_version }}-primary"
     check_gpg: true
   updates:
-    baseurl: "https://download.fedoraproject.org/pub/fedora/linux/updates/{{ _osbuild_distro_major_version }}/Everything/x86_64/"
+    baseurl: "https://mirror.cs.princeton.edu/pub/mirrors/fedora/linux/updates/{{ _osbuild_distro_major_version }}/Everything/x86_64/"
     gpgkey_url: "file:///usr/share/distribution-gpg-keys/fedora/RPM-GPG-KEY-fedora-{{ _osbuild_distro_major_version }}-primary"
     check_gpg: true
   rpmfusion-free:

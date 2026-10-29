@@ -20,7 +20,7 @@ trap 'rm -f "$stamp"' EXIT
 # every file repomd.xml lists before the build starts, and fail with the repo
 # name. SKIP_REPO_PREFLIGHT=1 skips the check.
 extra_repos=(
-  https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/
+  https://mirror.cs.princeton.edu/pub/mirrors/fedora/linux/updates/44/Everything/x86_64/
   http://download1.rpmfusion.org/free/fedora/releases/44/Everything/x86_64/os/
   http://download1.rpmfusion.org/free/fedora/updates/44/x86_64/
   http://download1.rpmfusion.org/nonfree/fedora/releases/44/Everything/x86_64/os/
@@ -66,7 +66,7 @@ sudo image-builder build minimal-installer \
   --distro fedora-44 \
   --arch x86_64 \
   --blueprint b08x-f44.toml \
-  --extra-repo https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/ \
+  --extra-repo https://mirror.cs.princeton.edu/pub/mirrors/fedora/linux/updates/44/Everything/x86_64/ \
   --extra-repo http://download1.rpmfusion.org/free/fedora/releases/44/Everything/x86_64/os/ \
   --extra-repo http://download1.rpmfusion.org/free/fedora/updates/44/x86_64/ \
   --extra-repo http://download1.rpmfusion.org/nonfree/fedora/releases/44/Everything/x86_64/os/ \
