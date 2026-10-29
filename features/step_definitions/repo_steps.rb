@@ -77,6 +77,16 @@ Then(/^it has a "community.general.gem" task for "([^"]*)" with "gem_source" set
   expect(task["become"]).to be(true)
 end
 
+Then(/^it has an "ansible.builtin.file" task symlinking "([^"]*)" to "([^"]*)"$/) do |src, dest|
+  path = @install_path.delete_prefix("#{ROOT}/")
+  task = install_tasks(path).find do |t|
+    file = t["ansible.builtin.file"]
+    file && file["state"] == "link" && file["src"] == src && file["dest"] == dest
+  end
+  expect(task).not_to be_nil
+  expect(task["become"]).to be(true)
+end
+
 Then(/^the "ansible.builtin.copy" task for the osbuild_progress .gem in "([^"]+)" has:$/) do |path, table|
   @copy_task = progress_gem_copy(path)
   @install_list = install_tasks(path)

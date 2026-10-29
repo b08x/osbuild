@@ -21,6 +21,8 @@ Hosts: gir (controller, `ansible_connection: local`, 192.168.41.10) and tinybot 
    Expected: prints `ok` on both hosts. This confirms that root's gem path under `secure_path` includes `/usr/local/share/gems`.
 6. On each host, run `ls -l /usr/local/share/gems/gems | grep -E 'osbuild_progress|ansible_module|virtus'`.
    Expected: all three gems are listed.
+   Also run `sudo osbuild-progress-parse --help` on each host.
+   Expected: prints CLI usage and exits 0, confirming root's `secure_path` can execute the parser binary.
 
 ## Live build on both hosts
 

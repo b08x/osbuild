@@ -31,6 +31,7 @@ Feature: Builder hosts get the Ruby runtime and gems the module needs
     Then "roles/osbuild/tasks/install.yml" has a task running "gem build osbuild_progress.gemspec" with "delegate_to: localhost" and "run_once: true"
     And it has an "ansible.builtin.copy" task that copies the built .gem to the host
     And it has a "community.general.gem" task for "osbuild_progress" with "gem_source" set to the copied path, "user_install: false" and "become: true"
+    And it has an "ansible.builtin.file" task symlinking "/usr/local/bin/osbuild-progress-parse" to "/usr/bin/osbuild-progress-parse"
 
   @fact-provisioning
   Scenario: The playbook that includes install.yml passes a syntax check

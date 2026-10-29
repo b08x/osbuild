@@ -86,6 +86,14 @@
     user_install: false
   become: true
 
+- name: Symlink osbuild-progress-parse into /usr/bin for sudo secure_path compatibility
+  ansible.builtin.file:
+    src: /usr/local/bin/osbuild-progress-parse
+    dest: /usr/bin/osbuild-progress-parse
+    state: link
+    force: true
+  become: true
+
 - name: Create output directories
   ansible.builtin.file:
     path: "{{ item }}"
