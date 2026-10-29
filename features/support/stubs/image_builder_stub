@@ -1,0 +1,73 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Stub image-builder: replays spec/fixtures/image_builder/<STUB_REPLAY>.log
+# with the 30-character capture prefix removed. Lines starting with "error:"
+# (and their continuation lines) go to stderr, the rest to stdout. It logs
+# its argv (one JSON array per invocation) to $STUB_ARGV_LOG, its cwd to
+# $STUB_ARGV_LOG.cwd and its pid to $STUB_ARGV_LOG.pids, creates the file named on an "Image build successful:"
+# line, and exits with the code in <name>.exit.
+#
+# STUB_PAUSES="N:SECONDS,..."   sleep SECONDS after line N (N=0: before the first line)
+# STUB_LINE_DELAY="SECONDS:N"   sleep SECONDS after each of the first N lines
+# STUB_IMAGE_CONTENT=TEXT       content of the image file it creates
+
+require "json"
+require "fileutils"
+
+PREFIX = 30
+
+def log_invocation
+  path = ENV.fetch("STUB_ARGV_LOG", "")
+  return if path.empty?
+
+  argv = ARGV.map { |word| word.dup.force_encoding(Encoding::UTF_8).scrub("?") }
+  File.open(path, "a") { |f| f.puts(JSON.generate(argv)) }
+  File.open("#{path}.cwd", "a") { |f| f.puts(Dir.pwd) }
+  File.open("#{path}.pids", "a") { |f| f.puts(Process.pid) }
+end
+
+def pauses
+  ENV.fetch("STUB_PAUSES", "").split(",").to_h do |pair|
+    line, seconds = pair.split(":", 2)
+    [Integer(line), Float(seconds)]
+  end
+end
+
+def line_delay
+  seconds, count = ENV.fetch("STUB_LINE_DELAY", "0:0").split(":", 2)
+  [Float(seconds), Integer(count)]
+end
+
+def create_image(line)
+  match = /\AImage build successful: (.+)\z/.match(line) or return
+  FileUtils.mkdir_p(File.dirname(match[1]))
+  File.write(match[1], ENV.fetch("STUB_IMAGE_CONTENT", ""))
+end
+
+log_invocation
+$stdout.sync = true
+$stderr.sync = true
+fixture_dir = ENV.fetch("STUB_FIXTURE_DIR")
+name = ENV.fetch("STUB_REPLAY", "success")
+waits = pauses
+delay, delayed_lines = line_delay
+sleep(waits[0]) if waits[0]
+
+# An "error:" line and the lines that continue it (the previous stderr line
+# ends with ":") go to stderr, as image-builder writes one multi-line error.
+to_stderr = false
+previous = ""
+replay = File.readlines(File.join(fixture_dir, "#{name}.log"), chomp: true, encoding: Encoding::UTF_8)
+replay.each_with_index do |raw, index|
+  line = raw[PREFIX..] || ""
+  to_stderr = line.start_with?("error:") || (to_stderr && previous.end_with?(":"))
+  to_stderr ? warn(line) : puts(line)
+  previous = line
+  create_image(line)
+  number = index + 1
+  sleep(delay) if number <= delayed_lines
+  sleep(waits[number]) if waits[number]
+end
+
+exit Integer(File.read(File.join(fixture_dir, "#{name}.exit")).strip)

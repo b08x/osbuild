@@ -1,0 +1,4 @@
+2026-10-29T02:56:40.973-04:00 Manifest generation step
+2026-10-29T02:56:40.973-04:00 Building manifest for fedora-43-qcow2
+2026-10-29T02:57:03.975-04:00 error: error depsolving package sets for "os": DNF error occurred: MarkingErrors: Error occurred when marking packages for installation: Problems in request:
+2026-10-29T02:57:03.975-04:00 missing packages: this-package-does-not-exist-osbuild-fixture

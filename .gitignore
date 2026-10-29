@@ -41,3 +41,10 @@ output/
 # Build-selection snapshots are generated artifacts; keep the directory only.
 /build-selections/*
 !/build-selections/.gitkeep
+
+# image-builder progress module: captured fixtures are committed (*.log is
+# ignored above); the locally built osbuild_progress gem is not.
+!/spec/fixtures/image_builder/*.log
+/gems/osbuild_progress/*.gem
+/coverage/
+/.mutant/

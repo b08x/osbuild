@@ -1,0 +1,11 @@
+---
+# Test harness: render the manual build script template.
+- name: Render image-builder-build.sh.j2
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Render the manual build script
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../../../roles/osbuild/templates/image-builder-build.sh.j2"
+        dest: "{{ render_dest }}"
+        mode: "0755"

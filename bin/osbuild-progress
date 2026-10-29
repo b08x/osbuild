@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Live multi-host progress viewer for image-builder builds.
+#   bundle exec bin/osbuild-progress [HOST] [--file PATH] [--exit-on-done]
+
+require_relative "../lib/osbuild_progress_viewer/cli"
+
+exit OsbuildProgressViewer::CLI.new(ARGV).run

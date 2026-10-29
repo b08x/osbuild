@@ -1,0 +1,16 @@
+total 910064
+-rw-r--r--. 1 root root    108345 Oct 29 03:00 fedora-43-generic-qcow2-x86_64.buildlog
+-rw-r--r--. 1 root root 936247296 Oct 29 03:00 fedora-43-generic-qcow2-x86_64.qcow2
+name = "fixture-ok"
+version = "0.0.1"
+---
+name = "fixture-fail"
+version = "0.0.1"
+[[packages]]
+name = "this-package-does-not-exist-osbuild-fixture"
+version = "*"
+---
+#!/bin/bash
+# usage: cap.sh <name> <blueprint> <outdir>
+cd /var/tmp/ib-fixture
+{ sudo image-builder build qcow2 --distro fedora-43 --blueprint "$2" --output-dir "$3" --progress verbose --with-buildlog 2>&1; echo $? > "$1.exit"; } | while IFS= read -r l; do printf "%s %s\n" "$(date +%Y-%m-%dT%H:%M:%S.%3N%:z)" "$l"; done > "$1.log"

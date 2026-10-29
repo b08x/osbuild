@@ -1,7 +1,7 @@
 # Grill decisions — image-builder progress module
 
 1. Ruby runtime on build hosts (gir local, tinybot SSH): system `/usr/bin/ruby` (3.4.10), module runs under `become: true`.
-2. Gem provisioning: hybrid. dnf installs `ruby`, `rubygem-activemodel`, `rubygem-activesupport`, `rubygem-json`; `community.general.gem` (`user_install: false`, become) installs `virtus` and `ansible_module` into `/usr/local/share/gems`.
+2. Gem provisioning: hybrid. dnf installs distribution-specific `osbuild_ruby_packages[ansible_distribution]` (`ruby`, `rubygems`, `rubygem-json` on AlmaLinux and Rocky; plus `rubygem-activemodel`, `rubygem-activesupport` on Fedora); `community.general.gem` (`user_install: false`, become) installs `virtus` and `ansible_module` into `/usr/local/share/gems`.
 3. Progress source: one step. Module runs `image-builder build … --progress verbose --with-buildlog` and parses its text output.
 4. Progress file: append-only JSON Lines at `{{ osbuild_log_dir }}/{{ osbuild_blueprint_name }}-<epoch>.progress.jsonl`, symlink `current.progress.jsonl` to newest; records `{ts, event, phase, pipeline, stage, step, total, elapsed_s, message}`; last record is `event: result`.
 5. Playbook display: fire and poll. `async: osbuild_build_timeout`, `poll: 0`; recursive `tasks/build_poll.yml` (sleep `osbuild_progress_interval`=30, `async_status`, `tail -n1`, one debug line) until finished or timed out.

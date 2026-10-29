@@ -1,7 +1,7 @@
 # Facts
 
 - A local gem `osbuild_progress` lives in the repo (gems/osbuild_progress/) and holds the image-builder output parser and the JSON Lines record writer. Its only runtime dependencies are Ruby stdlib.
-- install.yml installs ruby, rubygem-activemodel, rubygem-activesupport and rubygem-json with dnf, then installs virtus, ansible_module and the built osbuild_progress .gem system-wide (user_install: false, become) on every builder host.
+- install.yml installs distribution-specific system Ruby and packaged gems with dnf via osbuild_ruby_packages (ruby, rubygems, rubygem-json on AlmaLinux and Rocky; plus rubygem-activemodel and rubygem-activesupport on Fedora), then installs virtus, ansible_module and the built osbuild_progress .gem system-wide (user_install: false, become) on every builder host.
 - Module `osbuild_image_build` at roles/osbuild/library/osbuild_image_build is a Ruby script (#!/usr/bin/ruby, # WANT_JSON) subclassing AnsibleModule and requiring osbuild_progress; it runs under system Ruby with become: true.
 - The module accepts image_type, distro, blueprint (required), extra_repos (list, default []), image_size (optional), output_dir (required), progress_file (required), progress_link (optional), with_buildlog (default true), and rejects a missing required parameter with fail_json before running image-builder.
 - The module runs `image-builder build <type> --distro … --blueprint … [--extra-repo …] [--image-size …] --progress verbose [--with-buildlog]` as an argv array with no shell.

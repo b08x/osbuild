@@ -22,6 +22,70 @@
     state: present
   become: true
 
+- name: Install system Ruby and the packaged gems for the osbuild_image_build module
+  ansible.builtin.dnf:
+    name: "{{ osbuild_ruby_packages[ansible_distribution] }}"
+    state: present
+  become: true
+
+- name: Install the remaining module gems system-wide
+  community.general.gem:
+    name: "{{ item }}"
+    state: present
+    user_install: false
+  become: true
+  loop:
+    - virtus
+    - ansible_module
+
+- name: Build the osbuild_progress gem on the controller
+  ansible.builtin.command:
+    cmd: gem build osbuild_progress.gemspec
+    chdir: "{{ role_path }}/../../gems/osbuild_progress"
+  delegate_to: localhost
+  run_once: true
+  become: false
+  register: _osbuild_progress_gem_build
+  changed_when: true
+
+- name: Name the built osbuild_progress gem
+  ansible.builtin.set_fact:
+    _osbuild_progress_gem_file: "{{ (_osbuild_progress_gem_build.stdout | regex_search('osbuild_progress-.*\\.gem')) }}"
+
+- name: Validate osbuild_progress gem file was identified
+  ansible.builtin.assert:
+    that:
+      - _osbuild_progress_gem_file is defined
+      - _osbuild_progress_gem_file | length > 0
+      - _osbuild_progress_gem_file is match('^osbuild_progress-.*\\.gem$')
+    fail_msg: "Failed to determine the osbuild_progress gem filename from build output: {{ _osbuild_progress_gem_build.stdout }}"
+
+- name: Create the root-owned directory for the osbuild_progress gem
+  ansible.builtin.file:
+    path: "{{ osbuild_progress_gem_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Copy the osbuild_progress gem to the build host
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../../gems/osbuild_progress/{{ _osbuild_progress_gem_file }}"
+    dest: "{{ osbuild_progress_gem_dir }}/{{ _osbuild_progress_gem_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+- name: Install the osbuild_progress gem system-wide
+  community.general.gem:
+    name: osbuild_progress
+    gem_source: "{{ osbuild_progress_gem_dir }}/{{ _osbuild_progress_gem_file }}"
+    state: present
+    user_install: false
+  become: true
+
 - name: Create output directories
   ansible.builtin.file:
     path: "{{ item }}"

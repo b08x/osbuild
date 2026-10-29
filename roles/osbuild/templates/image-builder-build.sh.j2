@@ -57,6 +57,17 @@ if [ "${SKIP_REPO_PREFLIGHT:-0}" != 1 ]; then
 fi
 {% endif %}
 
+# image-builder output is piped through osbuild-progress-parse, which passes
+# it through and writes the JSON Lines progress file the viewer reads
+# (root-owned, mode 0644, like the module's). A second call appends the
+# result record with image-builder's real exit code. A parser failure only
+# prints a warning: the parser keeps passing output through when it cannot
+# write the progress file, and the script exits with image-builder's code.
+log_dir={{ osbuild_log_dir | quote }}
+progress="$log_dir/"{{ (osbuild_blueprint_name ~ '-') | quote }}"$(date +%s).progress.jsonl"
+sudo mkdir -p -m 0755 "$log_dir"
+
+set +e
 sudo image-builder build {{ osbuild_image_type | quote }} \
   --distro {{ osbuild_distro | quote }} \
   --arch {{ osbuild_arch | quote }} \
@@ -64,8 +75,20 @@ sudo image-builder build {{ osbuild_image_type | quote }} \
   --image-size {{ osbuild_image_size | quote }} \
 {% endif %}
   --blueprint {{ (osbuild_blueprint_name ~ '.toml') | quote }}{% for url in osbuild_extra_repo_urls | default([]) %} \
-  --extra-repo {{ url | quote }}{% endfor %}
-
+  --extra-repo {{ url | quote }}{% endfor %} \
+  --progress verbose 2>&1 | sudo osbuild-progress-parse --file "$progress" --link {{ (osbuild_log_dir ~ '/current.progress.jsonl') | quote }} --cwd "$PWD" --defer-result
+statuses=("${PIPESTATUS[@]}")
+set -e
+build_rc=${statuses[0]}
+sudo osbuild-progress-parse --file "$progress" --result "$build_rc" --cwd "$PWD" \
+  || echo "warning: result record not written" >&2
+if [ "${statuses[1]}" -ne 0 ]; then
+  echo "warning: osbuild-progress-parse exited ${statuses[1]}; $progress may be incomplete" >&2
+fi
+if [ "$build_rc" -ne 0 ]; then
+  echo "image-builder exited $build_rc; progress records: $progress" >&2
+  exit "$build_rc"
+fi
 
 image=$(find . -maxdepth 2 -type f \( -name '*.iso' -o -name '*.qcow2' -o -name '*.img' -o -name '*.tar' -o -name '*.box' \) \
   -newer "$stamp" -printf '%T@ %p\n' | sort -rn | head -n1 | cut -d' ' -f2-)

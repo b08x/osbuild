@@ -215,6 +215,32 @@ vagrant box add --name syncopated/fedora44-minimal /var/tmp/osbuild-images/fedor
 
 The intent maps to the remaining role variables (`osbuild_hardening`, `osbuild_disk_*`, `osbuild_users`, `osbuild_remote_logging`, ...); see `roles/osbuild/tasks/intent.yml` and the role README.
 
+### Progress record schema
+
+Every build writes one JSON object per line to `{{ osbuild_log_dir }}/{{ osbuild_blueprint_name }}-<epoch>.progress.jsonl`. `{{ osbuild_log_dir }}/current.progress.jsonl` is a symlink to the newest file; earlier files are kept. The `osbuild_image_build` module, the `osbuild-progress-parse` CLI (manual `build-<name>.sh` runs), `tasks/build_poll.yml` and `bin/osbuild-progress` all read or write this format. Files are root-owned with mode `0644`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `ts` | String | ISO 8601 timestamp with a UTC offset |
+| `event` | String | `"phase"`, `"stage"`, `"log"` or `"result"` |
+| `phase` | String or null | `"depsolve"`, `"manifest"`, `"build"` or `"export"` |
+| `pipeline` | String or null | osbuild pipeline of the current stage (`build`, `os`, `image`, `qcow2`, ...) |
+| `stage` | String or null | current osbuild stage, e.g. `org.osbuild.rpm` |
+| `step` | Integer or null | running ordinal of the current stage |
+| `total` | Integer or null | total stage count; null because image-builder does not print it |
+| `elapsed_s` | Integer | whole seconds since the build started |
+| `message` | String or null | the output line, credentials redacted, at most 4096 characters |
+
+The last line of every file is a `"result"` record. It adds three fields:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `status` | String | `"FINISHED"` or `"FAILED"` |
+| `image_path` | String or null | absolute image path inside the build directory; null on failure |
+| `exit_code` | Integer | image-builder's exit code |
+
+The module writes a header `"log"` record first, with the message `build blueprint=<name> distro=<distro> image_type=<type>`.
+
 ---
 
 ## Alternative Workflow: `composer_cli` (Builds Through the osbuild-composer Daemon)

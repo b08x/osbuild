@@ -1,0 +1,10 @@
+---
+# Test harness: run the role's build.yml against the stub image-builder.
+- name: Run osbuild build.yml against a stub image-builder
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Run the build tasks of the osbuild role
+      ansible.builtin.include_role:
+        name: osbuild
+        tasks_from: build.yml

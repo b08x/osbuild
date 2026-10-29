@@ -1,0 +1,26 @@
+---
+# Test harness: run build_poll.yml once against a finished no-op async job,
+# so the poll line comes from the prepared current.progress.jsonl.
+- name: Render one poll line from current.progress.jsonl
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Start a no-op async job to poll
+      ansible.builtin.command: "true"
+      async: 30
+      poll: 0
+      register: _osbuild_build_job
+      changed_when: false
+
+    - name: Wait for the no-op job to finish
+      ansible.builtin.async_status:
+        jid: "{{ _osbuild_build_job.ansible_job_id }}"
+      register: _noop_job
+      until: _noop_job.finished
+      retries: 30
+      delay: 1
+
+    - name: Run the poll tasks of the osbuild role
+      ansible.builtin.include_role:
+        name: osbuild
+        tasks_from: build_poll.yml

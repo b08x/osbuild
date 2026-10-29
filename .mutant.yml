@@ -1,0 +1,11 @@
+---
+usage: opensource
+integration:
+  name: rspec
+  arguments:
+    - --fail-fast
+    - spec/osbuild_progress
+includes:
+  - gems/osbuild_progress/lib
+requires:
+  - osbuild_progress

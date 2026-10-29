@@ -1,6 +1,12 @@
 # SPDX-License-Identifier: MIT-0
 ---
 # Build execution for image-builder
+#
+# The osbuild_image_build module (library/osbuild_image_build) runs
+# image-builder asynchronously and writes a JSON Lines progress file to
+# {{ osbuild_log_dir }}/{{ osbuild_blueprint_name }}-<epoch>.progress.jsonl
+# (current.progress.jsonl links to the newest). build_poll.yml prints one
+# progress line per poll until the job finishes.
 
 - name: Display build configuration
   ansible.builtin.debug:
@@ -17,41 +23,78 @@
 
 - name: Execute image-builder build
   block:
-    - name: Build extra-repo flags
+    - name: Name the progress file for this build
       ansible.builtin.set_fact:
-        _osbuild_extra_repo_flags: >-
-          {%- for url in osbuild_extra_repo_urls | default([]) -%}
-          --extra-repo "{{ url }}"{% if not loop.last %} {% endif %}{%- endfor -%}
+        _osbuild_progress_file: >-
+          {{ osbuild_log_dir }}/{{ osbuild_blueprint_name }}-{{ now(utc=true).strftime('%s') }}.progress.jsonl
 
-    - name: Display build command
-      ansible.builtin.debug:
-        msg: |
-          image-builder build {{ osbuild_image_type }} \
-            --distro {{ osbuild_distro }} \
-            --blueprint {{ osbuild_blueprint_name }}.toml \
-            --extra-repo "https://developer.download.nvidia.com/compute/cuda/repos/fedora43/x86_64" \
-            {{ _osbuild_extra_repo_flags }}
-      when: osbuild_verbose | bool
-
-    - name: Run image-builder with repository sources
-      ansible.builtin.shell: >
-        image-builder build {{ osbuild_image_type }}
-        --distro {{ osbuild_distro }}
-        {{ ('--image-size ' ~ (osbuild_image_size | quote)) if osbuild_image_size | default('', true) else '' }}
-        --blueprint {{ osbuild_blueprint_name }}.toml \
-        {{ _osbuild_extra_repo_flags }}
-      args:
-        chdir: "{{ osbuild_output_dir }}"
-        executable: /bin/bash
-      register: _osbuild_image_build_exec
+    - name: Start image-builder through the osbuild_image_build module
+      osbuild_image_build: # noqa: fqcn[action]
+        image_type: "{{ osbuild_image_type }}"
+        distro: "{{ osbuild_distro }}"
+        blueprint: "{{ osbuild_blueprint_name }}.toml"
+        extra_repos: "{{ osbuild_extra_repo_urls | default([]) }}"
+        image_size: "{{ osbuild_image_size | default(omit, true) }}"
+        output_dir: "{{ osbuild_output_dir }}"
+        progress_file: "{{ _osbuild_progress_file }}"
+        progress_link: "{{ osbuild_log_dir }}/current.progress.jsonl"
       become: true
       async: "{{ osbuild_build_timeout }}"
-      poll: 30
+      poll: 0
+      register: _osbuild_build_job
       changed_when: false
+      when: not ansible_check_mode
 
+    - name: Poll the build until it finishes
+      ansible.builtin.include_tasks: build_poll.yml
+      when: not ansible_check_mode
+
+    # Ansible refuses async tasks in check mode, so check mode calls the
+    # module synchronously; it returns the argv and runs nothing.
+    - name: Report the image-builder command without running it
+      osbuild_image_build: # noqa: fqcn[action]
+        image_type: "{{ osbuild_image_type }}"
+        distro: "{{ osbuild_distro }}"
+        blueprint: "{{ osbuild_blueprint_name }}.toml"
+        extra_repos: "{{ osbuild_extra_repo_urls | default([]) }}"
+        image_size: "{{ osbuild_image_size | default(omit, true) }}"
+        output_dir: "{{ osbuild_output_dir }}"
+        progress_file: "{{ _osbuild_progress_file }}"
+        progress_link: "{{ osbuild_log_dir }}/current.progress.jsonl"
+      become: true
+      register: _osbuild_build_check
+      when: ansible_check_mode
+
+    - name: Keep the module result
+      ansible.builtin.set_fact:
+        _osbuild_image_build_exec: "{{ _osbuild_build_check if ansible_check_mode else _osbuild_build_poll }}"
+
+    - name: Display the image-builder command
+      ansible.builtin.debug:
+        msg: "{{ _osbuild_image_build_exec.cmd | default([]) | join(' ') }}"
+      when: osbuild_verbose | bool
+
+    - name: Fail when the build timed out or the module returned no result
+      ansible.builtin.fail:
+        msg: >-
+          image-builder timed out or was killed after at most {{ osbuild_build_timeout }}
+          seconds (osbuild_build_timeout): {{ _osbuild_image_build_exec.msg | default('no module result') }}
+      when:
+        - not ansible_check_mode
+        - _osbuild_image_build_exec.status is not defined
+
+    - name: Fail when image-builder failed
+      ansible.builtin.fail:
+        msg: "{{ _osbuild_image_build_exec.msg | default('image-builder build failed') }}"
+      when:
+        - not ansible_check_mode
+        - _osbuild_image_build_exec.status != "FINISHED"
+
+    # In check mode the module only returns the argv (no status, no image),
+    # so the build is recorded as CHECK and the success block is skipped.
     - name: Set build status to finished
       ansible.builtin.set_fact:
-        _osbuild_build_status: "FINISHED"
+        _osbuild_build_status: "{{ 'CHECK' if ansible_check_mode else 'FINISHED' }}"
 
   rescue:
     # Shape 2 (real recovery): this records state and writes the failure report
@@ -66,20 +109,27 @@
         content: |
           Build Failure Report
           ====================
-          Timestamp: {{ ansible_date_time.iso8601 }}
+          Timestamp: {{ now().isoformat() }}
           Blueprint: {{ osbuild_blueprint_name }}
           Image Type: {{ osbuild_image_type }}
           Distribution: {{ osbuild_distro }}
           Status: FAILED
+          Exit code: {{ _osbuild_failure.exit_code | default('none') }}
+          Progress file: {{ _osbuild_failure.progress_file | default(_osbuild_progress_file | default('none')) }}
+          Duration: {{ _osbuild_failure.duration_s | default('unknown') }} s
+          Command: {{ _osbuild_failure.cmd | default([]) | join(' ') }}
+          Error: {{ ansible_failed_result.msg | default('none') }}
 
-          STDOUT:
-          {{ _osbuild_image_build_exec.stdout | default('No stdout captured') }}
+          STDOUT (last 50 lines):
+          {{ _osbuild_failure.stdout_tail | default('No stdout captured') }}
 
-          STDERR:
-          {{ _osbuild_image_build_exec.stderr | default('No stderr captured') }}
-        dest: "{{ osbuild_log_dir }}/build-failure-{{ ansible_date_time.epoch }}.log"
+          STDERR (last 50 lines):
+          {{ _osbuild_failure.stderr_tail | default('No stderr captured') }}
+        dest: "{{ osbuild_log_dir }}/build-failure-{{ now(utc=true).strftime('%s') }}.log"
         mode: "0644"
         backup: true
+      vars:
+        _osbuild_failure: "{{ _osbuild_build_poll | default({}) }}"
       when: osbuild_keep_logs | bool
 
 - name: Handle successful build
@@ -89,28 +139,19 @@
       ansible.builtin.debug:
         msg: "Build completed successfully."
 
-    - name: Find generated image file
-      ansible.builtin.find:
-        paths: "{{ osbuild_output_dir }}"
-        patterns: "*.iso,*.qcow2,*.img,*.tar,*.box"
-        recurse: true
-        depth: 2
-      register: _osbuild_image_files
-
-    - name: Verify image exists
+    - name: Verify the module reported an image
       ansible.builtin.assert:
         that:
-          - _osbuild_image_files.files | length > 0
-        fail_msg: "Image build reported success but no image file was found"
+          - _osbuild_image_build_exec.image_path | default('', true) | length > 0
+        fail_msg: "Image build reported success but the module returned no image_path"
 
     - name: Rename image to friendly name
       ansible.builtin.copy:
-        src: "{{ (_osbuild_image_files.files | sort(attribute='mtime', reverse=true) | first).path }}"
+        src: "{{ _osbuild_image_build_exec.image_path }}"
         dest: "{{ osbuild_output_dir }}/{{ osbuild_output_filename }}"
         mode: "0644"
         remote_src: true
         backup: true
-      when: _osbuild_image_files.files | length > 0
 
     - name: Get image file info
       ansible.builtin.stat:
@@ -130,6 +171,7 @@
 
           Output File: {{ osbuild_output_dir }}/{{ osbuild_output_filename }}
           Image Size: {{ (_osbuild_final_image.stat.size / 1024 / 1024 / 1024) | round(2) }} GB
+          Progress File: {{ _osbuild_image_build_exec.progress_file }}
 
 - name: Finalize build failure
   when: _osbuild_build_status == "FAILED"

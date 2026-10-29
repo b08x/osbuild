@@ -1,0 +1,112 @@
+#!/usr/bin/ruby
+# frozen_string_literal: true
+
+# WANT_JSON
+#
+# Ansible module: run `image-builder build ... --progress verbose`, write a
+# JSON Lines progress file while it runs, and return a structured result.
+# Runs under system Ruby with become. image-builder is started from an argv
+# array (no shell). stdout belongs to exit_json/fail_json; the progress file
+# is the module's only other output.
+
+require "json"
+require "ansible_module"
+require "osbuild_progress"
+
+# Runs image-builder and records its progress.
+class OsbuildImageBuild < AnsibleModule
+  OPTION_LIKE = /\A-/
+
+  attribute :image_type, String
+  attribute :distro, String
+  attribute :blueprint, String
+  attribute :extra_repos, [String], default: []
+  attribute :image_size, String
+  attribute :output_dir, String
+  attribute :progress_file, String
+  attribute :progress_link, String
+  attribute :with_buildlog, Virtus::Attribute::Boolean, default: true
+  attribute :_ansible_check_mode, Virtus::Attribute::Boolean, default: false
+
+  validates :image_type, :distro, :blueprint, :output_dir, :progress_file, presence: true
+  validate :reject_option_like_values
+
+  # WANT_JSON modules receive a JSON file, not key=value words. It is read as
+  # UTF-8 whatever the locale (become and cron can run under LANG=C).
+  def self.params
+    @params ||= ActiveSupport::HashWithIndifferentAccess.new(JSON.parse(read_utf8(ARGV.fetch(0))))
+  end
+
+  def self.read_utf8(path)
+    File.read(path, mode: "rb").force_encoding(Encoding::UTF_8).scrub("\uFFFD")
+  end
+
+  def main
+    return exit_json(changed: false, cmd: command) if _ansible_check_mode
+
+    writer = open_writer
+    result = build(writer)
+    result[:status] == "FINISHED" ? exit_json(changed: true, **result) : fail_build(result)
+  rescue Errno::ENOENT, Errno::EACCES => e
+    fail_json(msg: "cannot run image-builder: #{e.message}", cmd: command)
+  end
+
+  private
+
+  def command
+    argv = ["image-builder", "build", image_type, "--distro", distro, "--blueprint", blueprint]
+    extra_repos.each { |url| argv.push("--extra-repo", url) }
+    argv.push("--image-size", image_size) if present?(image_size)
+    argv.push("--progress", "verbose")
+    argv.push("--with-buildlog") if with_buildlog
+    argv
+  end
+
+  def open_writer
+    writer = OsbuildProgress::Writer.open(progress_file, link: present?(progress_link) ? progress_link : nil)
+    writer.write(OsbuildProgress::Record.header(blueprint: blueprint, distro: distro, image_type: image_type))
+  rescue OsbuildProgress::Error => e
+    fail_json(msg: "progress_file: #{e.message}", progress_file: progress_file)
+  end
+
+  def build(writer)
+    clock = OsbuildProgress::Clock.new
+    parser = OsbuildProgress::Parser.new(cwd: output_dir, clock: clock)
+    runner = OsbuildProgress::Runner.new(command, parser: parser, writer: writer, chdir: output_dir)
+    record = parser.finish(exit_code: runner.run)
+    writer.write(record).close
+    result_fields(record, parser.stages, runner.tails).merge(duration_s: clock.elapsed_f.round(2))
+  end
+
+  def result_fields(record, stages, tails)
+    {
+      status: record["status"], exit_code: record["exit_code"], image_path: record["image_path"],
+      progress_file: progress_file, stages: stages, cmd: command,
+      stdout_tail: tails[:out].join("\n"), stderr_tail: tails[:err].join("\n")
+    }
+  end
+
+  def fail_build(result)
+    fail_json(msg: "image-builder build failed with exit code #{result[:exit_code]}", changed: true, **result)
+  end
+
+  def invalid_json
+    fail_json(msg: "Invalid parameters: #{errors.map { |e| "#{e.attribute} #{e.message}" }.join('; ')}")
+  end
+
+  def reject_option_like_values
+    %i[image_type distro blueprint image_size].each do |name|
+      value = public_send(name)
+      errors.add(name, "must not start with '-'") if value.is_a?(String) && value.match?(OPTION_LIKE)
+    end
+    return unless extra_repos.any? { |url| url.to_s.match?(OPTION_LIKE) }
+
+    errors.add(:extra_repos, "entries must not start with '-'")
+  end
+
+  def present?(value)
+    !value.nil? && !value.to_s.empty?
+  end
+end
+
+OsbuildImageBuild.instance.run if $PROGRAM_NAME == __FILE__

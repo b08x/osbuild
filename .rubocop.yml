@@ -1,0 +1,39 @@
+# RuboCop covers only the Ruby this project owns: the osbuild_progress gem,
+# the osbuild_image_build Ansible module, the progress viewer, and the
+# specs and Cucumber support code.
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
+  Include:
+    - "gems/osbuild_progress/**/*.rb"
+    - "gems/osbuild_progress/osbuild_progress.gemspec"
+    - "gems/osbuild_progress/exe/osbuild-progress-parse"
+    - "roles/osbuild/library/osbuild_image_build"
+    - "bin/osbuild-progress"
+    - "lib/osbuild_progress_viewer/**/*.rb"
+    - "features/**/*.rb"
+    - "features/support/stubs/image_builder_stub"
+    - "spec/**/*.rb"
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/Documentation:
+  Exclude:
+    - "spec/**/*"
+    - "features/**/*"
+
+Layout/LineLength:
+  Max: 120
+  AllowedPatterns:
+    - '\A\s*(Given|When|Then)\(/'
+
+Metrics:
+  Exclude:
+    - "spec/**/*"
+    - "features/**/*"
+
+Metrics/BlockLength:
+  Exclude:
+    - "gems/osbuild_progress/osbuild_progress.gemspec"

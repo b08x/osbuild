@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT-0
+---
+# One poll of the asynchronous osbuild_image_build job started in build.yml.
+# Prints one "[build] ..." line built from the newest progress record, then
+# includes itself again until the job has finished. async_wrapper enforces
+# osbuild_build_timeout and reports a killed job as finished and failed.
+
+- name: Wait between progress polls
+  ansible.builtin.pause:
+    seconds: "{{ osbuild_progress_interval | int }}"
+  when: osbuild_progress_interval | int > 0
+
+- name: Check the image-builder job
+  ansible.builtin.async_status:
+    jid: "{{ _osbuild_build_job.ansible_job_id }}"
+  register: _osbuild_build_poll
+  become: true
+  failed_when: false
+
+- name: Read the newest progress record
+  ansible.builtin.command:
+    argv:
+      - osbuild-progress-parse
+      - --poll-line
+      - "{{ _osbuild_progress_file | default(osbuild_log_dir ~ '/current.progress.jsonl') }}"
+  register: _osbuild_poll_line
+  changed_when: false
+  failed_when: false
+
+- name: Show build progress
+  ansible.builtin.debug:
+    msg: "{{ _osbuild_poll_line.stdout if (_osbuild_poll_line.stdout | default('')) else '[build] waiting for progress file' }}"
+
+- name: Poll again until the job finishes
+  ansible.builtin.include_tasks: build_poll.yml
+  when: not (_osbuild_build_poll.finished | default(0) | bool)

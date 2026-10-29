@@ -1,0 +1,1724 @@
+2026-10-29T02:57:04.017-04:00 Manifest generation step
+2026-10-29T02:57:04.018-04:00 Building manifest for fedora-43-qcow2
+2026-10-29T02:57:12.193-04:00 Image building step
+2026-10-29T02:57:12.565-04:00 starting -Pipeline source org.osbuild.librepo: 75f1e0ddca4cf24c88e9a48c11beba5b9303349158407f86acde2c0d0b205419
+2026-10-29T02:57:12.566-04:00 Build
+2026-10-29T02:57:12.567-04:00   root: <host>
+2026-10-29T02:57:13.977-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/ntfsprogs-2026.2.25-2.fc43.x86_64.rpm
+2026-10-29T02:57:13.982-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/file-libs-5.46-9.fc43.x86_64.rpm
+2026-10-29T02:57:14.071-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/crypto-policies-20251125-1.git63291f8.fc43.noarch.rpm
+2026-10-29T02:57:14.079-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-sysusers-258.11-1.fc43.x86_64.rpm
+2026-10-29T02:57:14.165-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libbpf-1.6.1-4.fc43.x86_64.rpm
+2026-10-29T02:57:14.178-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pam-1.7.1-5.fc43.x86_64.rpm
+2026-10-29T02:57:14.247-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/realtek-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:14.248-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libpng-1.6.58-1.fc43.x86_64.rpm
+2026-10-29T02:57:14.252-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/w/wcurl-2026.01.05-1.fc43.noarch.rpm
+2026-10-29T02:57:14.306-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsss_nss_idmap-2.12.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:14.334-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nano-default-editor-8.5-3.fc43.noarch.rpm
+2026-10-29T02:57:14.389-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sudo-1.9.17-7.p2.fc43.x86_64.rpm
+2026-10-29T02:57:14.416-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fedora-release-43-27.noarch.rpm
+2026-10-29T02:57:14.439-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libgcc-15.3.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:14.466-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/glibc-langpack-en-2.42-17.fc43.x86_64.rpm
+2026-10-29T02:57:14.516-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/u/util-linux-core-2.41.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:14.519-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rpm-plugin-audit-6.0.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:14.610-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/ca-certificates-2026.2.92_v9.0.319-2.fc43.noarch.rpm
+2026-10-29T02:57:14.671-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-urllib3-2.8.0-3.fc43.noarch.rpm
+2026-10-29T02:57:14.696-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/NetworkManager-1.54.3-3.fc43.x86_64.rpm
+2026-10-29T02:57:14.700-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rsync-3.5.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:14.843-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pam-libs-1.7.1-5.fc43.x86_64.rpm
+2026-10-29T02:57:14.860-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/amd-ucode-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:14.894-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/j/json-glib-1.10.8-4.fc43.x86_64.rpm
+2026-10-29T02:57:14.965-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qcom-wwan-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:14.994-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python-unversioned-command-3.14.8-1.fc43.noarch.rpm
+2026-10-29T02:57:15.024-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/glibc-minimal-langpack-2.42-17.fc43.x86_64.rpm
+2026-10-29T02:57:15.052-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kernel-7.2.13-100.fc43.x86_64.rpm
+2026-10-29T02:57:15.074-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libtasn1-4.21.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.123-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-libs-258.11-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.182-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libtirpc-1.3.7-1.rc1.fc43.x86_64.rpm
+2026-10-29T02:57:15.277-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/passim-0.1.12-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.305-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/glib2-2.86.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.370-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-loongarch64-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.380-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/h/hunspell-filesystem-1.7.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.425-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsecret-0.21.8.2-2.fc43.x86_64.rpm
+2026-10-29T02:57:15.478-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gnupg2-2.4.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:15.482-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libmaxminddb-1.14.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.599-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/chrony-4.8-3.fc43.x86_64.rpm
+2026-10-29T02:57:15.610-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/h/harfbuzz-11.5.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:15.716-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pcre2-syntax-10.47-1.fc43.noarch.rpm
+2026-10-29T02:57:15.721-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/7/7zip-26.04-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.785-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libdnf5-cli-5.2.18.0-5.fc43.x86_64.rpm
+2026-10-29T02:57:15.800-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/crun-1.28-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.915-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/linux-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:15.923-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-microblaze-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:15.972-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cirrus-audio-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:16.069-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cloud-init-25.2-10.fc43.noarch.rpm
+2026-10-29T02:57:16.071-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nftables-1.1.3-6.fc43.1.x86_64.rpm
+2026-10-29T02:57:16.073-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/x/xz-libs-5.8.1-4.fc43.x86_64.rpm
+2026-10-29T02:57:16.112-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.142-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/crypto-policies-scripts-20251125-1.git63291f8.fc43.noarch.rpm
+2026-10-29T02:57:16.175-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rpm-libs-6.0.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.191-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libcap-2.76-4.fc43.x86_64.rpm
+2026-10-29T02:57:16.215-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dbus-common-1.16.2-1.fc43.noarch.rpm
+2026-10-29T02:57:16.271-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/coreutils-9.7-10.fc43.x86_64.rpm
+2026-10-29T02:57:16.276-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libbytesize-2.12-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.355-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/audit-libs-4.2.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.364-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-pam-258.11-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.428-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nftables-services-1.1.3-6.fc43.1.noarch.rpm
+2026-10-29T02:57:16.429-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rpm-sign-libs-6.0.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.571-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libdnf5-5.2.18.0-5.fc43.x86_64.rpm
+2026-10-29T02:57:16.640-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/intel-gpu-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:16.647-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-efi-ia32-2.12-43.fc43.x86_64.rpm
+2026-10-29T02:57:16.648-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/conmon-2.2.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:16.716-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libmd-1.3.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.749-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pcre2-10.47-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.802-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/device-mapper-persistent-data-1.3.4-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.804-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsss_idmap-2.12.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:16.862-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-sparc-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.929-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libarchive-3.8.4-1.fc43.x86_64.rpm
+2026-10-29T02:57:16.998-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fwupd-2.0.20-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.028-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/container-selinux-2.251.0-1.fc43.noarch.rpm
+2026-10-29T02:57:17.062-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-m68k-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.078-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sudo-python-plugin-1.9.17-7.p2.fc43.x86_64.rpm
+2026-10-29T02:57:17.165-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-tools-extra-2.12-43.fc43.x86_64.rpm
+2026-10-29T02:57:17.166-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fedora-release-cloud-43-27.noarch.rpm
+2026-10-29T02:57:17.248-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fedora-release-common-43-27.noarch.rpm
+2026-10-29T02:57:17.306-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libcap-ng-0.9.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.317-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/o/openssl-libs-3.5.9-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.372-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/liblastlog2-2.41.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.413-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-policycoreutils-3.9-7.fc43.noarch.rpm
+2026-10-29T02:57:17.448-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-libs-3.14.8-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.471-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/passt-selinux-0^20261002.gcba3570-1.fc43.noarch.rpm
+2026-10-29T02:57:17.492-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libudisks2-2.11.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.553-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gnupg2-keyboxd-2.4.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:17.571-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/o/openssh-clients-10.0p1-14.fc43.x86_64.rpm
+2026-10-29T02:57:17.594-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/glibc-2.42-17.fc43.x86_64.rpm
+2026-10-29T02:57:17.624-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/containers-common-extra-0.67.2-1.fc43.noarch.rpm
+2026-10-29T02:57:17.761-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-tools-2.12-43.fc43.x86_64.rpm
+2026-10-29T02:57:17.807-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/netavark-1.17.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.847-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-riscv-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.876-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/p11-kit-0.26.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.890-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libevent-2.1.13-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.938-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rpm-sequoia-1.10.3-1.fc43.x86_64.rpm
+2026-10-29T02:57:17.946-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsss_certmap-2.12.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:17.948-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/o/openldap-2.6.15-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.024-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/procps-ng-4.0.4-7.fc43.1.x86_64.rpm
+2026-10-29T02:57:18.043-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dhcpcd-10.3.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.101-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/u/udisks2-2.11.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.130-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/google-noto-sans-mono-vf-fonts-20251101-2.fc43.noarch.rpm
+2026-10-29T02:57:18.172-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libfdisk-2.41.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.239-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/groff-base-1.23.0-11.fc43.x86_64.rpm
+2026-10-29T02:57:18.247-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libnghttp2-1.66.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:18.316-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sssd-krb5-common-2.12.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:18.352-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/b/btrfs-progs-7.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.381-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fuse-common-3.16.2-6.fc43.x86_64.rpm
+2026-10-29T02:57:18.423-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/glibc-common-2.42-17.fc43.x86_64.rpm
+2026-10-29T02:57:18.467-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gnupg2-dirmngr-2.4.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:18.492-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nano-8.5-3.fc43.x86_64.rpm
+2026-10-29T02:57:18.538-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fedora-gpg-keys-43-2.noarch.rpm
+2026-10-29T02:57:18.604-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/b/bluez-5.87+1.git8750129efca8-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.683-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-udev-258.11-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.759-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-xtensa-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.762-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gsettings-desktop-schemas-49.1-3.fc43.x86_64.rpm
+2026-10-29T02:57:18.856-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-setools-4.6.0-4.fc43.x86_64.rpm
+2026-10-29T02:57:18.906-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fuse3-libs-3.16.2-6.fc43.x86_64.rpm
+2026-10-29T02:57:18.967-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-shared-258.11-1.fc43.x86_64.rpm
+2026-10-29T02:57:18.987-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/o/openssh-server-10.0p1-14.fc43.x86_64.rpm
+2026-10-29T02:57:19.183-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-hexagon-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:19.702-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libmodulemd-2.15.3-1.fc43.x86_64.rpm
+2026-10-29T02:57:19.839-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/atheros-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:19.843-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cryptsetup-libs-2.8.7-1.fc43.x86_64.rpm
+2026-10-29T02:57:19.916-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/z/zchunk-libs-1.5.4-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.001-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libffi-3.5.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.050-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/elfutils-debuginfod-client-0.196-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.101-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-idna-3.18-1.fc43.noarch.rpm
+2026-10-29T02:57:20.181-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libcurl-8.15.0-12.fc43.x86_64.rpm
+2026-10-29T02:57:20.197-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/podman-sequoia-0.2.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:20.257-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fwupd-plugin-modem-manager-2.0.20-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.324-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libssh-0.11.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.346-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/parted-3.6-14.fc43.x86_64.rpm
+2026-10-29T02:57:20.411-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/v/vim-minimal-9.2.1202-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.439-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-oomd-defaults-258.11-1.fc43.noarch.rpm
+2026-10-29T02:57:20.495-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rpm-build-libs-6.0.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.568-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pciutils-libs-3.15.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.634-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/o/openssl-3.5.9-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.671-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/google-noto-serif-vf-fonts-20251101-2.fc43.noarch.rpm
+2026-10-29T02:57:20.717-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fwupd-plugin-flashrom-2.0.20-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.761-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/elfutils-libs-0.196-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.843-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/ntfs-3g-system-compression-1.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:20.923-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libtool-ltdl-2.5.4-8.fc43.x86_64.rpm
+2026-10-29T02:57:21.056-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-sh4-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.063-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-ppc-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.169-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-rpds-py-0.27.0-5.fc43.x86_64.rpm
+2026-10-29T02:57:21.238-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/krb5-libs-1.22.2-4.fc43.x86_64.rpm
+2026-10-29T02:57:21.346-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kernel-modules-core-7.2.13-100.fc43.x86_64.rpm
+2026-10-29T02:57:21.348-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nss-util-3.131.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.437-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/o/openssh-10.0p1-14.fc43.x86_64.rpm
+2026-10-29T02:57:21.442-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rpm-6.0.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.524-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsoup3-3.6.6-5.fc43.x86_64.rpm
+2026-10-29T02:57:21.600-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsmartcols-2.41.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.633-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-or1k-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.664-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nspr-4.39.0-7.fc43.x86_64.rpm
+2026-10-29T02:57:21.728-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nss-sysinit-3.131.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.768-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/aardvark-dns-1.17.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.846-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/audit-rules-4.2.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.883-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gnutls-3.8.13-1.fc43.x86_64.rpm
+2026-10-29T02:57:21.953-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libldb-4.23.12-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.016-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-3.14.8-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.034-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python-pip-wheel-25.1.1-19.fc43.noarch.rpm
+2026-10-29T02:57:22.082-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/x/xxhash-libs-0.8.4-2.fc43.x86_64.rpm
+2026-10-29T02:57:22.222-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/coreutils-common-9.7-10.fc43.x86_64.rpm
+2026-10-29T02:57:22.297-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nss-3.131.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.362-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-arm-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.364-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-audit-4.2.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.446-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/polkit-libs-126-6.fc43.2.x86_64.rpm
+2026-10-29T02:57:22.463-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nss-softokn-freebl-3.131.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.528-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/criu-libs-4.2.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.580-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libgomp-15.3.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.615-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libacl-2.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.687-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libmount-2.41.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.743-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nss-softokn-3.131.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.782-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libnetfilter_conntrack-1.1.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:22.878-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/intel-npu-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:23.004-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nxpwireless-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:23.461-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/selinux-policy-targeted-43.10-1.fc43.noarch.rpm
+2026-10-29T02:57:25.506-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/mt7xxx-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:25.558-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dbus-libs-1.16.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:25.625-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/file-5.46-9.fc43.x86_64.rpm
+2026-10-29T02:57:25.899-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/NetworkManager-libnm-1.54.3-3.fc43.x86_64.rpm
+2026-10-29T02:57:25.978-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libnl3-3.12.0-2.fc43.x86_64.rpm
+2026-10-29T02:57:26.041-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-attrs-25.4.0-1.fc43.noarch.rpm
+2026-10-29T02:57:26.125-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sssd-kcm-2.12.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:26.180-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/z/zlib-ng-compat-2.3.3-2.fc43.x86_64.rpm
+2026-10-29T02:57:26.229-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libseccomp-2.6.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:26.318-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/h/hunspell-1.7.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:26.391-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/ntfs-3g-libs-2026.2.25-2.fc43.x86_64.rpm
+2026-10-29T02:57:26.599-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kernel-modules-7.2.13-100.fc43.x86_64.rpm
+2026-10-29T02:57:26.760-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fwupd-plugin-uefi-capsule-data-2.0.20-1.fc43.x86_64.rpm
+2026-10-29T02:57:26.827-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-258.11-1.fc43.x86_64.rpm
+2026-10-29T02:57:26.832-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gnupg2-verify-2.4.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:26.868-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dbus-1.16.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:26.919-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/exfatprogs-1.4.3-1.fc43.x86_64.rpm
+2026-10-29T02:57:26.957-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-resolved-258.11-1.fc43.x86_64.rpm
+2026-10-29T02:57:27.046-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/ntfs-3g-2026.2.25-2.fc43.x86_64.rpm
+2026-10-29T02:57:27.067-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sqlite-libs-3.50.2-3.fc43.x86_64.rpm
+2026-10-29T02:57:27.164-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dnf5-5.2.18.0-5.fc43.x86_64.rpm
+2026-10-29T02:57:27.255-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/w/whois-nls-5.6.6-1.fc43.noarch.rpm
+2026-10-29T02:57:27.330-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/netcat-1.238-1.fc43.x86_64.rpm
+2026-10-29T02:57:27.389-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libnvme-1.16.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:27.472-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/t/tiwilink-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:27.474-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-requests-2.33.1-1.fc43.noarch.rpm
+2026-10-29T02:57:27.570-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-pc-2.12-43.fc43.x86_64.rpm
+2026-10-29T02:57:27.579-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libgcrypt-1.11.1-4.fc43.x86_64.rpm
+2026-10-29T02:57:27.627-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libusb1-1.0.30-1.fc43.x86_64.rpm
+2026-10-29T02:57:27.698-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/google-noto-sans-vf-fonts-20251101-2.fc43.noarch.rpm
+2026-10-29T02:57:27.953-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-img-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.018-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/expat-2.9.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.075-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/less-710-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.122-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/passim-libs-0.1.12-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.171-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libssh-config-0.11.5-1.fc43.noarch.rpm
+2026-10-29T02:57:28.267-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-guest-agent-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.318-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/publicsuffix-list-dafsa-20260116-1.fc43.noarch.rpm
+2026-10-29T02:57:28.379-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblkid-2.41.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.428-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cracklib-2.10.3-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.545-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsolv-0.7.40-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.621-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kernel-core-7.2.13-100.fc43.x86_64.rpm
+2026-10-29T02:57:28.671-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/iptables-libs-1.8.11-12.fc43.x86_64.rpm
+2026-10-29T02:57:28.678-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libdnf5-plugin-expired-pgp-keys-5.2.18.0-5.fc43.x86_64.rpm
+2026-10-29T02:57:28.747-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/p11-kit-trust-0.26.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.759-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/google-noto-fonts-common-20251101-2.fc43.noarch.rpm
+2026-10-29T02:57:28.833-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libdrm-2.4.134-1.fc43.x86_64.rpm
+2026-10-29T02:57:28.874-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kbd-2.8.0-4.fc43.x86_64.rpm
+2026-10-29T02:57:30.047-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/amd-gpu-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:30.319-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/b/brcmfmac-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:30.405-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/alternatives-1.33-3.fc43.x86_64.rpm
+2026-10-29T02:57:30.515-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/audit-4.2.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:30.581-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-aarch64-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:30.650-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/criu-4.2.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:30.674-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/selinux-policy-43.10-1.fc43.noarch.rpm
+2026-10-29T02:57:30.716-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsss_sudo-2.12.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:30.806-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/protobuf-c-1.5.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:30.887-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-urllib3+socks-2.8.0-3.fc43.noarch.rpm
+2026-10-29T02:57:30.967-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-s390x-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.057-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libjcat-0.2.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.154-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/h/hwdata-0.412-1.fc43.noarch.rpm
+2026-10-29T02:57:31.299-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/u/util-linux-2.41.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.344-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libstdc++-15.3.1-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.419-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fedora-release-identity-cloud-43-27.noarch.rpm
+2026-10-29T02:57:31.573-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-hppa-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.594-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-pc-modules-2.12-43.fc43.noarch.rpm
+2026-10-29T02:57:31.657-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/j/jq-1.8.1-3.fc43.x86_64.rpm
+2026-10-29T02:57:31.666-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fuse3-3.16.2-6.fc43.x86_64.rpm
+2026-10-29T02:57:31.710-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libxmlb-0.3.29-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.712-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/elfutils-default-yama-scope-0.196-1.fc43.noarch.rpm
+2026-10-29T02:57:31.831-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dnf5-plugins-5.2.18.0-5.fc43.x86_64.rpm
+2026-10-29T02:57:31.840-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/passt-0^20261002.gcba3570-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.912-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/elfutils-libelf-0.196-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.932-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libbrotli-1.2.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:31.989-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/lua-libs-5.4.8-4.fc43.x86_64.rpm
+2026-10-29T02:57:32.013-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/linux-firmware-whence-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:32.033-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libattr-2.6.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:32.160-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/x/xkeyboard-config-2.46-1.fc43.noarch.rpm
+2026-10-29T02:57:32.328-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/x/xz-5.8.1-4.fc43.x86_64.rpm
+2026-10-29T02:57:32.607-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-common-2.12-43.fc43.noarch.rpm
+2026-10-29T02:57:32.630-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cracklib-dicts-2.10.3-1.fc43.x86_64.rpm
+2026-10-29T02:57:32.754-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-tools-minimal-2.12-43.fc43.x86_64.rpm
+2026-10-29T02:57:32.890-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nvidia-gpu-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:32.891-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libproxy-0.5.12-1.fc43.x86_64.rpm
+2026-10-29T02:57:32.969-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/containers-common-0.67.2-1.fc43.noarch.rpm
+2026-10-29T02:57:33.121-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-tools-efi-2.12-43.fc43.x86_64.rpm
+2026-10-29T02:57:33.202-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/intel-audio-firmware-20261019-1.fc43.noarch.rpm
+2026-10-29T02:57:33.421-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kbd-misc-2.8.0-4.fc43.noarch.rpm
+2026-10-29T02:57:33.517-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/podman-5.8.8-1.fc43.x86_64.rpm
+2026-10-29T02:57:33.519-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gnupg2-gpg-agent-2.4.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:33.526-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-x86-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:33.593-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/initscripts-service-10.27-1.fc43.noarch.rpm
+2026-10-29T02:57:33.595-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sssd-client-2.12.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:33.608-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/curl-8.15.0-12.fc43.x86_64.rpm
+2026-10-29T02:57:33.694-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libedit-3.1-58.20260512cvs.fc43.x86_64.rpm
+2026-10-29T02:57:33.696-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libxcrypt-4.5.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:33.778-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sssd-common-2.12.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:33.951-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-alpha-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:33.963-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qemu-user-static-mips-10.1.5-1.fc43.x86_64.rpm
+2026-10-29T02:57:33.976-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/glibc-gconv-extra-2.42-17.fc43.x86_64.rpm
+2026-10-29T02:57:34.019-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/mkpasswd-5.6.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:34.045-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/t/tzdata-2026e-1.fc43.noarch.rpm
+2026-10-29T02:57:34.047-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libuuid-2.41.6-1.fc43.x86_64.rpm
+2026-10-29T02:57:34.086-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/v/vim-data-9.2.1202-1.fc43.noarch.rpm
+2026-10-29T02:57:34.127-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rpm-plugin-selinux-6.0.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:34.158-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gnupg2-gpgconf-2.4.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:34.189-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/polkit-126-6.fc43.2.x86_64.rpm
+2026-10-29T02:57:34.272-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/policycoreutils-3.9-7.fc43.x86_64.rpm
+2026-10-29T02:57:34.287-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kbd-legacy-2.8.0-4.fc43.noarch.rpm
+2026-10-29T02:57:34.336-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fedora-repos-43-2.noarch.rpm
+2026-10-29T02:57:34.338-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/lmdb-libs-0.9.34-1.fc43.x86_64.rpm
+2026-10-29T02:57:34.402-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fedora-release-identity-basic-43-27.noarch.rpm
+2026-10-29T02:57:34.432-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grub2-efi-x64-2.12-43.fc43.x86_64.rpm
+2026-10-29T02:57:34.434-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/c-ares-1.34.8-1.fc43.x86_64.rpm
+2026-10-29T02:57:34.571-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/systemd-networkd-258.11-1.fc43.x86_64.rpm
+2026-10-29T02:57:35.746-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/glib-networking-2.80.1-3.fc43.x86_64.rpm
+2026-10-29T02:57:35.747-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-libsemanage-3.9-4.fc43.x86_64.rpm
+2026-10-29T02:57:35.778-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nettle-3.10.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:35.821-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libgudev-238-8.fc43.x86_64.rpm
+2026-10-29T02:57:35.851-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-swap-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:35.878-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-smart-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:35.941-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/lz4-libs-1.10.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:35.967-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libbsd-0.12.2-6.fc43.x86_64.rpm
+2026-10-29T02:57:35.973-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libqrtr-glib-1.2.2-8.fc43.x86_64.rpm
+2026-10-29T02:57:36.040-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/langpacks-core-en-4.2-5.fc43.noarch.rpm
+2026-10-29T02:57:36.041-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libcbor-0.12.0-6.fc43.x86_64.rpm
+2026-10-29T02:57:36.049-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libselinux-3.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:36.125-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libkcapi-hasher-1.5.0-6.fc43.x86_64.rpm
+2026-10-29T02:57:36.126-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-loop-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:36.128-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cloud-utils-growpart-0.33-11.fc43.noarch.rpm
+2026-10-29T02:57:36.208-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/z/zram-generator-defaults-1.2.1-3.fc43.noarch.rpm
+2026-10-29T02:57:36.231-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-configobj-5.0.9-7.fc43.noarch.rpm
+2026-10-29T02:57:36.255-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/nilfs-utils-2.2.11-7.fc43.x86_64.rpm
+2026-10-29T02:57:36.311-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/numactl-libs-2.0.19-3.fc43.x86_64.rpm
+2026-10-29T02:57:36.374-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/z/zram-generator-1.2.1-3.fc43.x86_64.rpm
+2026-10-29T02:57:36.432-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/composefs-libs-1.0.8-3.fc43.x86_64.rpm
+2026-10-29T02:57:36.549-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/shadow-utils-4.18.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:36.590-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libidn2-2.3.8-2.fc43.x86_64.rpm
+2026-10-29T02:57:36.630-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libverto-0.3.2-11.fc43.x86_64.rpm
+2026-10-29T02:57:36.660-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/prefixdevname-0.2.0-7.fc43.x86_64.rpm
+2026-10-29T02:57:36.693-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fmt-11.2.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:36.709-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libpwquality-1.4.5-14.fc43.x86_64.rpm
+2026-10-29T02:57:36.750-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-pysocks-1.7.1-31.fc43.noarch.rpm
+2026-10-29T02:57:36.774-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/console-login-helper-messages-profile-0.21.3-11.fc43.noarch.rpm
+2026-10-29T02:57:36.855-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-referencing-0.36.2-5.fc43.noarch.rpm
+2026-10-29T02:57:36.865-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/filesystem-3.18-50.fc43.x86_64.rpm
+2026-10-29T02:57:36.920-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/duktape-2.7.0-10.fc43.x86_64.rpm
+2026-10-29T02:57:36.932-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fuse-overlayfs-1.13-4.fc43.x86_64.rpm
+2026-10-29T02:57:36.956-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dracut-107-8.fc43.x86_64.rpm
+2026-10-29T02:57:37.030-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/composefs-1.0.8-3.fc43.x86_64.rpm
+2026-10-29T02:57:37.034-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libxkbcommon-1.11.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:37.049-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-pyyaml-6.0.2-7.fc43.x86_64.rpm
+2026-10-29T02:57:37.116-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-crypto-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:37.140-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libini_config-1.3.1-59.fc43.x86_64.rpm
+2026-10-29T02:57:37.153-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/mpdecimal-4.0.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:37.207-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pinentry-1.3.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:37.220-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kmod-34.2-2.fc43.x86_64.rpm
+2026-10-29T02:57:37.249-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libref_array-0.1.5-59.fc43.x86_64.rpm
+2026-10-29T02:57:37.328-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libzstd-1.5.7-2.fc43.x86_64.rpm
+2026-10-29T02:57:37.330-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/v/volume_key-libs-0.3.12-28.fc43.x86_64.rpm
+2026-10-29T02:57:37.426-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsepol-3.9-2.fc43.x86_64.rpm
+2026-10-29T02:57:37.438-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libatasmart-0.19-31.fc43.x86_64.rpm
+2026-10-29T02:57:37.446-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/console-login-helper-messages-0.21.3-11.fc43.noarch.rpm
+2026-10-29T02:57:37.537-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/ncurses-base-6.5-7.20250614.fc43.noarch.rpm
+2026-10-29T02:57:37.551-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libkcapi-1.5.0-6.fc43.x86_64.rpm
+2026-10-29T02:57:37.629-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libjaylink-0.3.0-9.fc43.x86_64.rpm
+2026-10-29T02:57:37.677-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gnulib-l10n-20241231-1.fc43.noarch.rpm
+2026-10-29T02:57:37.733-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-jsonpointer-2.4-8.fc43.noarch.rpm
+2026-10-29T02:57:37.787-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:37.830-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pkgconf-pkg-config-2.3.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:37.869-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libss-1.47.3-2.fc43.x86_64.rpm
+2026-10-29T02:57:37.963-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dmidecode-3.6-7.fc43.x86_64.rpm
+2026-10-29T02:57:37.971-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/b/bash-5.3.0-2.fc43.x86_64.rpm
+2026-10-29T02:57:37.974-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sdbus-cpp-2.1.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:38.079-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dhcp-common-4.4.3-22.fc43.noarch.rpm
+2026-10-29T02:57:38.172-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libpipeline-1.5.8-3.fc43.x86_64.rpm
+2026-10-29T02:57:38.213-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/liberation-sans-fonts-2.1.5-14.fc43.noarch.rpm
+2026-10-29T02:57:38.288-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/mdadm-4.3-9.fc43.x86_64.rpm
+2026-10-29T02:57:38.303-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/graphite2-1.3.14-19.fc43.x86_64.rpm
+2026-10-29T02:57:38.376-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cpio-2.15-6.fc43.x86_64.rpm
+2026-10-29T02:57:38.387-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dosfstools-4.2-16.fc43.x86_64.rpm
+2026-10-29T02:57:38.455-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libsemanage-3.9-4.fc43.x86_64.rpm
+2026-10-29T02:57:38.458-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/u/udftools-2.3-12.fc43.x86_64.rpm
+2026-10-29T02:57:38.496-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/psmisc-23.7-6.fc43.x86_64.rpm
+2026-10-29T02:57:38.532-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/efibootmgr-18-10.fc43.x86_64.rpm
+2026-10-29T02:57:38.586-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gettext-envsubst-0.25.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:38.592-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/device-mapper-libs-1.02.208-2.fc43.x86_64.rpm
+2026-10-29T02:57:38.686-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/iputils-20250605-1.fc43.x86_64.rpm
+2026-10-29T02:57:38.700-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/avahi-0.9~rc2-6.fc43.x86_64.rpm
+2026-10-29T02:57:38.770-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/e2fsprogs-libs-1.47.3-2.fc43.x86_64.rpm
+2026-10-29T02:57:38.772-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libmnl-1.0.5-8.fc43.x86_64.rpm
+2026-10-29T02:57:38.792-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-jsonschema-specifications-2024.10.1-6.fc43.noarch.rpm
+2026-10-29T02:57:38.837-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/device-mapper-1.02.208-2.fc43.x86_64.rpm
+2026-10-29T02:57:38.853-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pkgconf-m4-2.3.0-3.fc43.noarch.rpm
+2026-10-29T02:57:38.918-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/h/hunspell-en-GB-0.20201207-12.fc43.noarch.rpm
+2026-10-29T02:57:39.062-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gpgme-1.24.3-6.fc43.x86_64.rpm
+2026-10-29T02:57:39.148-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libpsl-0.21.5-6.fc43.x86_64.rpm
+2026-10-29T02:57:39.159-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/man-db-2.13.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:39.227-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libpath_utils-0.2.1-59.fc43.x86_64.rpm
+2026-10-29T02:57:39.346-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/x/xfsprogs-6.15.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:39.431-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/default-fonts-core-sans-4.2-5.fc43.noarch.rpm
+2026-10-29T02:57:39.536-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/t/tpm2-tss-fapi-4.1.3-8.fc43.x86_64.rpm
+2026-10-29T02:57:39.616-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/lvm2-2.03.34-2.fc43.x86_64.rpm
+2026-10-29T02:57:39.629-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libunistring-1.1-10.fc43.x86_64.rpm
+2026-10-29T02:57:39.699-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/lvm2-libs-2.03.34-2.fc43.x86_64.rpm
+2026-10-29T02:57:39.774-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libnfnetlink-1.0.1-31.fc43.x86_64.rpm
+2026-10-29T02:57:39.805-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/t/tpm2-tss-4.1.3-8.fc43.x86_64.rpm
+2026-10-29T02:57:39.874-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/ncurses-libs-6.5-7.20250614.fc43.x86_64.rpm
+2026-10-29T02:57:39.892-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/q/qrencode-libs-4.1.1-11.fc43.x86_64.rpm
+2026-10-29T02:57:39.952-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libpciaccess-0.16-16.fc43.x86_64.rpm
+2026-10-29T02:57:40.034-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libnet-1.3-6.fc43.x86_64.rpm
+2026-10-29T02:57:40.043-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/authselect-1.6.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:40.077-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/liberation-serif-fonts-2.1.5-14.fc43.noarch.rpm
+2026-10-29T02:57:40.111-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fonts-filesystem-2.0.5-23.fc43.noarch.rpm
+2026-10-29T02:57:40.118-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/o/os-prober-1.81-10.fc43.x86_64.rpm
+2026-10-29T02:57:40.186-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kpartx-0.11.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:40.214-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/z/zstd-1.5.7-2.fc43.x86_64.rpm
+2026-10-29T02:57:40.256-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/polkit-pkla-compat-0.1-31.fc43.x86_64.rpm
+2026-10-29T02:57:40.307-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/u/unzip-6.0-67.fc43.x86_64.rpm
+2026-10-29T02:57:40.323-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libretls-3.8.1-6.fc43.x86_64.rpm
+2026-10-29T02:57:40.394-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/console-login-helper-messages-motdgen-0.21.3-11.fc43.noarch.rpm
+2026-10-29T02:57:40.396-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/j/json-c-0.18-7.fc43.x86_64.rpm
+2026-10-29T02:57:40.476-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libselinux-utils-3.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:40.554-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/catatonit-0.2.1-3.fc43.x86_64.rpm
+2026-10-29T02:57:40.589-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/shared-mime-info-2.4-2.fc43.x86_64.rpm
+2026-10-29T02:57:40.654-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/abattis-cantarell-vf-fonts-0.301-15.fc43.noarch.rpm
+2026-10-29T02:57:40.661-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gzip-1.13-4.fc43.x86_64.rpm
+2026-10-29T02:57:40.690-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/flashrom-1.4.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:40.741-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/avahi-libs-0.9~rc2-6.fc43.x86_64.rpm
+2026-10-29T02:57:40.763-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-jsonpatch-1.33-11.fc43.noarch.rpm
+2026-10-29T02:57:40.793-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/e2fsprogs-1.47.3-2.fc43.x86_64.rpm
+2026-10-29T02:57:40.806-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/keyutils-libs-1.6.3-6.fc43.x86_64.rpm
+2026-10-29T02:57:40.827-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-part-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:40.875-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gdbm-libs-1.23-10.fc43.x86_64.rpm
+2026-10-29T02:57:40.887-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-jinja2-3.1.6-6.fc43.noarch.rpm
+2026-10-29T02:57:40.904-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-html2text-2025.4.15-5.fc43.noarch.rpm
+2026-10-29T02:57:40.942-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/device-mapper-event-1.02.208-2.fc43.x86_64.rpm
+2026-10-29T02:57:40.968-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/memstrack-0.2.5-7.fc43.x86_64.rpm
+2026-10-29T02:57:40.980-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libtdb-1.4.14-3.fc43.x86_64.rpm
+2026-10-29T02:57:41.046-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libdhash-0.5.0-59.fc43.x86_64.rpm
+2026-10-29T02:57:41.052-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libnftnl-1.2.9-2.fc43.x86_64.rpm
+2026-10-29T02:57:41.109-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/checkpolicy-3.9-2.fc43.x86_64.rpm
+2026-10-29T02:57:41.118-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/j/jansson-2.14-3.fc43.x86_64.rpm
+2026-10-29T02:57:41.130-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/w/which-2.23-3.fc43.x86_64.rpm
+2026-10-29T02:57:41.236-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-jsonschema-4.23.0-6.fc43.noarch.rpm
+2026-10-29T02:57:41.268-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dbus-broker-37-2.fc43.x86_64.rpm
+2026-10-29T02:57:41.317-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/langpacks-fonts-en-4.2-5.fc43.noarch.rpm
+2026-10-29T02:57:41.363-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/u/userspace-rcu-0.15.3-2.fc43.x86_64.rpm
+2026-10-29T02:57:41.399-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libxml2-2.12.10-5.fc43.x86_64.rpm
+2026-10-29T02:57:41.435-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/b/bzip2-libs-1.0.8-21.fc43.x86_64.rpm
+2026-10-29T02:57:41.493-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pkgconf-2.3.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:41.539-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cyrus-sasl-lib-2.1.28-33.fc43.x86_64.rpm
+2026-10-29T02:57:41.590-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gettext-runtime-0.25.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:41.600-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/ima-evm-utils-libs-1.6.2-6.fc43.x86_64.rpm
+2026-10-29T02:57:41.681-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/device-mapper-event-libs-1.02.208-2.fc43.x86_64.rpm
+2026-10-29T02:57:41.758-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-utils-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:41.822-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gettext-libs-0.25.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:41.841-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-fs-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:41.907-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/librepo-1.20.0-4.fc43.x86_64.rpm
+2026-10-29T02:57:41.946-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/efivar-libs-39-10.fc43.x86_64.rpm
+2026-10-29T02:57:42.032-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-oauthlib-3.2.2-10.fc43.noarch.rpm
+2026-10-29T02:57:42.097-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/liberation-mono-fonts-2.1.5-14.fc43.noarch.rpm
+2026-10-29T02:57:42.167-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/authselect-libs-1.6.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:42.190-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gdbm-1.23-10.fc43.x86_64.rpm
+2026-10-29T02:57:42.234-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libeconf-0.7.9-2.fc43.x86_64.rpm
+2026-10-29T02:57:42.267-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/iproute-6.14.0-2.fc43.x86_64.rpm
+2026-10-29T02:57:42.285-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libtextstyle-0.25.1-2.fc43.x86_64.rpm
+2026-10-29T02:57:42.321-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/console-login-helper-messages-issuegen-0.21.3-11.fc43.noarch.rpm
+2026-10-29T02:57:42.438-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/findutils-4.10.0-6.fc43.x86_64.rpm
+2026-10-29T02:57:42.468-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/mtools-4.0.49-2.fc43.x86_64.rpm
+2026-10-29T02:57:42.525-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libtevent-0.17.1-3.fc43.x86_64.rpm
+2026-10-29T02:57:42.585-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/readline-8.3-2.fc43.x86_64.rpm
+2026-10-29T02:57:42.602-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/shim-x64-15.8-3.x86_64.rpm
+2026-10-29T02:57:42.630-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/setup-2.15.0-26.fc43.noarch.rpm
+2026-10-29T02:57:42.660-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/r/rootfiles-9.0-4.fc43.noarch.rpm
+2026-10-29T02:57:42.693-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/langpacks-en-4.2-5.fc43.noarch.rpm
+2026-10-29T02:57:42.725-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libndp-1.9-4.fc43.x86_64.rpm
+2026-10-29T02:57:42.786-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grep-3.12-2.fc43.x86_64.rpm
+2026-10-29T02:57:42.826-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-libselinux-3.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:42.885-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libyaml-0.2.5-17.fc43.x86_64.rpm
+2026-10-29T02:57:42.930-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libcollection-0.7.0-59.fc43.x86_64.rpm
+2026-10-29T02:57:42.962-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/o/oniguruma-6.9.10-3.fc43.x86_64.rpm
+2026-10-29T02:57:42.982-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libftdi-1.5-21.fc43.x86_64.rpm
+2026-10-29T02:57:43.050-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libdaemon-0.14-32.fc43.x86_64.rpm
+2026-10-29T02:57:43.067-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/h/hunspell-en-0.20201207-12.fc43.noarch.rpm
+2026-10-29T02:57:43.117-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gawk-5.3.2-2.fc43.x86_64.rpm
+2026-10-29T02:57:43.135-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/c/cyrus-sasl-gssapi-2.1.28-33.fc43.x86_64.rpm
+2026-10-29T02:57:43.170-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/mpfr-4.2.2-2.fc43.x86_64.rpm
+2026-10-29T02:57:43.181-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-charset-normalizer-3.4.3-3.fc43.noarch.rpm
+2026-10-29T02:57:43.266-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/npth-1.8-3.fc43.x86_64.rpm
+2026-10-29T02:57:43.272-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/sed-4.9-5.fc43.x86_64.rpm
+2026-10-29T02:57:43.278-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libpkgconf-2.3.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:43.350-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/fwupd-efi-1.8-1.fc43.x86_64.rpm
+2026-10-29T02:57:43.371-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/h/hostname-3.25-3.fc43.x86_64.rpm
+2026-10-29T02:57:43.452-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/e/efi-filesystem-6-4.fc43.noarch.rpm
+2026-10-29T02:57:43.454-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libfsverity-1.6-3.fc43.x86_64.rpm
+2026-10-29T02:57:43.512-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/t/tar-1.35-6.fc43.x86_64.rpm
+2026-10-29T02:57:43.618-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/ModemManager-glib-1.24.2-1.fc43.x86_64.rpm
+2026-10-29T02:57:43.657-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/n/ncurses-6.5-7.20250614.fc43.x86_64.rpm
+2026-10-29T02:57:43.696-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-nvme-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:43.847-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/diffutils-3.12-3.fc43.x86_64.rpm
+2026-10-29T02:57:43.909-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/freetype-2.13.3-3.fc43.x86_64.rpm
+2026-10-29T02:57:43.925-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libnsl2-2.0.1-4.fc43.x86_64.rpm
+2026-10-29T02:57:43.961-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/adwaita-mono-fonts-49.0-2.fc43.noarch.rpm
+2026-10-29T02:57:43.996-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/pkcs11-provider-1.0-4.fc43.x86_64.rpm
+2026-10-29T02:57:44.038-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/popt-1.19-9.fc43.x86_64.rpm
+2026-10-29T02:57:44.105-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libcom_err-1.47.3-2.fc43.x86_64.rpm
+2026-10-29T02:57:44.322-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/t/tpm2-tools-5.7-4.fc43.x86_64.rpm
+2026-10-29T02:57:44.336-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dhcp-client-4.4.3-22.fc43.x86_64.rpm
+2026-10-29T02:57:44.403-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libblockdev-mdraid-3.4.0-1.fc43.x86_64.rpm
+2026-10-29T02:57:44.411-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libfido2-1.16.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:44.478-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/shadow-utils-subid-4.18.0-3.fc43.x86_64.rpm
+2026-10-29T02:57:44.482-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libtalloc-2.4.3-4.fc43.x86_64.rpm
+2026-10-29T02:57:44.572-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gmp-6.3.0-4.fc43.x86_64.rpm
+2026-10-29T02:57:44.661-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libmbim-1.32.0-2.fc43.x86_64.rpm
+2026-10-29T02:57:44.662-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-markupsafe-3.0.2-6.fc43.x86_64.rpm
+2026-10-29T02:57:44.735-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libreport-filesystem-2.17.15-9.fc43.noarch.rpm
+2026-10-29T02:57:44.884-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/a/adwaita-sans-fonts-49.0-2.fc43.noarch.rpm
+2026-10-29T02:57:44.919-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/b/bash-completion-2.16-2.fc43.noarch.rpm
+2026-10-29T02:57:44.969-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/ipcalc-1.0.3-12.fc43.x86_64.rpm
+2026-10-29T02:57:45.015-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/gawk-all-langpacks-5.3.2-2.fc43.x86_64.rpm
+2026-10-29T02:57:45.120-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/g/grubby-8.40-85.fc43.x86_64.rpm
+2026-10-29T02:57:45.141-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libqmi-1.36.0-2.fc43.x86_64.rpm
+2026-10-29T02:57:45.206-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/liburing-2.9-2.fc43.x86_64.rpm
+2026-10-29T02:57:45.223-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/i/inih-62-1.fc43.x86_64.rpm
+2026-10-29T02:57:45.290-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/p/python3-distro-1.9.0-10.fc43.noarch.rpm
+2026-10-29T02:57:45.293-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libbasicobjects-0.1.1-59.fc43.x86_64.rpm
+2026-10-29T02:57:45.364-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libkcapi-hmaccalc-1.5.0-6.fc43.x86_64.rpm
+2026-10-29T02:57:45.406-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/m/mokutil-0.7.2-2.fc43.x86_64.rpm
+2026-10-29T02:57:45.439-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/h/hunspell-en-US-0.20201207-12.fc43.noarch.rpm
+2026-10-29T02:57:45.483-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/s/shim-ia32-15.8-3.x86_64.rpm
+2026-10-29T02:57:45.492-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/lzo-2.10-15.fc43.x86_64.rpm
+2026-10-29T02:57:45.529-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/k/kmod-libs-34.2-2.fc43.x86_64.rpm
+2026-10-29T02:57:45.623-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libksba-1.6.7-4.fc43.x86_64.rpm
+2026-10-29T02:57:45.627-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libgpg-error-1.55-2.fc43.x86_64.rpm
+2026-10-29T02:57:45.628-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libassuan-2.5.7-4.fc43.x86_64.rpm
+2026-10-29T02:57:45.697-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/l/libaio-0.3.111-22.fc43.x86_64.rpm
+2026-10-29T02:57:45.719-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/d/dracut-config-generic-107-8.fc43.x86_64.rpm
+2026-10-29T02:57:45.854-04:00 source/org.osbuild.librepo (org.osbuild.librepo): Downloaded Packages/f/f2fs-tools-1.16.0-9.fc43.x86_64.rpm
+2026-10-29T02:57:45.869-04:00 Pipeline build: d3fe7f6a44eb2ece4b8919e1abea4abec7c8f652b90d6da0c1a8a3eaff0e69d0
+2026-10-29T02:57:45.870-04:00 Build
+2026-10-29T02:57:45.870-04:00   root: <host>
+2026-10-29T02:57:45.871-04:00   runner: org.osbuild.almalinux9 (org.osbuild.almalinux9)
+2026-10-29T02:57:45.873-04:00 org.osbuild.rpm: 8fd6e593cbb70eadd10059e0e5a3010403616233c518c43f8f594b8ee279b92a {
+2026-10-29T02:57:45.874-04:00   "gpgkeys": [
+2026-10-29T02:57:45.875-04:00     "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQINBGa23M8BEAC47NwKLi/g2S9I2p5JtUbJ0y3m2St9zqkSENmYw/+R+WKvaP3S\nKSFQF3Qi6pqGXJ88ADJUkFYpOGGyoc0dieLCmIPqtWbwGvBVMxBRBeU3+hClwbSQ\nsysVnr8VxUwidfsIjNJavCZwB0ZoZbxdCPMQMOgQyTLX4OI/uKlPUzeymDHwxjb/\ntllflSTOGtdYe3giRzidxN+xbCb6UoXkl0+lJEFbsmp41O5D/Ur5N05lBrsEXoDu\nFr99Kfv3Av7f3JfzDlkqC/EhmfxZEZvWj3hRdAfi2fFmtVcrdLfGIpQg6Y2Baphp\nPhaHqKl9zD5GWqu5GSXGoLaGXusBvwBKjS/g+VLo7pJfMsUF3sUduJNG3UThAsrp\nQLV3wQz0AMHVElRErOWdBDY0ddAKLPL7/mtxj39pGEpZ/dNtQkzgm7VCdP10QnQZ\nrwR2l8k7CPu0pylPCXmXvKFWV1uv9RnztlWY6BRmufKn+lJsN3Blh7ndi5rlCjR6\nmHVrQD/l6+8VmSD3/mDnbEXPyzBkSY5D1wpR7M5VXN5jVHROc4ZA5M88SyI48ESG\nNmeAwtGar45/X+wG47+EC4+JXpNO7BQrEvHgJxBdyoQ6KLDrEaqn/OQpxB4Gfmcv\nSwkWDpSk8wFm/pGlFK6J4b+ba7eOetW+aXrWSiFB1sTAg0OY+gds67OpWQARAQAB\ntDFGZWRvcmEgKDQzKSA8ZmVkb3JhLTQzLXByaW1hcnlAZmVkb3JhcHJvamVjdC5v\ncmc+iQJSBBMBCAA8FiEExufwgc+A4TFGZ26IgptgZjFkVTEFAma23M8CGw8FCwkI\nBwIDIgIBBhUKCQgLAgQWAgMBAh4HAheAAAoJEIKbYGYxZFUxagQP/RYWw5j0Gfvv\nlWkDQTjTVAnHtbKuQLYM13Lx5d3W1k0g6Xdrolf4yPjh4YPYVQDXksB4i6ULLbMo\n8u46UCPMQwCXTd3Ax9imYn+V74Isl/CkBbKQD9YfSJjhW3mSlPa27jo2uhqpdV0S\nxp05NWYnWrZN+GbtCUs1+rNTBevagOURtlZ8f0iPVRA/PxWzpjbRaGrCHlIYc3JO\nGKLUuQueLvOUg2pP8dtpll7S3xUe5Abyq2ifT34T0wHi6hJA3bfpXo1uNXRvGrNw\ngbJ7V6P7ioTcvyhS1h4zjelKFyvTnOKOy5D08HKmvTMWZQWEL7kDNymh1jMV7Abg\n4TPp808EiPF1GGAzXU56feaURSvIuix3MkjhGZsSQQH2kkkEIzq6j/EwmpyEMW38\ndtql4T2bVS/cTk/hRaqUKZlyrsL657g/4mFA1wDDM3895fYkHOpYF4JZ9SeDrhuc\nTgpC7/TW55l6vSiFtnQvcMfjpfCA6mCA4b75k+/xG9RxxBnYU0qVuUo/8pON31yQ\nD2AM2v7WbJBYVRYLlqPrkAZU5fe7+2wY7P7N0IAPwVA0TFJ1x6as3Kezdi/304mg\noC98DBLjHaUpX2bTxKMtCzlmeqPiwtyNkA9O9IQO7qQzArBKxmAgof4wblN5SL8i\nfsjiJUqsK/gTYwJ744I/tzxOy5FXjA7z\n=Bqds\n-----END PGP PUBLIC KEY BLOCK-----\n"
+2026-10-29T02:57:45.876-04:00   ]
+2026-10-29T02:57:45.876-04:00 }
+2026-10-29T02:57:46.144-04:00 /usr/lib/tmpfiles.d/libstoragemgmt.conf:1: Failed to resolve group 'libstoragemgmt': No such process
+2026-10-29T02:57:46.145-04:00 /usr/lib/tmpfiles.d/libstoragemgmt.conf:2: Failed to resolve group 'libstoragemgmt': No such process
+2026-10-29T02:57:46.145-04:00 /usr/lib/tmpfiles.d/pesign.conf:1: Failed to resolve user 'pesign': No such process
+2026-10-29T02:57:46.146-04:00 /usr/lib/tmpfiles.d/rpcbind.conf:2: Failed to resolve user 'rpc': No such process
+2026-10-29T02:57:46.151-04:00 Failed to open file "/sys/fs/selinux/checkreqprot": Read-only file system
+2026-10-29T02:57:46.250-04:00 all gpg keys imported successfully
+2026-10-29T02:57:48.142-04:00 error: failed to open /run/osbuild/tree/etc/group for id/name lookup: No such file or directory
+2026-10-29T02:57:48.152-04:00 Verifying packages...
+2026-10-29T02:57:48.686-04:00 Preparing packages...
+2026-10-29T02:57:48.759-04:00 libgcc-15.3.1-1.fc43.x86_64
+2026-10-29T02:57:48.770-04:00 tzdata-2026e-1.fc43.noarch
+2026-10-29T02:57:48.840-04:00 fedora-release-identity-basic-43-27.noarch
+2026-10-29T02:57:48.842-04:00 fedora-gpg-keys-43-2.noarch
+2026-10-29T02:57:48.864-04:00 fedora-repos-43-2.noarch
+2026-10-29T02:57:48.866-04:00 fedora-release-common-43-27.noarch
+2026-10-29T02:57:48.869-04:00 fedora-release-43-27.noarch
+2026-10-29T02:57:48.871-04:00 setup-2.15.0-26.fc43.noarch
+2026-10-29T02:57:48.888-04:00 filesystem-3.18-50.fc43.x86_64
+2026-10-29T02:57:48.983-04:00 xkeyboard-config-2.46-1.fc43.noarch
+2026-10-29T02:57:49.020-04:00 whois-nls-5.6.6-1.fc43.noarch
+2026-10-29T02:57:49.023-04:00 publicsuffix-list-dafsa-20260116-1.fc43.noarch
+2026-10-29T02:57:49.025-04:00 pkgconf-m4-2.3.0-3.fc43.noarch
+2026-10-29T02:57:49.027-04:00 pcre2-syntax-10.47-1.fc43.noarch
+2026-10-29T02:57:49.030-04:00 ncurses-base-6.5-7.20250614.fc43.noarch
+2026-10-29T02:57:49.041-04:00 glibc-gconv-extra-2.42-17.fc43.x86_64
+2026-10-29T02:57:49.080-04:00 ncurses-libs-6.5-7.20250614.fc43.x86_64
+2026-10-29T02:57:49.086-04:00 glibc-2.42-17.fc43.x86_64
+2026-10-29T02:57:49.130-04:00 bash-5.3.0-2.fc43.x86_64
+2026-10-29T02:57:49.167-04:00 glibc-common-2.42-17.fc43.x86_64
+2026-10-29T02:57:49.186-04:00 glibc-minimal-langpack-2.42-17.fc43.x86_64
+2026-10-29T02:57:49.187-04:00 zlib-ng-compat-2.3.3-2.fc43.x86_64
+2026-10-29T02:57:49.190-04:00 xz-libs-1:5.8.1-4.fc43.x86_64
+2026-10-29T02:57:49.193-04:00 libuuid-2.41.6-1.fc43.x86_64
+2026-10-29T02:57:49.195-04:00 libblkid-2.41.6-1.fc43.x86_64
+2026-10-29T02:57:49.198-04:00 libzstd-1.5.7-2.fc43.x86_64
+2026-10-29T02:57:49.203-04:00 libacl-2.4.0-1.fc43.x86_64
+2026-10-29T02:57:49.205-04:00 elfutils-libelf-0.196-1.fc43.x86_64
+2026-10-29T02:57:49.211-04:00 bzip2-libs-1.0.8-21.fc43.x86_64
+2026-10-29T02:57:49.213-04:00 gmp-1:6.3.0-4.fc43.x86_64
+2026-10-29T02:57:49.218-04:00 libcom_err-1.47.3-2.fc43.x86_64
+2026-10-29T02:57:49.220-04:00 libxcrypt-4.5.2-1.fc43.x86_64
+2026-10-29T02:57:49.224-04:00 mkpasswd-5.6.6-1.fc43.x86_64
+2026-10-29T02:57:49.238-04:00 pcre2-10.47-1.fc43.x86_64
+2026-10-29T02:57:49.242-04:00 grep-3.12-2.fc43.x86_64
+2026-10-29T02:57:49.262-04:00 libxml2-2.12.10-5.fc43.x86_64
+2026-10-29T02:57:49.280-04:00 grub2-common-1:2.12-43.fc43.noarch
+2026-10-29T02:57:49.298-04:00 gdbm-libs-1:1.23-10.fc43.x86_64
+2026-10-29T02:57:49.301-04:00 json-c-0.18-7.fc43.x86_64
+2026-10-29T02:57:49.304-04:00 libffi-3.5.2-1.fc43.x86_64
+2026-10-29T02:57:49.307-04:00 libsepol-3.9-2.fc43.x86_64
+2026-10-29T02:57:49.311-04:00 libselinux-3.9-5.fc43.x86_64
+2026-10-29T02:57:49.314-04:00 sed-4.9-5.fc43.x86_64
+2026-10-29T02:57:49.333-04:00 libmount-2.41.6-1.fc43.x86_64
+2026-10-29T02:57:49.336-04:00 libunistring-1.1-10.fc43.x86_64
+2026-10-29T02:57:49.349-04:00 libidn2-2.3.8-2.fc43.x86_64
+2026-10-29T02:57:49.355-04:00 readline-8.3-2.fc43.x86_64
+2026-10-29T02:57:49.359-04:00 libfdisk-2.41.6-1.fc43.x86_64
+2026-10-29T02:57:49.363-04:00 fuse3-libs-3.16.2-6.fc43.x86_64
+2026-10-29T02:57:49.366-04:00 libcap-ng-0.9.6-1.fc43.x86_64
+2026-10-29T02:57:49.368-04:00 audit-libs-4.2.1-1.fc43.x86_64
+2026-10-29T02:57:49.373-04:00 libstdc++-15.3.1-1.fc43.x86_64
+2026-10-29T02:57:49.384-04:00 libtasn1-4.21.0-1.fc43.x86_64
+2026-10-29T02:57:49.392-04:00 p11-kit-0.26.5-1.fc43.x86_64
+2026-10-29T02:57:49.417-04:00 popt-1.19-9.fc43.x86_64
+2026-10-29T02:57:49.422-04:00 sqlite-libs-3.50.2-3.fc43.x86_64
+2026-10-29T02:57:49.428-04:00 findutils-1:4.10.0-6.fc43.x86_64
+2026-10-29T02:57:49.449-04:00 diffutils-3.12-3.fc43.x86_64
+2026-10-29T02:57:49.469-04:00 expat-2.9.0-1.fc43.x86_64
+2026-10-29T02:57:49.483-04:00 libattr-2.6.0-1.fc43.x86_64
+2026-10-29T02:57:49.486-04:00 libeconf-0.7.9-2.fc43.x86_64
+2026-10-29T02:57:49.488-04:00 pam-libs-1.7.1-5.fc43.x86_64
+2026-10-29T02:57:49.492-04:00 libcap-2.76-4.fc43.x86_64
+2026-10-29T02:57:49.507-04:00 systemd-libs-258.11-1.fc43.x86_64
+2026-10-29T02:57:49.516-04:00 libseccomp-2.6.1-2.fc43.x86_64
+2026-10-29T02:57:49.520-04:00 libsmartcols-2.41.6-1.fc43.x86_64
+2026-10-29T02:57:49.523-04:00 util-linux-core-2.41.6-1.fc43.x86_64
+2026-10-29T02:57:49.545-04:00 lz4-libs-1.10.0-3.fc43.x86_64
+2026-10-29T02:57:49.548-04:00 zstd-1.5.7-2.fc43.x86_64
+2026-10-29T02:57:49.566-04:00 libusb1-1.0.30-1.fc43.x86_64
+2026-10-29T02:57:49.569-04:00 procps-ng-4.0.4-7.fc43.1.x86_64
+2026-10-29T02:57:49.588-04:00 liblastlog2-2.41.6-1.fc43.x86_64
+2026-10-29T02:57:49.593-04:00 libsemanage-3.9-4.fc43.x86_64
+2026-10-29T02:57:49.597-04:00 gdbm-1:1.23-10.fc43.x86_64
+2026-10-29T02:57:49.615-04:00 libpsl-0.21.5-6.fc43.x86_64
+2026-10-29T02:57:49.617-04:00 libselinux-utils-3.9-5.fc43.x86_64
+2026-10-29T02:57:49.635-04:00 cyrus-sasl-lib-2.1.28-33.fc43.x86_64
+2026-10-29T02:57:49.656-04:00 grub2-pc-modules-1:2.12-43.fc43.noarch
+2026-10-29T02:57:49.677-04:00 libtextstyle-0.25.1-2.fc43.x86_64
+2026-10-29T02:57:49.680-04:00 gettext-libs-0.25.1-2.fc43.x86_64
+2026-10-29T02:57:49.688-04:00 libxkbcommon-1.11.0-1.fc43.x86_64
+2026-10-29T02:57:49.693-04:00 xz-1:5.8.1-4.fc43.x86_64
+2026-10-29T02:57:49.719-04:00 e2fsprogs-libs-1.47.3-2.fc43.x86_64
+2026-10-29T02:57:49.723-04:00 libss-1.47.3-2.fc43.x86_64
+2026-10-29T02:57:49.726-04:00 mpfr-4.2.2-2.fc43.x86_64
+2026-10-29T02:57:49.731-04:00 nettle-3.10.1-2.fc43.x86_64
+2026-10-29T02:57:49.736-04:00 libbpf-2:1.6.1-4.fc43.x86_64
+2026-10-29T02:57:49.740-04:00 file-libs-5.46-9.fc43.x86_64
+2026-10-29T02:57:49.761-04:00 file-5.46-9.fc43.x86_64
+2026-10-29T02:57:49.783-04:00 dbus-common-1:1.16.2-1.fc43.noarch
+2026-10-29T02:57:49.789-04:00 dbus-broker-37-2.fc43.x86_64
+2026-10-29T02:57:49.813-04:00 dbus-1:1.16.2-1.fc43.x86_64
+2026-10-29T02:57:49.815-04:00 alternatives-1.33-3.fc43.x86_64
+2026-10-29T02:57:49.830-04:00 p11-kit-trust-0.26.5-1.fc43.x86_64
+2026-10-29T02:57:49.850-04:00 cpio-2.15-6.fc43.x86_64
+2026-10-29T02:57:49.871-04:00 gettext-envsubst-0.25.1-2.fc43.x86_64
+2026-10-29T02:57:49.886-04:00 gettext-runtime-0.25.1-2.fc43.x86_64
+2026-10-29T02:57:49.904-04:00 keyutils-libs-1.6.3-6.fc43.x86_64
+2026-10-29T02:57:49.907-04:00 libaio-0.3.111-22.fc43.x86_64
+2026-10-29T02:57:49.909-04:00 libbrotli-1.2.0-1.fc43.x86_64
+2026-10-29T02:57:49.914-04:00 libcbor-0.12.0-6.fc43.x86_64
+2026-10-29T02:57:49.917-04:00 libnghttp2-1.66.0-3.fc43.x86_64
+2026-10-29T02:57:49.919-04:00 libpkgconf-2.3.0-3.fc43.x86_64
+2026-10-29T02:57:49.922-04:00 pkgconf-2.3.0-3.fc43.x86_64
+2026-10-29T02:57:49.936-04:00 pkgconf-pkg-config-2.3.0-3.fc43.x86_64
+2026-10-29T02:57:49.950-04:00 libtool-ltdl-2.5.4-8.fc43.x86_64
+2026-10-29T02:57:49.952-04:00 liburing-2.9-2.fc43.x86_64
+2026-10-29T02:57:49.955-04:00 libverto-0.3.2-11.fc43.x86_64
+2026-10-29T02:57:49.958-04:00 lua-libs-5.4.8-4.fc43.x86_64
+2026-10-29T02:57:49.961-04:00 memstrack-0.2.5-7.fc43.x86_64
+2026-10-29T02:57:49.975-04:00 mpdecimal-4.0.1-2.fc43.x86_64
+2026-10-29T02:57:49.979-04:00 numactl-libs-2.0.19-3.fc43.x86_64
+2026-10-29T02:57:49.981-04:00 qrencode-libs-4.1.1-11.fc43.x86_64
+2026-10-29T02:57:49.984-04:00 libssh-config-0.11.5-1.fc43.noarch
+2026-10-29T02:57:49.988-04:00 kbd-misc-2.8.0-4.fc43.noarch
+2026-10-29T02:57:50.022-04:00 kbd-legacy-2.8.0-4.fc43.noarch
+2026-10-29T02:57:50.036-04:00 kbd-2.8.0-4.fc43.x86_64
+2026-10-29T02:57:50.060-04:00 gnulib-l10n-20241231-1.fc43.noarch
+2026-10-29T02:57:50.066-04:00 coreutils-common-9.7-10.fc43.x86_64
+2026-10-29T02:57:50.102-04:00 python-pip-wheel-25.1.1-19.fc43.noarch
+2026-10-29T02:57:50.106-04:00 python-unversioned-command-3.14.8-1.fc43.noarch
+2026-10-29T02:57:50.124-04:00 python3-libs-3.14.8-1.fc43.x86_64
+2026-10-29T02:57:50.307-04:00 python3-3.14.8-1.fc43.x86_64
+2026-10-29T02:57:50.325-04:00 crypto-policies-scripts-20251125-1.git63291f8.fc43.noarch
+2026-10-29T02:57:50.350-04:00 crypto-policies-20251125-1.git63291f8.fc43.noarch
+2026-10-29T02:57:50.361-04:00 pkcs11-provider-1.0-4.fc43.x86_64
+2026-10-29T02:57:50.365-04:00 openssl-libs-1:3.5.9-1.fc43.x86_64
+2026-10-29T02:57:50.391-04:00 coreutils-9.7-10.fc43.x86_64
+2026-10-29T02:57:50.432-04:00 ca-certificates-2026.2.92_v9.0.319-2.fc43.noarch
+2026-10-29T02:57:51.607-04:00 systemd-shared-258.11-1.fc43.x86_64
+2026-10-29T02:57:51.626-04:00 krb5-libs-1.22.2-4.fc43.x86_64
+2026-10-29T02:57:51.638-04:00 kmod-34.2-2.fc43.x86_64
+2026-10-29T02:57:51.654-04:00 kmod-libs-34.2-2.fc43.x86_64
+2026-10-29T02:57:51.657-04:00 tpm2-tss-4.1.3-8.fc43.x86_64
+2026-10-29T02:57:51.666-04:00 libtirpc-1.3.7-1.rc1.fc43.x86_64
+2026-10-29T02:57:51.671-04:00 systemd-sysusers-258.11-1.fc43.x86_64
+2026-10-29T02:57:51.685-04:00 libarchive-3.8.4-1.fc43.x86_64
+2026-10-29T02:57:51.691-04:00 gnutls-3.8.13-1.fc43.x86_64
+2026-10-29T02:57:51.704-04:00 glib2-2.86.5-1.fc43.x86_64
+2026-10-29T02:57:51.761-04:00 libnsl2-2.0.1-4.fc43.x86_64
+2026-10-29T02:57:51.763-04:00 libssh-0.11.5-1.fc43.x86_64
+2026-10-29T02:57:51.768-04:00 gzip-1.13-4.fc43.x86_64
+2026-10-29T02:57:51.784-04:00 cracklib-2.10.3-1.fc43.x86_64
+2026-10-29T02:57:51.802-04:00 cracklib-dicts-2.10.3-1.fc43.x86_64
+2026-10-29T02:57:51.842-04:00 libpwquality-1.4.5-14.fc43.x86_64
+2026-10-29T02:57:51.866-04:00 pam-1.7.1-5.fc43.x86_64
+2026-10-29T02:57:51.901-04:00 which-2.23-3.fc43.x86_64
+2026-10-29T02:57:51.916-04:00 libevent-2.1.13-1.fc43.x86_64
+2026-10-29T02:57:51.922-04:00 openldap-2.6.15-1.fc43.x86_64
+2026-10-29T02:57:51.928-04:00 libcurl-8.15.0-12.fc43.x86_64
+2026-10-29T02:57:51.933-04:00 wcurl-2026.01.05-1.fc43.noarch
+2026-10-29T02:57:51.947-04:00 curl-8.15.0-12.fc43.x86_64
+2026-10-29T02:57:51.970-04:00 tpm2-tss-fapi-4.1.3-8.fc43.x86_64
+2026-10-29T02:57:51.975-04:00 tpm2-tools-5.7-4.fc43.x86_64
+2026-10-29T02:57:52.006-04:00 libfido2-1.16.0-3.fc43.x86_64
+2026-10-29T02:57:52.009-04:00 authselect-libs-1.6.2-1.fc43.x86_64
+2026-10-29T02:57:52.036-04:00 util-linux-2.41.6-1.fc43.x86_64
+2026-10-29T02:57:52.083-04:00 device-mapper-1.02.208-2.fc43.x86_64
+2026-10-29T02:57:52.100-04:00 device-mapper-libs-1.02.208-2.fc43.x86_64
+2026-10-29T02:57:52.103-04:00 cryptsetup-libs-2.8.7-1.fc43.x86_64
+2026-10-29T02:57:52.114-04:00 elfutils-debuginfod-client-0.196-1.fc43.x86_64
+2026-10-29T02:57:52.129-04:00 elfutils-default-yama-scope-0.196-1.fc43.noarch
+2026-10-29T02:57:52.133-04:00 elfutils-libs-0.196-1.fc43.x86_64
+2026-10-29T02:57:52.138-04:00 systemd-pam-258.11-1.fc43.x86_64
+2026-10-29T02:57:52.144-04:00 systemd-resolved-258.11-1.fc43.x86_64
+2026-10-29T02:57:52.167-04:00 systemd-networkd-258.11-1.fc43.x86_64
+2026-10-29T02:57:52.197-04:00 systemd-258.11-1.fc43.x86_64
+2026-10-29T02:57:52.300-04:00 Creating group 'systemd-journal' with GID 190.
+2026-10-29T02:57:52.301-04:00 Creating group 'dbus' with GID 81.
+2026-10-29T02:57:52.302-04:00 Creating user 'dbus' (System Message Bus) with UID 81 and GID 81.
+2026-10-29T02:57:52.302-04:00 Creating group 'systemd-network' with GID 192.
+2026-10-29T02:57:52.303-04:00 Creating user 'systemd-network' (systemd Network Management) with UID 192 and GID 192.
+2026-10-29T02:57:52.304-04:00 Creating group 'systemd-oom' with GID 999.
+2026-10-29T02:57:52.305-04:00 Creating user 'systemd-oom' (systemd Userspace OOM Killer) with UID 999 and GID 999.
+2026-10-29T02:57:52.306-04:00 Creating group 'systemd-resolve' with GID 193.
+2026-10-29T02:57:52.306-04:00 Creating user 'systemd-resolve' (systemd Resolver) with UID 193 and GID 193.
+2026-10-29T02:57:52.307-04:00 Creating group 'tss' with GID 59.
+2026-10-29T02:57:52.308-04:00 Creating user 'tss' (Account used for TPM access) with UID 59 and GID 59.
+2026-10-29T02:57:52.399-04:00 systemd-udev-258.11-1.fc43.x86_64
+2026-10-29T02:57:52.799-04:00 Failed to preset unit: Unit system-systemdx2dcryptsetup.slice does not exist
+2026-10-29T02:57:52.812-04:00 grub2-tools-minimal-1:2.12-43.fc43.x86_64
+2026-10-29T02:57:52.842-04:00 os-prober-1.81-10.fc43.x86_64
+2026-10-29T02:57:52.867-04:00 libkcapi-1.5.0-6.fc43.x86_64
+2026-10-29T02:57:52.870-04:00 libkcapi-hasher-1.5.0-6.fc43.x86_64
+2026-10-29T02:57:52.886-04:00 libkcapi-hmaccalc-1.5.0-6.fc43.x86_64
+2026-10-29T02:57:52.900-04:00 kpartx-0.11.1-2.fc43.x86_64
+2026-10-29T02:57:52.917-04:00 dracut-107-8.fc43.x86_64
+2026-10-29T02:57:52.955-04:00 grub2-tools-1:2.12-43.fc43.x86_64
+2026-10-29T02:57:52.994-04:00 Created symlink '/etc/systemd/user/timers.target.wants/grub-boot-success.timer' → '/usr/lib/systemd/user/grub-boot-success.timer'.
+2026-10-29T02:57:52.998-04:00 rpm-sequoia-1.10.3-1.fc43.x86_64
+2026-10-29T02:57:53.008-04:00 rpm-plugin-audit-6.0.2-1.fc43.x86_64
+2026-10-29T02:57:53.010-04:00 rpm-libs-6.0.2-1.fc43.x86_64
+2026-10-29T02:57:53.018-04:00 rpm-6.0.2-1.fc43.x86_64
+2026-10-29T02:57:53.057-04:00 Created symlink '/etc/systemd/system/basic.target.wants/rpmdb-rebuild.service' → '/usr/lib/systemd/system/rpmdb-rebuild.service'.
+2026-10-29T02:57:53.062-04:00 gawk-all-langpacks-5.3.2-2.fc43.x86_64
+2026-10-29T02:57:53.069-04:00 gawk-5.3.2-2.fc43.x86_64
+2026-10-29T02:57:53.093-04:00 policycoreutils-3.9-7.fc43.x86_64
+2026-10-29T02:57:53.123-04:00 Created symlink '/etc/systemd/system/sysinit.target.wants/selinux-autorelabel-mark.service' → '/usr/lib/systemd/system/selinux-autorelabel-mark.service'.
+2026-10-29T02:57:53.128-04:00 selinux-policy-43.10-1.fc43.noarch
+2026-10-29T02:57:53.150-04:00 selinux-policy-targeted-43.10-1.fc43.noarch
+2026-10-29T02:57:53.259-04:00 rpm-plugin-selinux-6.0.2-1.fc43.x86_64
+2026-10-29T02:57:53.261-04:00 grub2-pc-1:2.12-43.fc43.x86_64
+2026-10-29T02:57:53.264-04:00 authselect-1.6.2-1.fc43.x86_64
+2026-10-29T02:57:53.283-04:00 qemu-img-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:57:53.339-04:00 e2fsprogs-1.47.3-2.fc43.x86_64
+2026-10-29T02:57:53.370-04:00 dosfstools-4.2-16.fc43.x86_64
+2026-10-29T02:57:54.868-04:00 '/etc/resolv.conf' -> '../run/systemd/resolve/stub-resolv.conf'
+2026-10-29T02:58:00.358-04:00 Creating group 'systemd-coredump' with GID 998.
+2026-10-29T02:58:00.358-04:00 Creating user 'systemd-coredump' (systemd Core Dumper) with UID 998 and GID 998.
+2026-10-29T02:58:00.359-04:00 Creating group 'systemd-timesync' with GID 997.
+2026-10-29T02:58:00.360-04:00 Creating user 'systemd-timesync' (systemd Time Synchronization) with UID 997 and GID 997.
+2026-10-29T02:58:00.871-04:00 
+2026-10-29T02:58:00.871-04:00 ⏱  Duration: 15.00s
+2026-10-29T02:58:00.872-04:00 org.osbuild.selinux: d3fe7f6a44eb2ece4b8919e1abea4abec7c8f652b90d6da0c1a8a3eaff0e69d0 {
+2026-10-29T02:58:00.873-04:00   "file_contexts": "etc/selinux/targeted/contexts/files/file_contexts",
+2026-10-29T02:58:00.874-04:00   "labels": {
+2026-10-29T02:58:00.874-04:00     "/usr/bin/cp": "system_u:object_r:install_exec_t:s0"
+2026-10-29T02:58:00.875-04:00   }
+2026-10-29T02:58:00.876-04:00 }
+2026-10-29T02:58:00.993-04:00 /usr/lib/tmpfiles.d/libstoragemgmt.conf:1: Failed to resolve group 'libstoragemgmt': No such process
+2026-10-29T02:58:00.994-04:00 /usr/lib/tmpfiles.d/libstoragemgmt.conf:2: Failed to resolve group 'libstoragemgmt': No such process
+2026-10-29T02:58:00.995-04:00 /usr/lib/tmpfiles.d/pesign.conf:1: Failed to resolve user 'pesign': No such process
+2026-10-29T02:58:00.996-04:00 /usr/lib/tmpfiles.d/rpcbind.conf:2: Failed to resolve user 'rpc': No such process
+2026-10-29T02:58:00.998-04:00 Failed to open file "/sys/fs/selinux/checkreqprot": Read-only file system
+2026-10-29T02:58:01.073-04:00 setfiles: /run/osbuild/tree/etc/selinux/targeted/contexts/files/file_contexts.bin:  Regex version mismatch, expected: 10.44 2024-06-07 actual: 10.47 2025-10-21
+2026-10-29T02:58:01.075-04:00 setfiles: /run/osbuild/tree/etc/selinux/targeted/contexts/files/file_contexts.homedirs.bin:  Regex version mismatch, expected: 10.44 2024-06-07 actual: 10.47 2025-10-21
+2026-10-29T02:58:01.454-04:00 
+2026-10-29T02:58:01.455-04:00 ⏱  Duration: 0.58s
+2026-10-29T02:58:01.456-04:00 Pipeline os: 66fab551eedaa3be122d4cb4ab23784fa0ee90ea46600366cb30244fbb9971b9
+2026-10-29T02:58:01.457-04:00 Build
+2026-10-29T02:58:01.457-04:00   root: d3fe7f6a44eb2ece4b8919e1abea4abec7c8f652b90d6da0c1a8a3eaff0e69d0
+2026-10-29T02:58:01.458-04:00   runner: org.osbuild.fedora43 (org.osbuild.fedora38)
+2026-10-29T02:58:01.459-04:00 org.osbuild.kernel-cmdline: dad1ff6a36a42c32fa7aa73329e981405181c29da69dd3917a27385d03b1b6c6 {
+2026-10-29T02:58:01.460-04:00   "root_fs_uuid": "96306a89-2ce6-42e4-9aa9-96e7c760fa63",
+2026-10-29T02:58:01.461-04:00   "kernel_opts": "no_timer_check console=tty1 console=ttyS0,115200n8 earlyprintk=ttyS0 systemd.firstboot=off"
+2026-10-29T02:58:01.461-04:00 }
+2026-10-29T02:58:01.734-04:00 
+2026-10-29T02:58:01.735-04:00 ⏱  Duration: 0.28s
+2026-10-29T02:58:01.736-04:00 org.osbuild.rpm: 1fe7a4aea3f7d6bcd299c199e26228d8d21c059bfcaccef5bb4b213b84a383f3 {
+2026-10-29T02:58:01.737-04:00   "gpgkeys": [
+2026-10-29T02:58:01.738-04:00     "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQINBGa23M8BEAC47NwKLi/g2S9I2p5JtUbJ0y3m2St9zqkSENmYw/+R+WKvaP3S\nKSFQF3Qi6pqGXJ88ADJUkFYpOGGyoc0dieLCmIPqtWbwGvBVMxBRBeU3+hClwbSQ\nsysVnr8VxUwidfsIjNJavCZwB0ZoZbxdCPMQMOgQyTLX4OI/uKlPUzeymDHwxjb/\ntllflSTOGtdYe3giRzidxN+xbCb6UoXkl0+lJEFbsmp41O5D/Ur5N05lBrsEXoDu\nFr99Kfv3Av7f3JfzDlkqC/EhmfxZEZvWj3hRdAfi2fFmtVcrdLfGIpQg6Y2Baphp\nPhaHqKl9zD5GWqu5GSXGoLaGXusBvwBKjS/g+VLo7pJfMsUF3sUduJNG3UThAsrp\nQLV3wQz0AMHVElRErOWdBDY0ddAKLPL7/mtxj39pGEpZ/dNtQkzgm7VCdP10QnQZ\nrwR2l8k7CPu0pylPCXmXvKFWV1uv9RnztlWY6BRmufKn+lJsN3Blh7ndi5rlCjR6\nmHVrQD/l6+8VmSD3/mDnbEXPyzBkSY5D1wpR7M5VXN5jVHROc4ZA5M88SyI48ESG\nNmeAwtGar45/X+wG47+EC4+JXpNO7BQrEvHgJxBdyoQ6KLDrEaqn/OQpxB4Gfmcv\nSwkWDpSk8wFm/pGlFK6J4b+ba7eOetW+aXrWSiFB1sTAg0OY+gds67OpWQARAQAB\ntDFGZWRvcmEgKDQzKSA8ZmVkb3JhLTQzLXByaW1hcnlAZmVkb3JhcHJvamVjdC5v\ncmc+iQJSBBMBCAA8FiEExufwgc+A4TFGZ26IgptgZjFkVTEFAma23M8CGw8FCwkI\nBwIDIgIBBhUKCQgLAgQWAgMBAh4HAheAAAoJEIKbYGYxZFUxagQP/RYWw5j0Gfvv\nlWkDQTjTVAnHtbKuQLYM13Lx5d3W1k0g6Xdrolf4yPjh4YPYVQDXksB4i6ULLbMo\n8u46UCPMQwCXTd3Ax9imYn+V74Isl/CkBbKQD9YfSJjhW3mSlPa27jo2uhqpdV0S\nxp05NWYnWrZN+GbtCUs1+rNTBevagOURtlZ8f0iPVRA/PxWzpjbRaGrCHlIYc3JO\nGKLUuQueLvOUg2pP8dtpll7S3xUe5Abyq2ifT34T0wHi6hJA3bfpXo1uNXRvGrNw\ngbJ7V6P7ioTcvyhS1h4zjelKFyvTnOKOy5D08HKmvTMWZQWEL7kDNymh1jMV7Abg\n4TPp808EiPF1GGAzXU56feaURSvIuix3MkjhGZsSQQH2kkkEIzq6j/EwmpyEMW38\ndtql4T2bVS/cTk/hRaqUKZlyrsL657g/4mFA1wDDM3895fYkHOpYF4JZ9SeDrhuc\nTgpC7/TW55l6vSiFtnQvcMfjpfCA6mCA4b75k+/xG9RxxBnYU0qVuUo/8pON31yQ\nD2AM2v7WbJBYVRYLlqPrkAZU5fe7+2wY7P7N0IAPwVA0TFJ1x6as3Kezdi/304mg\noC98DBLjHaUpX2bTxKMtCzlmeqPiwtyNkA9O9IQO7qQzArBKxmAgof4wblN5SL8i\nfsjiJUqsK/gTYwJ744I/tzxOy5FXjA7z\n=Bqds\n-----END PGP PUBLIC KEY BLOCK-----\n"
+2026-10-29T02:58:01.739-04:00   ]
+2026-10-29T02:58:01.739-04:00 }
+2026-10-29T02:58:02.105-04:00 all gpg keys imported successfully
+2026-10-29T02:58:07.285-04:00 Verifying packages...
+2026-10-29T02:58:09.846-04:00 Preparing packages...
+2026-10-29T02:58:10.046-04:00 libgcc-15.3.1-1.fc43.x86_64
+2026-10-29T02:58:10.054-04:00 linux-firmware-whence-20261019-1.fc43.noarch
+2026-10-29T02:58:10.057-04:00 fonts-filesystem-1:2.0.5-23.fc43.noarch
+2026-10-29T02:58:10.059-04:00 hunspell-filesystem-1.7.5-1.fc43.x86_64
+2026-10-29T02:58:10.061-04:00 google-noto-fonts-common-20251101-2.fc43.noarch
+2026-10-29T02:58:10.062-04:00 hunspell-en-US-0.20201207-12.fc43.noarch
+2026-10-29T02:58:10.070-04:00 tzdata-2026e-1.fc43.noarch
+2026-10-29T02:58:10.138-04:00 google-noto-sans-mono-vf-fonts-20251101-2.fc43.noarch
+2026-10-29T02:58:10.142-04:00 google-noto-sans-vf-fonts-20251101-2.fc43.noarch
+2026-10-29T02:58:10.149-04:00 google-noto-serif-vf-fonts-20251101-2.fc43.noarch
+2026-10-29T02:58:10.156-04:00 hunspell-en-GB-0.20201207-12.fc43.noarch
+2026-10-29T02:58:10.159-04:00 abattis-cantarell-vf-fonts-0.301-15.fc43.noarch
+2026-10-29T02:58:10.162-04:00 default-fonts-core-sans-4.2-5.fc43.noarch
+2026-10-29T02:58:10.166-04:00 langpacks-core-en-4.2-5.fc43.noarch
+2026-10-29T02:58:10.168-04:00 langpacks-fonts-en-4.2-5.fc43.noarch
+2026-10-29T02:58:10.173-04:00 linux-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:10.277-04:00 xkeyboard-config-2.46-1.fc43.noarch
+2026-10-29T02:58:10.313-04:00 whois-nls-5.6.6-1.fc43.noarch
+2026-10-29T02:58:10.316-04:00 vim-data-2:9.2.1202-1.fc43.noarch
+2026-10-29T02:58:10.318-04:00 publicsuffix-list-dafsa-20260116-1.fc43.noarch
+2026-10-29T02:58:10.321-04:00 pkgconf-m4-2.3.0-3.fc43.noarch
+2026-10-29T02:58:10.323-04:00 pcre2-syntax-10.47-1.fc43.noarch
+2026-10-29T02:58:10.326-04:00 ncurses-base-6.5-7.20250614.fc43.noarch
+2026-10-29T02:58:10.335-04:00 libssh-config-0.11.5-1.fc43.noarch
+2026-10-29T02:58:10.338-04:00 libreport-filesystem-2.17.15-9.fc43.noarch
+2026-10-29T02:58:10.341-04:00 kbd-misc-2.8.0-4.fc43.noarch
+2026-10-29T02:58:10.375-04:00 kbd-legacy-2.8.0-4.fc43.noarch
+2026-10-29T02:58:10.390-04:00 hwdata-0.412-1.fc43.noarch
+2026-10-29T02:58:10.410-04:00 gnulib-l10n-20241231-1.fc43.noarch
+2026-10-29T02:58:10.417-04:00 coreutils-common-9.7-10.fc43.x86_64
+2026-10-29T02:58:10.460-04:00 fuse-common-3.16.2-6.fc43.x86_64
+2026-10-29T02:58:10.462-04:00 fedora-release-identity-cloud-43-27.noarch
+2026-10-29T02:58:10.470-04:00 fedora-gpg-keys-43-2.noarch
+2026-10-29T02:58:10.493-04:00 fedora-repos-43-2.noarch
+2026-10-29T02:58:10.507-04:00 fedora-release-common-43-27.noarch
+2026-10-29T02:58:10.511-04:00 fedora-release-cloud-43-27.noarch
+2026-10-29T02:58:10.518-04:00 Creating group 'adm' with GID 4.
+2026-10-29T02:58:10.519-04:00 Creating group 'audio' with GID 63.
+2026-10-29T02:58:10.520-04:00 Creating group 'cdrom' with GID 11.
+2026-10-29T02:58:10.521-04:00 Creating group 'clock' with GID 103.
+2026-10-29T02:58:10.521-04:00 Creating group 'dialout' with GID 18.
+2026-10-29T02:58:10.522-04:00 Creating group 'disk' with GID 6.
+2026-10-29T02:58:10.523-04:00 Creating group 'floppy' with GID 19.
+2026-10-29T02:58:10.523-04:00 Creating group 'ftp' with GID 50.
+2026-10-29T02:58:10.524-04:00 Creating group 'games' with GID 20.
+2026-10-29T02:58:10.525-04:00 Creating group 'input' with GID 104.
+2026-10-29T02:58:10.526-04:00 Creating group 'kmem' with GID 9.
+2026-10-29T02:58:10.526-04:00 Creating group 'kvm' with GID 36.
+2026-10-29T02:58:10.527-04:00 Creating group 'lock' with GID 54.
+2026-10-29T02:58:10.528-04:00 Creating group 'lp' with GID 7.
+2026-10-29T02:58:10.529-04:00 Creating group 'mail' with GID 12.
+2026-10-29T02:58:10.529-04:00 Creating group 'man' with GID 15.
+2026-10-29T02:58:10.530-04:00 Creating group 'mem' with GID 8.
+2026-10-29T02:58:10.531-04:00 Creating group 'nobody' with GID 65534.
+2026-10-29T02:58:10.532-04:00 Creating group 'render' with GID 105.
+2026-10-29T02:58:10.533-04:00 Creating group 'root' with GID 0.
+2026-10-29T02:58:10.533-04:00 Creating group 'sgx' with GID 106.
+2026-10-29T02:58:10.534-04:00 Creating group 'sys' with GID 3.
+2026-10-29T02:58:10.535-04:00 Creating group 'tape' with GID 33.
+2026-10-29T02:58:10.536-04:00 Creating group 'tty' with GID 5.
+2026-10-29T02:58:10.536-04:00 Creating group 'users' with GID 100.
+2026-10-29T02:58:10.537-04:00 Creating group 'utmp' with GID 22.
+2026-10-29T02:58:10.538-04:00 Creating group 'video' with GID 39.
+2026-10-29T02:58:10.539-04:00 Creating group 'wheel' with GID 10.
+2026-10-29T02:58:10.539-04:00 Creating user 'adm' (adm) with UID 3 and GID 4.
+2026-10-29T02:58:10.540-04:00 Creating group 'bin' with GID 1.
+2026-10-29T02:58:10.541-04:00 Creating user 'bin' (bin) with UID 1 and GID 1.
+2026-10-29T02:58:10.542-04:00 Creating group 'daemon' with GID 2.
+2026-10-29T02:58:10.542-04:00 Creating user 'daemon' (daemon) with UID 2 and GID 2.
+2026-10-29T02:58:10.543-04:00 Creating user 'ftp' (FTP User) with UID 14 and GID 50.
+2026-10-29T02:58:10.544-04:00 Creating user 'games' (games) with UID 12 and GID 100.
+2026-10-29T02:58:10.545-04:00 Creating user 'halt' (halt) with UID 7 and GID 0.
+2026-10-29T02:58:10.545-04:00 Creating user 'lp' (lp) with UID 4 and GID 7.
+2026-10-29T02:58:10.546-04:00 Creating user 'mail' (mail) with UID 8 and GID 12.
+2026-10-29T02:58:10.547-04:00 Creating user 'nobody' (Kernel Overflow User) with UID 65534 and GID 65534.
+2026-10-29T02:58:10.548-04:00 Creating user 'operator' (operator) with UID 11 and GID 0.
+2026-10-29T02:58:10.548-04:00 Creating user 'root' (Super User) with UID 0 and GID 0.
+2026-10-29T02:58:10.549-04:00 Creating user 'shutdown' (shutdown) with UID 6 and GID 0.
+2026-10-29T02:58:10.550-04:00 Creating user 'sync' (sync) with UID 5 and GID 0.
+2026-10-29T02:58:10.552-04:00 setup-2.15.0-26.fc43.noarch
+2026-10-29T02:58:10.570-04:00 filesystem-3.18-50.fc43.x86_64
+2026-10-29T02:58:10.667-04:00 bash-5.3.0-2.fc43.x86_64
+2026-10-29T02:58:10.704-04:00 glibc-common-2.42-17.fc43.x86_64
+2026-10-29T02:58:10.724-04:00 glibc-langpack-en-2.42-17.fc43.x86_64
+2026-10-29T02:58:10.757-04:00 glibc-2.42-17.fc43.x86_64
+2026-10-29T02:58:10.797-04:00 ncurses-libs-6.5-7.20250614.fc43.x86_64
+2026-10-29T02:58:10.805-04:00 glibc-gconv-extra-2.42-17.fc43.x86_64
+2026-10-29T02:58:10.847-04:00 zlib-ng-compat-2.3.3-2.fc43.x86_64
+2026-10-29T02:58:10.850-04:00 libuuid-2.41.6-1.fc43.x86_64
+2026-10-29T02:58:10.852-04:00 libblkid-2.41.6-1.fc43.x86_64
+2026-10-29T02:58:10.855-04:00 libstdc++-15.3.1-1.fc43.x86_64
+2026-10-29T02:58:10.866-04:00 xz-libs-1:5.8.1-4.fc43.x86_64
+2026-10-29T02:58:10.869-04:00 libacl-2.4.0-1.fc43.x86_64
+2026-10-29T02:58:10.871-04:00 libgpg-error-1.55-2.fc43.x86_64
+2026-10-29T02:58:10.889-04:00 libzstd-1.5.7-2.fc43.x86_64
+2026-10-29T02:58:10.894-04:00 readline-8.3-2.fc43.x86_64
+2026-10-29T02:58:10.897-04:00 bzip2-libs-1.0.8-21.fc43.x86_64
+2026-10-29T02:58:10.900-04:00 sqlite-libs-3.50.2-3.fc43.x86_64
+2026-10-29T02:58:10.906-04:00 libcom_err-1.47.3-2.fc43.x86_64
+2026-10-29T02:58:10.909-04:00 libxcrypt-4.5.2-1.fc43.x86_64
+2026-10-29T02:58:10.913-04:00 popt-1.19-9.fc43.x86_64
+2026-10-29T02:58:10.918-04:00 json-c-0.18-7.fc43.x86_64
+2026-10-29T02:58:10.921-04:00 libassuan-2.5.7-4.fc43.x86_64
+2026-10-29T02:58:10.924-04:00 libgcrypt-1.11.1-4.fc43.x86_64
+2026-10-29T02:58:10.931-04:00 libxml2-2.12.10-5.fc43.x86_64
+2026-10-29T02:58:10.950-04:00 grub2-common-1:2.12-43.fc43.noarch
+2026-10-29T02:58:10.968-04:00 gmp-1:6.3.0-4.fc43.x86_64
+2026-10-29T02:58:10.972-04:00 libunistring-1.1-10.fc43.x86_64
+2026-10-29T02:58:10.980-04:00 nspr-4.39.0-7.fc43.x86_64
+2026-10-29T02:58:10.986-04:00 crypto-policies-20251125-1.git63291f8.fc43.noarch
+2026-10-29T02:58:10.997-04:00 nss-util-3.131.0-1.fc43.x86_64
+2026-10-29T02:58:11.000-04:00 libidn2-2.3.8-2.fc43.x86_64
+2026-10-29T02:58:11.008-04:00 alternatives-1.33-3.fc43.x86_64
+2026-10-29T02:58:11.025-04:00 libseccomp-2.6.1-2.fc43.x86_64
+2026-10-29T02:58:11.029-04:00 libtalloc-2.4.3-4.fc43.x86_64
+2026-10-29T02:58:11.032-04:00 pcre2-10.47-1.fc43.x86_64
+2026-10-29T02:58:11.036-04:00 grep-3.12-2.fc43.x86_64
+2026-10-29T02:58:11.056-04:00 elfutils-libelf-0.196-1.fc43.x86_64
+2026-10-29T02:58:11.062-04:00 fmt-11.2.0-3.fc43.x86_64
+2026-10-29T02:58:11.066-04:00 libedit-3.1-58.20260512cvs.fc43.x86_64
+2026-10-29T02:58:11.069-04:00 gdbm-libs-1:1.23-10.fc43.x86_64
+2026-10-29T02:58:11.072-04:00 keyutils-libs-1.6.3-6.fc43.x86_64
+2026-10-29T02:58:11.075-04:00 libcap-ng-0.9.6-1.fc43.x86_64
+2026-10-29T02:58:11.078-04:00 audit-libs-4.2.1-1.fc43.x86_64
+2026-10-29T02:58:11.082-04:00 libmnl-1.0.5-8.fc43.x86_64
+2026-10-29T02:58:11.084-04:00 libsepol-3.9-2.fc43.x86_64
+2026-10-29T02:58:11.089-04:00 libselinux-3.9-5.fc43.x86_64
+2026-10-29T02:58:11.092-04:00 sed-4.9-5.fc43.x86_64
+2026-10-29T02:58:11.111-04:00 libmount-2.41.6-1.fc43.x86_64
+2026-10-29T02:58:11.115-04:00 npth-1.8-3.fc43.x86_64
+2026-10-29T02:58:11.117-04:00 efi-filesystem-6-4.fc43.noarch
+2026-10-29T02:58:11.119-04:00 libsemanage-3.9-4.fc43.x86_64
+2026-10-29T02:58:11.123-04:00 libfdisk-2.41.6-1.fc43.x86_64
+2026-10-29T02:58:11.126-04:00 expat-2.9.0-1.fc43.x86_64
+2026-10-29T02:58:11.141-04:00 fuse3-libs-3.16.2-6.fc43.x86_64
+2026-10-29T02:58:11.144-04:00 libeconf-0.7.9-2.fc43.x86_64
+2026-10-29T02:58:11.147-04:00 pam-libs-1.7.1-5.fc43.x86_64
+2026-10-29T02:58:11.150-04:00 libcap-2.76-4.fc43.x86_64
+2026-10-29T02:58:11.166-04:00 systemd-libs-258.11-1.fc43.x86_64
+2026-10-29T02:58:11.176-04:00 dbus-libs-1:1.16.2-1.fc43.x86_64
+2026-10-29T02:58:11.179-04:00 libusb1-1.0.30-1.fc43.x86_64
+2026-10-29T02:58:11.183-04:00 libffi-3.5.2-1.fc43.x86_64
+2026-10-29T02:58:11.186-04:00 shadow-utils-2:4.18.0-3.fc43.x86_64
+2026-10-29T02:58:11.227-04:00 findutils-1:4.10.0-6.fc43.x86_64
+2026-10-29T02:58:11.248-04:00 libselinux-utils-3.9-5.fc43.x86_64
+2026-10-29T02:58:11.267-04:00 libtevent-0.17.1-3.fc43.x86_64
+2026-10-29T02:58:11.269-04:00 libpsl-0.21.5-6.fc43.x86_64
+2026-10-29T02:58:11.272-04:00 gnupg2-gpgconf-2.4.9-5.fc43.x86_64
+2026-10-29T02:58:11.287-04:00 e2fsprogs-libs-1.47.3-2.fc43.x86_64
+2026-10-29T02:58:11.291-04:00 file-libs-5.46-9.fc43.x86_64
+2026-10-29T02:58:11.310-04:00 file-5.46-9.fc43.x86_64
+2026-10-29T02:58:11.325-04:00 jansson-2.14-3.fc43.x86_64
+2026-10-29T02:58:11.338-04:00 libattr-2.6.0-1.fc43.x86_64
+2026-10-29T02:58:11.347-04:00 libbrotli-1.2.0-1.fc43.x86_64
+2026-10-29T02:58:11.352-04:00 libsmartcols-2.41.6-1.fc43.x86_64
+2026-10-29T02:58:11.355-04:00 util-linux-core-2.41.6-1.fc43.x86_64
+2026-10-29T02:58:11.380-04:00 libtasn1-4.21.0-1.fc43.x86_64
+2026-10-29T02:58:11.384-04:00 p11-kit-0.26.5-1.fc43.x86_64
+2026-10-29T02:58:11.410-04:00 p11-kit-trust-0.26.5-1.fc43.x86_64
+2026-10-29T02:58:11.430-04:00 openssl-libs-1:3.5.9-1.fc43.x86_64
+2026-10-29T02:58:11.455-04:00 coreutils-9.7-10.fc43.x86_64
+2026-10-29T02:58:11.493-04:00 ca-certificates-2026.2.92_v9.0.319-2.fc43.noarch
+2026-10-29T02:58:12.674-04:00 kmod-libs-34.2-2.fc43.x86_64
+2026-10-29T02:58:12.681-04:00 systemd-shared-258.11-1.fc43.x86_64
+2026-10-29T02:58:12.702-04:00 Creating group 'tss' with GID 59.
+2026-10-29T02:58:12.704-04:00 Creating user 'tss' (Account used for TPM access) with UID 59 and GID 59.
+2026-10-29T02:58:12.727-04:00 tpm2-tss-4.1.3-8.fc43.x86_64
+2026-10-29T02:58:12.738-04:00 lz4-libs-1.10.0-3.fc43.x86_64
+2026-10-29T02:58:12.741-04:00 ntfs-3g-libs-2:2026.2.25-2.fc43.x86_64
+2026-10-29T02:58:12.745-04:00 protobuf-c-1.5.2-1.fc43.x86_64
+2026-10-29T02:58:12.748-04:00 libarchive-3.8.4-1.fc43.x86_64
+2026-10-29T02:58:12.753-04:00 systemd-sysusers-258.11-1.fc43.x86_64
+2026-10-29T02:58:12.770-04:00 authselect-libs-1.6.2-1.fc43.x86_64
+2026-10-29T02:58:12.783-04:00 gzip-1.13-4.fc43.x86_64
+2026-10-29T02:58:12.803-04:00 cracklib-2.10.3-1.fc43.x86_64
+2026-10-29T02:58:12.822-04:00 libevent-2.1.13-1.fc43.x86_64
+2026-10-29T02:58:12.828-04:00 zchunk-libs-1.5.4-1.fc43.x86_64
+2026-10-29T02:58:12.831-04:00 procps-ng-4.0.4-7.fc43.1.x86_64
+2026-10-29T02:58:12.851-04:00 sdbus-cpp-2.1.0-3.fc43.x86_64
+2026-10-29T02:58:12.856-04:00 cyrus-sasl-lib-2.1.28-33.fc43.x86_64
+2026-10-29T02:58:12.877-04:00 libbpf-2:1.6.1-4.fc43.x86_64
+2026-10-29T02:58:12.881-04:00 libsss_idmap-2.12.0-3.fc43.x86_64
+2026-10-29T02:58:12.883-04:00 mpfr-4.2.2-2.fc43.x86_64
+2026-10-29T02:58:12.889-04:00 gawk-5.3.2-2.fc43.x86_64
+2026-10-29T02:58:12.922-04:00 nettle-3.10.1-2.fc43.x86_64
+2026-10-29T02:58:12.928-04:00 gnutls-3.8.13-1.fc43.x86_64
+2026-10-29T02:58:12.941-04:00 glib2-2.86.5-1.fc43.x86_64
+2026-10-29T02:58:13.002-04:00 libblockdev-utils-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:13.005-04:00 polkit-libs-126-6.fc43.2.x86_64
+2026-10-29T02:58:13.008-04:00 json-glib-1.10.8-4.fc43.x86_64
+2026-10-29T02:58:13.017-04:00 libmbim-1.32.0-2.fc43.x86_64
+2026-10-29T02:58:13.022-04:00 passim-libs-0.1.12-1.fc43.x86_64
+2026-10-29T02:58:13.025-04:00 shared-mime-info-2.4-2.fc43.x86_64
+2026-10-29T02:58:13.057-04:00 libxmlb-0.3.29-1.fc43.x86_64
+2026-10-29T02:58:13.074-04:00 libksba-1.6.7-4.fc43.x86_64
+2026-10-29T02:58:13.078-04:00 duktape-2.7.0-10.fc43.x86_64
+2026-10-29T02:58:13.082-04:00 efivar-libs-39-10.fc43.x86_64
+2026-10-29T02:58:13.086-04:00 mokutil-2:0.7.2-2.fc43.x86_64
+2026-10-29T02:58:13.101-04:00 libaio-0.3.111-22.fc43.x86_64
+2026-10-29T02:58:13.104-04:00 libbasicobjects-0.1.1-59.fc43.x86_64
+2026-10-29T02:58:13.106-04:00 libcbor-0.12.0-6.fc43.x86_64
+2026-10-29T02:58:13.109-04:00 libcollection-0.7.0-59.fc43.x86_64
+2026-10-29T02:58:13.112-04:00 libdhash-0.5.0-59.fc43.x86_64
+2026-10-29T02:58:13.114-04:00 libnghttp2-1.66.0-3.fc43.x86_64
+2026-10-29T02:58:13.117-04:00 libnl3-3.12.0-2.fc43.x86_64
+2026-10-29T02:58:13.124-04:00 libref_array-0.1.5-59.fc43.x86_64
+2026-10-29T02:58:13.127-04:00 libtdb-1.4.14-3.fc43.x86_64
+2026-10-29T02:58:13.129-04:00 libyaml-0.2.5-17.fc43.x86_64
+2026-10-29T02:58:13.132-04:00 lua-libs-5.4.8-4.fc43.x86_64
+2026-10-29T02:58:13.136-04:00 qemu-user-static-aarch64-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:13.200-04:00 qemu-user-static-arm-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:13.243-04:00 qemu-user-static-x86-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:13.282-04:00 libfido2-1.16.0-3.fc43.x86_64
+2026-10-29T02:58:13.285-04:00 gnupg2-keyboxd-2.4.9-5.fc43.x86_64
+2026-10-29T02:58:13.291-04:00 libblockdev-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:13.295-04:00 libblockdev-fs-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:13.298-04:00 libblockdev-loop-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:13.300-04:00 ModemManager-glib-1.24.2-1.fc43.x86_64
+2026-10-29T02:58:13.306-04:00 NetworkManager-libnm-1:1.54.3-3.fc43.x86_64
+2026-10-29T02:58:13.334-04:00 conmon-2:2.2.1-2.fc43.x86_64
+2026-10-29T02:58:13.351-04:00 gsettings-desktop-schemas-49.1-3.fc43.x86_64
+2026-10-29T02:58:13.376-04:00 libgudev-238-8.fc43.x86_64
+2026-10-29T02:58:13.379-04:00 libqrtr-glib-1.2.2-8.fc43.x86_64
+2026-10-29T02:58:13.382-04:00 libqmi-1.36.0-2.fc43.x86_64
+2026-10-29T02:58:13.398-04:00 libsecret-0.21.8.2-2.fc43.x86_64
+2026-10-29T02:58:13.419-04:00 libudisks2-2.11.2-1.fc43.x86_64
+2026-10-29T02:58:13.424-04:00 audit-rules-4.2.1-1.fc43.x86_64
+2026-10-29T02:58:13.442-04:00 No rules detected, adding default
+2026-10-29T02:58:13.448-04:00 You must be root to run this program.
+2026-10-29T02:58:13.452-04:00 You must be root to run this program.
+2026-10-29T02:58:13.456-04:00 libbytesize-2.12-1.fc43.x86_64
+2026-10-29T02:58:13.462-04:00 avahi-libs-0.9~rc2-6.fc43.x86_64
+2026-10-29T02:58:13.466-04:00 libpwquality-1.4.5-14.fc43.x86_64
+2026-10-29T02:58:13.487-04:00 zstd-1.5.7-2.fc43.x86_64
+2026-10-29T02:58:13.506-04:00 gnupg2-gpg-agent-2.4.9-5.fc43.x86_64
+2026-10-29T02:58:13.526-04:00 ima-evm-utils-libs-1.6.2-6.fc43.x86_64
+2026-10-29T02:58:13.529-04:00 python-pip-wheel-25.1.1-19.fc43.noarch
+2026-10-29T02:58:13.533-04:00 mdadm-4.3-9.fc43.x86_64
+2026-10-29T02:58:13.556-04:00 libblockdev-mdraid-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:13.560-04:00 openssl-1:3.5.9-1.fc43.x86_64
+2026-10-29T02:58:13.592-04:00 which-2.23-3.fc43.x86_64
+2026-10-29T02:58:13.607-04:00 composefs-libs-1.0.8-3.fc43.x86_64
+2026-10-29T02:58:13.610-04:00 libfsverity-1.6-3.fc43.x86_64
+2026-10-29T02:58:13.613-04:00 libnvme-1.16.1-1.fc43.x86_64
+2026-10-29T02:58:13.617-04:00 libblockdev-nvme-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:13.619-04:00 libretls-3.8.1-6.fc43.x86_64
+2026-10-29T02:58:13.622-04:00 libsss_certmap-2.12.0-3.fc43.x86_64
+2026-10-29T02:58:13.625-04:00 podman-sequoia-0.2.0-3.fc43.x86_64
+2026-10-29T02:58:13.652-04:00 rpm-sequoia-1.10.3-1.fc43.x86_64
+2026-10-29T02:58:13.661-04:00 rpm-libs-6.0.2-1.fc43.x86_64
+2026-10-29T02:58:13.667-04:00 libmodulemd-2.15.3-1.fc43.x86_64
+2026-10-29T02:58:13.684-04:00 libsolv-0.7.40-1.fc43.x86_64
+2026-10-29T02:58:13.691-04:00 shadow-utils-subid-2:4.18.0-3.fc43.x86_64
+2026-10-29T02:58:13.707-04:00 nano-8.5-3.fc43.x86_64
+2026-10-29T02:58:13.734-04:00 libjaylink-0.3.0-9.fc43.x86_64
+2026-10-29T02:58:13.736-04:00 crun-1.28-1.fc43.x86_64
+2026-10-29T02:58:13.753-04:00 device-mapper-persistent-data-1.3.4-1.fc43.x86_64
+2026-10-29T02:58:13.778-04:00 libatasmart-0.19-31.fc43.x86_64
+2026-10-29T02:58:13.794-04:00 libblockdev-smart-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:13.797-04:00 kbd-2.8.0-4.fc43.x86_64
+2026-10-29T02:58:13.822-04:00 liblastlog2-2.41.6-1.fc43.x86_64
+2026-10-29T02:58:13.828-04:00 fuse3-3.16.2-6.fc43.x86_64
+2026-10-29T02:58:13.845-04:00 gnupg2-verify-2.4.9-5.fc43.x86_64
+2026-10-29T02:58:13.864-04:00 libnftnl-1.2.9-2.fc43.x86_64
+2026-10-29T02:58:13.867-04:00 gdbm-1:1.23-10.fc43.x86_64
+2026-10-29T02:58:13.886-04:00 xz-1:5.8.1-4.fc43.x86_64
+2026-10-29T02:58:13.914-04:00 groff-base-1.23.0-11.fc43.x86_64
+2026-10-29T02:58:13.953-04:00 nss-softokn-freebl-3.131.0-1.fc43.x86_64
+2026-10-29T02:58:13.959-04:00 nss-softokn-3.131.0-1.fc43.x86_64
+2026-10-29T02:58:13.967-04:00 nss-3.131.0-1.fc43.x86_64
+2026-10-29T02:58:13.979-04:00 nss-sysinit-3.131.0-1.fc43.x86_64
+2026-10-29T02:58:14.001-04:00 grub2-pc-modules-1:2.12-43.fc43.noarch
+2026-10-29T02:58:14.023-04:00 libtextstyle-0.25.1-2.fc43.x86_64
+2026-10-29T02:58:14.026-04:00 gettext-libs-0.25.1-2.fc43.x86_64
+2026-10-29T02:58:14.035-04:00 libss-1.47.3-2.fc43.x86_64
+2026-10-29T02:58:14.038-04:00 e2fsprogs-1.47.3-2.fc43.x86_64
+2026-10-29T02:58:14.073-04:00 graphite2-1.3.14-19.fc43.x86_64
+2026-10-29T02:58:14.089-04:00 libpng-2:1.6.58-1.fc43.x86_64
+2026-10-29T02:58:14.092-04:00 harfbuzz-11.5.1-2.fc43.x86_64
+2026-10-29T02:58:14.103-04:00 freetype-2.13.3-3.fc43.x86_64
+2026-10-29T02:58:14.109-04:00 mtools-4.0.49-2.fc43.x86_64
+2026-10-29T02:58:14.128-04:00 less-710-1.fc43.x86_64
+2026-10-29T02:58:14.145-04:00 psmisc-23.7-6.fc43.x86_64
+2026-10-29T02:58:14.167-04:00 iproute-6.14.0-2.fc43.x86_64
+2026-10-29T02:58:14.193-04:00 aardvark-dns-2:1.17.1-1.fc43.x86_64
+2026-10-29T02:58:14.203-04:00 c-ares-1.34.8-1.fc43.x86_64
+2026-10-29T02:58:14.206-04:00 checkpolicy-3.9-2.fc43.x86_64
+2026-10-29T02:58:14.225-04:00 cpio-2.15-6.fc43.x86_64
+2026-10-29T02:58:14.245-04:00 diffutils-3.12-3.fc43.x86_64
+2026-10-29T02:58:14.266-04:00 dmidecode-1:3.6-7.fc43.x86_64
+2026-10-29T02:58:14.282-04:00 gettext-envsubst-0.25.1-2.fc43.x86_64
+2026-10-29T02:58:14.298-04:00 gettext-runtime-0.25.1-2.fc43.x86_64
+2026-10-29T02:58:14.318-04:00 hostname-3.25-3.fc43.x86_64
+2026-10-29T02:58:14.337-04:00 inih-62-1.fc43.x86_64
+2026-10-29T02:58:14.339-04:00 ipcalc-1.0.3-12.fc43.x86_64
+2026-10-29T02:58:14.354-04:00 libdaemon-0.14-32.fc43.x86_64
+2026-10-29T02:58:14.358-04:00 libgomp-15.3.1-1.fc43.x86_64
+2026-10-29T02:58:14.362-04:00 libmd-1.3.0-1.fc43.x86_64
+2026-10-29T02:58:14.365-04:00 libbsd-0.12.2-6.fc43.x86_64
+2026-10-29T02:58:14.369-04:00 netcat-1.238-1.fc43.x86_64
+2026-10-29T02:58:14.388-04:00 libndp-1.9-4.fc43.x86_64
+2026-10-29T02:58:14.404-04:00 libnet-1.3-6.fc43.x86_64
+2026-10-29T02:58:14.407-04:00 libnfnetlink-1.0.1-31.fc43.x86_64
+2026-10-29T02:58:14.410-04:00 libnetfilter_conntrack-1.1.1-1.fc43.x86_64
+2026-10-29T02:58:14.413-04:00 iptables-libs-1.8.11-12.fc43.x86_64
+2026-10-29T02:58:14.429-04:00 nftables-services-1:1.1.3-6.fc43.1.noarch
+2026-10-29T02:58:14.434-04:00 nftables-1:1.1.3-6.fc43.1.x86_64
+2026-10-29T02:58:14.454-04:00 criu-4.2.1-1.fc43.x86_64
+2026-10-29T02:58:14.477-04:00 netavark-2:1.17.2-1.fc43.x86_64
+2026-10-29T02:58:14.504-04:00 libpath_utils-0.2.1-59.fc43.x86_64
+2026-10-29T02:58:14.507-04:00 libini_config-1.3.1-59.fc43.x86_64
+2026-10-29T02:58:14.510-04:00 libpciaccess-0.16-16.fc43.x86_64
+2026-10-29T02:58:14.514-04:00 libdrm-2.4.134-1.fc43.x86_64
+2026-10-29T02:58:14.519-04:00 libpipeline-1.5.8-3.fc43.x86_64
+2026-10-29T02:58:14.522-04:00 libpkgconf-2.3.0-3.fc43.x86_64
+2026-10-29T02:58:14.525-04:00 pkgconf-2.3.0-3.fc43.x86_64
+2026-10-29T02:58:14.542-04:00 pkgconf-pkg-config-2.3.0-3.fc43.x86_64
+2026-10-29T02:58:14.557-04:00 kmod-34.2-2.fc43.x86_64
+2026-10-29T02:58:14.575-04:00 fuse-overlayfs-1.13-4.fc43.x86_64
+2026-10-29T02:58:14.595-04:00 libsss_nss_idmap-2.12.0-3.fc43.x86_64
+2026-10-29T02:58:14.599-04:00 libsss_sudo-2.12.0-3.fc43.x86_64
+2026-10-29T02:58:14.602-04:00 libtool-ltdl-2.5.4-8.fc43.x86_64
+2026-10-29T02:58:14.604-04:00 openldap-2.6.15-1.fc43.x86_64
+2026-10-29T02:58:14.610-04:00 gnupg2-dirmngr-2.4.9-5.fc43.x86_64
+2026-10-29T02:58:14.631-04:00 gnupg2-2.4.9-5.fc43.x86_64
+2026-10-29T02:58:14.666-04:00 gpgme-1.24.3-6.fc43.x86_64
+2026-10-29T02:58:14.683-04:00 libjcat-0.2.6-1.fc43.x86_64
+2026-10-29T02:58:14.699-04:00 rpm-sign-libs-6.0.2-1.fc43.x86_64
+2026-10-29T02:58:14.702-04:00 liburing-2.9-2.fc43.x86_64
+2026-10-29T02:58:14.705-04:00 libverto-0.3.2-11.fc43.x86_64
+2026-10-29T02:58:14.708-04:00 krb5-libs-1.22.2-4.fc43.x86_64
+2026-10-29T02:58:14.720-04:00 libtirpc-1.3.7-1.rc1.fc43.x86_64
+2026-10-29T02:58:14.723-04:00 libnsl2-2.0.1-4.fc43.x86_64
+2026-10-29T02:58:14.726-04:00 pam-1.7.1-5.fc43.x86_64
+2026-10-29T02:58:14.761-04:00 util-linux-2.41.6-1.fc43.x86_64
+2026-10-29T02:58:14.806-04:00 policycoreutils-3.9-7.fc43.x86_64
+2026-10-29T02:58:14.836-04:00 selinux-policy-43.10-1.fc43.noarch
+2026-10-29T02:58:14.853-04:00 selinux-policy-targeted-43.10-1.fc43.noarch
+2026-10-29T02:58:14.966-04:00 container-selinux-4:2.251.0-1.fc43.noarch
+2026-10-29T02:58:26.067-04:00 openssh-10.0p1-14.fc43.x86_64
+2026-10-29T02:58:26.088-04:00 containers-common-5:0.67.2-1.fc43.noarch
+2026-10-29T02:58:26.096-04:00 passt-selinux-0^20261002.gcba3570-1.fc43.noarch
+2026-10-29T02:58:36.794-04:00 passt-0^20261002.gcba3570-1.fc43.x86_64
+2026-10-29T02:58:36.814-04:00 containers-common-extra-5:0.67.2-1.fc43.noarch
+2026-10-29T02:58:36.816-04:00 libblockdev-part-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:36.818-04:00 libblockdev-swap-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:36.821-04:00 sudo-1.9.17-7.p2.fc43.x86_64
+2026-10-29T02:58:36.870-04:00 cyrus-sasl-gssapi-2.1.28-33.fc43.x86_64
+2026-10-29T02:58:36.874-04:00 libsoup3-3.6.6-5.fc43.x86_64
+2026-10-29T02:58:36.899-04:00 libssh-0.11.5-1.fc43.x86_64
+2026-10-29T02:58:36.904-04:00 libcurl-8.15.0-12.fc43.x86_64
+2026-10-29T02:58:36.909-04:00 curl-8.15.0-12.fc43.x86_64
+2026-10-29T02:58:36.925-04:00 libproxy-0.5.12-1.fc43.x86_64
+2026-10-29T02:58:36.929-04:00 librepo-1.20.0-4.fc43.x86_64
+2026-10-29T02:58:36.933-04:00 libdnf5-5.2.18.0-5.fc43.x86_64
+2026-10-29T02:58:36.947-04:00 libdnf5-cli-5.2.18.0-5.fc43.x86_64
+2026-10-29T02:58:36.954-04:00 dnf5-5.2.18.0-5.fc43.x86_64
+2026-10-29T02:58:36.986-04:00 tpm2-tss-fapi-4.1.3-8.fc43.x86_64
+2026-10-29T02:58:36.991-04:00 sssd-client-2.12.0-3.fc43.x86_64
+2026-10-29T02:58:36.999-04:00 lmdb-libs-0.9.34-1.fc43.x86_64
+2026-10-29T02:58:37.003-04:00 libldb-2:4.23.12-1.fc43.x86_64
+2026-10-29T02:58:37.009-04:00 lzo-2.10-15.fc43.x86_64
+2026-10-29T02:58:37.012-04:00 mpdecimal-4.0.1-2.fc43.x86_64
+2026-10-29T02:58:37.021-04:00 python3-libs-3.14.8-1.fc43.x86_64
+2026-10-29T02:58:37.195-04:00 python3-3.14.8-1.fc43.x86_64
+2026-10-29T02:58:37.211-04:00 python3-libselinux-3.9-5.fc43.x86_64
+2026-10-29T02:58:37.216-04:00 python3-attrs-25.4.0-1.fc43.noarch
+2026-10-29T02:58:37.222-04:00 python3-idna-3.18-1.fc43.noarch
+2026-10-29T02:58:37.240-04:00 python3-urllib3-2.8.0-3.fc43.noarch
+2026-10-29T02:58:37.250-04:00 python3-rpds-py-0.27.0-5.fc43.x86_64
+2026-10-29T02:58:37.255-04:00 python3-referencing-0.36.2-5.fc43.noarch
+2026-10-29T02:58:37.260-04:00 python3-jsonschema-specifications-2024.10.1-6.fc43.noarch
+2026-10-29T02:58:37.265-04:00 python3-jsonschema-4.23.0-6.fc43.noarch
+2026-10-29T02:58:37.288-04:00 python3-libsemanage-3.9-4.fc43.x86_64
+2026-10-29T02:58:37.292-04:00 python3-audit-4.2.1-1.fc43.x86_64
+2026-10-29T02:58:37.295-04:00 python3-charset-normalizer-3.4.3-3.fc43.noarch
+2026-10-29T02:58:37.313-04:00 python3-requests-2.33.1-1.fc43.noarch
+2026-10-29T02:58:37.319-04:00 python3-configobj-5.0.9-7.fc43.noarch
+2026-10-29T02:58:37.323-04:00 python3-distro-1.9.0-10.fc43.noarch
+2026-10-29T02:58:37.338-04:00 python3-jsonpointer-2.4-8.fc43.noarch
+2026-10-29T02:58:37.353-04:00 python3-jsonpatch-1.33-11.fc43.noarch
+2026-10-29T02:58:37.369-04:00 python3-markupsafe-3.0.2-6.fc43.x86_64
+2026-10-29T02:58:37.373-04:00 python3-jinja2-3.1.6-6.fc43.noarch
+2026-10-29T02:58:37.386-04:00 python3-oauthlib-3.2.2-10.fc43.noarch
+2026-10-29T02:58:37.400-04:00 python3-pysocks-1.7.1-31.fc43.noarch
+2026-10-29T02:58:37.403-04:00 python3-pyyaml-6.0.2-7.fc43.x86_64
+2026-10-29T02:58:37.411-04:00 python3-setools-4.6.0-4.fc43.x86_64
+2026-10-29T02:58:37.430-04:00 python3-policycoreutils-3.9-7.fc43.noarch
+2026-10-29T02:58:37.458-04:00 numactl-libs-2.0.19-3.fc43.x86_64
+2026-10-29T02:58:37.460-04:00 oniguruma-6.9.10-3.fc43.x86_64
+2026-10-29T02:58:37.465-04:00 pciutils-libs-3.15.0-1.fc43.x86_64
+2026-10-29T02:58:37.468-04:00 qemu-user-static-alpha-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.499-04:00 qemu-user-static-hexagon-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.533-04:00 qemu-user-static-hppa-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.564-04:00 qemu-user-static-loongarch64-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.595-04:00 qemu-user-static-m68k-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.626-04:00 qemu-user-static-microblaze-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.663-04:00 qemu-user-static-mips-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.739-04:00 qemu-user-static-or1k-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.770-04:00 qemu-user-static-ppc-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.821-04:00 qemu-user-static-riscv-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.865-04:00 qemu-user-static-s390x-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.896-04:00 qemu-user-static-sh4-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.932-04:00 qemu-user-static-sparc-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:37.984-04:00 qemu-user-static-xtensa-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:38.040-04:00 userspace-rcu-0.15.3-2.fc43.x86_64
+2026-10-29T02:58:38.045-04:00 xfsprogs-6.15.0-3.fc43.x86_64
+2026-10-29T02:58:38.075-04:00 xxhash-libs-0.8.4-2.fc43.x86_64
+2026-10-29T02:58:38.078-04:00 zram-generator-1.2.1-3.fc43.x86_64
+2026-10-29T02:58:38.089-04:00 Creating group 'dbus' with GID 81.
+2026-10-29T02:58:38.090-04:00 Creating user 'dbus' (System Message Bus) with UID 81 and GID 81.
+2026-10-29T02:58:38.109-04:00 dbus-common-1:1.16.2-1.fc43.noarch
+2026-10-29T02:58:38.120-04:00 dbus-broker-37-2.fc43.x86_64
+2026-10-29T02:58:38.142-04:00 dbus-1:1.16.2-1.fc43.x86_64
+2026-10-29T02:58:38.151-04:00 Creating group 'systemd-journal' with GID 190.
+2026-10-29T02:58:38.166-04:00 Creating group 'systemd-oom' with GID 999.
+2026-10-29T02:58:38.167-04:00 Creating user 'systemd-oom' (systemd Userspace OOM Killer) with UID 999 and GID 999.
+2026-10-29T02:58:38.188-04:00 systemd-258.11-1.fc43.x86_64
+2026-10-29T02:58:38.363-04:00 systemd-pam-258.11-1.fc43.x86_64
+2026-10-29T02:58:38.372-04:00 device-mapper-1.02.208-2.fc43.x86_64
+2026-10-29T02:58:38.390-04:00 device-mapper-libs-1.02.208-2.fc43.x86_64
+2026-10-29T02:58:38.394-04:00 cryptsetup-libs-2.8.7-1.fc43.x86_64
+2026-10-29T02:58:38.404-04:00 grub2-tools-minimal-1:2.12-43.fc43.x86_64
+2026-10-29T02:58:38.427-04:00 device-mapper-event-libs-1.02.208-2.fc43.x86_64
+2026-10-29T02:58:38.430-04:00 console-login-helper-messages-0.21.3-11.fc43.noarch
+2026-10-29T02:58:38.433-04:00 fwupd-2.0.20-1.fc43.x86_64
+2026-10-29T02:58:38.495-04:00 Creating group 'polkitd' with GID 114.
+2026-10-29T02:58:38.496-04:00 Creating user 'polkitd' (User for polkitd) with UID 114 and GID 114.
+2026-10-29T02:58:38.515-04:00 polkit-126-6.fc43.2.x86_64
+2026-10-29T02:58:38.552-04:00 Creating group 'sssd' with GID 998.
+2026-10-29T02:58:38.553-04:00 Creating user 'sssd' (User for sssd) with UID 998 and GID 998.
+2026-10-29T02:58:38.576-04:00 sssd-common-2.12.0-3.fc43.x86_64
+2026-10-29T02:58:38.620-04:00 Created symlink '/etc/systemd/system/multi-user.target.wants/sssd.service' → '/usr/lib/systemd/system/sssd.service'.
+2026-10-29T02:58:38.665-04:00 sssd-krb5-common-2.12.0-3.fc43.x86_64
+2026-10-29T02:58:38.669-04:00 device-mapper-event-1.02.208-2.fc43.x86_64
+2026-10-29T02:58:38.690-04:00 Created symlink '/etc/systemd/system/sockets.target.wants/dm-event.socket' → '/usr/lib/systemd/system/dm-event.socket'.
+2026-10-29T02:58:38.700-04:00 lvm2-libs-2.03.34-2.fc43.x86_64
+2026-10-29T02:58:38.711-04:00 volume_key-libs-0.3.12-28.fc43.x86_64
+2026-10-29T02:58:38.718-04:00 libblockdev-crypto-3.4.0-1.fc43.x86_64
+2026-10-29T02:58:38.727-04:00 Creating group 'dhcpcd' with GID 997.
+2026-10-29T02:58:38.727-04:00 Creating user 'dhcpcd' (Minimalistic DHCP client) with UID 997 and GID 997.
+2026-10-29T02:58:38.746-04:00 dhcpcd-10.3.2-1.fc43.x86_64
+2026-10-29T02:58:38.775-04:00 iputils-20250605-1.fc43.x86_64
+2026-10-29T02:58:38.795-04:00 libftdi-1.5-21.fc43.x86_64
+2026-10-29T02:58:38.799-04:00 libkcapi-1.5.0-6.fc43.x86_64
+2026-10-29T02:58:38.803-04:00 libkcapi-hasher-1.5.0-6.fc43.x86_64
+2026-10-29T02:58:38.818-04:00 libkcapi-hmaccalc-1.5.0-6.fc43.x86_64
+2026-10-29T02:58:38.834-04:00 grubby-8.40-85.fc43.x86_64
+2026-10-29T02:58:38.859-04:00 Creating group 'systemd-coredump' with GID 996.
+2026-10-29T02:58:38.860-04:00 Creating user 'systemd-coredump' (systemd Core Dumper) with UID 996 and GID 996.
+2026-10-29T02:58:38.886-04:00 Creating group 'systemd-timesync' with GID 995.
+2026-10-29T02:58:38.887-04:00 Creating user 'systemd-timesync' (systemd Time Synchronization) with UID 995 and GID 995.
+2026-10-29T02:58:38.905-04:00 systemd-udev-258.11-1.fc43.x86_64
+2026-10-29T02:58:39.307-04:00 Failed to preset unit: Unit system-systemdx2dcryptsetup.slice does not exist
+2026-10-29T02:58:39.320-04:00 dracut-107-8.fc43.x86_64
+2026-10-29T02:58:39.365-04:00 os-prober-1.81-10.fc43.x86_64
+2026-10-29T02:58:39.384-04:00 grub2-tools-1:2.12-43.fc43.x86_64
+2026-10-29T02:58:39.424-04:00 Created symlink '/etc/systemd/user/timers.target.wants/grub-boot-success.timer' → '/usr/lib/systemd/user/grub-boot-success.timer'.
+2026-10-29T02:58:39.437-04:00 kernel-core-7.2.13-100.fc43.x86_64
+2026-10-29T02:58:39.772-04:00 kernel-modules-core-7.2.13-100.fc43.x86_64
+2026-10-29T02:58:40.716-04:00 kernel-modules-7.2.13-100.fc43.x86_64
+2026-10-29T02:58:47.885-04:00 grub2-efi-ia32-1:2.12-43.fc43.x86_64
+2026-10-29T02:58:47.920-04:00 grub2-efi-x64-1:2.12-43.fc43.x86_64
+2026-10-29T02:58:47.944-04:00 NetworkManager-1:1.54.3-3.fc43.x86_64
+2026-10-29T02:58:47.985-04:00 Created symlink '/etc/systemd/system/multi-user.target.wants/NetworkManager.service' → '/usr/lib/systemd/system/NetworkManager.service'.
+2026-10-29T02:58:47.986-04:00 Created symlink '/etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service' → '/usr/lib/systemd/system/NetworkManager-dispatcher.service'.
+2026-10-29T02:58:47.987-04:00 Created symlink '/etc/systemd/system/network-online.target.wants/NetworkManager-wait-online.service' → '/usr/lib/systemd/system/NetworkManager-wait-online.service'.
+2026-10-29T02:58:47.990-04:00 flashrom-1.4.0-3.fc43.x86_64
+2026-10-29T02:58:48.016-04:00 elfutils-default-yama-scope-0.196-1.fc43.noarch
+2026-10-29T02:58:48.023-04:00 elfutils-libs-0.196-1.fc43.x86_64
+2026-10-29T02:58:48.029-04:00 rpm-build-libs-6.0.2-1.fc43.x86_64
+2026-10-29T02:58:48.032-04:00 dhcp-common-12:4.4.3-22.fc43.noarch
+2026-10-29T02:58:48.035-04:00 catatonit-0.2.1-3.fc43.x86_64
+2026-10-29T02:58:48.041-04:00 podman-5:5.8.8-1.fc43.x86_64
+2026-10-29T02:58:48.187-04:00 dhcp-client-12:4.4.3-22.fc43.x86_64
+2026-10-29T02:58:48.209-04:00 dnf5-plugins-5.2.18.0-5.fc43.x86_64
+2026-10-29T02:58:48.222-04:00 elfutils-debuginfod-client-0.196-1.fc43.x86_64
+2026-10-29T02:58:48.237-04:00 fwupd-plugin-flashrom-2.0.20-1.fc43.x86_64
+2026-10-29T02:58:48.240-04:00 console-login-helper-messages-issuegen-0.21.3-11.fc43.noarch
+2026-10-29T02:58:48.251-04:00 shim-x64-15.8-3.x86_64
+2026-10-29T02:58:48.260-04:00 shim-ia32-15.8-3.x86_64
+2026-10-29T02:58:48.267-04:00 kernel-7.2.13-100.fc43.x86_64
+2026-10-29T02:58:48.270-04:00 grub2-pc-1:2.12-43.fc43.x86_64
+2026-10-29T02:58:48.272-04:00 grub2-tools-efi-1:2.12-43.fc43.x86_64
+2026-10-29T02:58:48.294-04:00 grub2-tools-extra-1:2.12-43.fc43.x86_64
+2026-10-29T02:58:48.320-04:00 dracut-config-generic-107-8.fc43.x86_64
+2026-10-29T02:58:48.324-04:00 systemd-oomd-defaults-258.11-1.fc43.noarch
+2026-10-29T02:58:48.328-04:00 udftools-2.3-12.fc43.x86_64
+2026-10-29T02:58:48.346-04:00 udisks2-2.11.2-1.fc43.x86_64
+2026-10-29T02:58:48.420-04:00 Created symlink '/etc/systemd/system/graphical.target.wants/udisks2.service' → '/usr/lib/systemd/system/udisks2.service'.
+2026-10-29T02:58:48.428-04:00 cloud-init-25.2-10.fc43.noarch
+2026-10-29T02:58:48.521-04:00 Created symlink '/etc/systemd/system/cloud-init.target.wants/cloud-config.service' → '/usr/lib/systemd/system/cloud-config.service'.
+2026-10-29T02:58:48.522-04:00 Created symlink '/etc/systemd/system/cloud-init.target.wants/cloud-final.service' → '/usr/lib/systemd/system/cloud-final.service'.
+2026-10-29T02:58:48.522-04:00 Created symlink '/etc/systemd/system/cloud-init.target.wants/cloud-init-main.service' → '/usr/lib/systemd/system/cloud-init-main.service'.
+2026-10-29T02:58:48.523-04:00 Created symlink '/etc/systemd/system/cloud-init.target.wants/cloud-init-local.service' → '/usr/lib/systemd/system/cloud-init-local.service'.
+2026-10-29T02:58:48.528-04:00 lvm2-2.03.34-2.fc43.x86_64
+2026-10-29T02:58:48.565-04:00 Created symlink '/etc/systemd/system/sysinit.target.wants/lvm2-monitor.service' → '/usr/lib/systemd/system/lvm2-monitor.service'.
+2026-10-29T02:58:48.576-04:00 Created symlink '/etc/systemd/system/sysinit.target.wants/lvm2-lvmpolld.socket' → '/usr/lib/systemd/system/lvm2-lvmpolld.socket'.
+2026-10-29T02:58:48.587-04:00 sssd-kcm-2.12.0-3.fc43.x86_64
+2026-10-29T02:58:48.597-04:00 Created symlink '/etc/systemd/system/sockets.target.wants/sssd-kcm.socket' → '/usr/lib/systemd/system/sssd-kcm.socket'.
+2026-10-29T02:58:48.598-04:00 polkit-pkla-compat-0.1-31.fc43.x86_64
+2026-10-29T02:58:48.617-04:00 fwupd-plugin-modem-manager-2.0.20-1.fc43.x86_64
+2026-10-29T02:58:48.620-04:00 fwupd-plugin-uefi-capsule-data-2.0.20-1.fc43.x86_64
+2026-10-29T02:58:48.625-04:00 console-login-helper-messages-motdgen-0.21.3-11.fc43.noarch
+2026-10-29T02:58:48.635-04:00 console-login-helper-messages-profile-0.21.3-11.fc43.noarch
+2026-10-29T02:58:48.638-04:00 kpartx-0.11.1-2.fc43.x86_64
+2026-10-29T02:58:48.655-04:00 parted-3.6-14.fc43.x86_64
+2026-10-29T02:58:48.679-04:00 audit-4.2.1-1.fc43.x86_64
+2026-10-29T02:58:48.703-04:00 Created symlink '/etc/systemd/system/multi-user.target.wants/auditd.service' → '/usr/lib/systemd/system/auditd.service'.
+2026-10-29T02:58:48.706-04:00 Running in chroot, ignoring command 'start'
+2026-10-29T02:58:48.710-04:00 bluez-5.87+1.git8750129efca8-1.fc43.x86_64
+2026-10-29T02:58:48.743-04:00 Created symlink '/etc/systemd/system/dbus-org.bluez.service' → '/usr/lib/systemd/system/bluetooth.service'.
+2026-10-29T02:58:48.744-04:00 Created symlink '/etc/systemd/system/bluetooth.target.wants/bluetooth.service' → '/usr/lib/systemd/system/bluetooth.service'.
+2026-10-29T02:58:48.753-04:00 Creating group 'chrony' with GID 994.
+2026-10-29T02:58:48.753-04:00 Creating user 'chrony' (chrony system user) with UID 994 and GID 994.
+2026-10-29T02:58:48.774-04:00 chrony-4.8-3.fc43.x86_64
+2026-10-29T02:58:48.804-04:00 Created symlink '/etc/systemd/system/multi-user.target.wants/chronyd.service' → '/usr/lib/systemd/system/chronyd.service'.
+2026-10-29T02:58:48.809-04:00 initscripts-service-10.27-1.fc43.noarch
+2026-10-29T02:58:48.831-04:00 Creating group 'sshd' with GID 74.
+2026-10-29T02:58:48.832-04:00 Creating user 'sshd' (Privilege-separated SSH) with UID 74 and GID 74.
+2026-10-29T02:58:48.855-04:00 openssh-server-10.0p1-14.fc43.x86_64
+2026-10-29T02:58:48.884-04:00 Created symlink '/etc/systemd/system/multi-user.target.wants/sshd.service' → '/usr/lib/systemd/system/sshd.service'.
+2026-10-29T02:58:48.888-04:00 qemu-user-static-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:48.897-04:00 Creating group 'systemd-network' with GID 192.
+2026-10-29T02:58:48.897-04:00 Creating user 'systemd-network' (systemd Network Management) with UID 192 and GID 192.
+2026-10-29T02:58:48.915-04:00 systemd-networkd-258.11-1.fc43.x86_64
+2026-10-29T02:58:48.947-04:00 Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-network-generator.service' → '/usr/lib/systemd/system/systemd-network-generator.service'.
+2026-10-29T02:58:48.957-04:00 Creating group 'systemd-resolve' with GID 193.
+2026-10-29T02:58:48.957-04:00 Creating user 'systemd-resolve' (systemd Resolver) with UID 193 and GID 193.
+2026-10-29T02:58:48.976-04:00 systemd-resolved-258.11-1.fc43.x86_64
+2026-10-29T02:58:49.003-04:00 Created symlink '/etc/systemd/system/dbus-org.freedesktop.resolve1.service' → '/usr/lib/systemd/system/systemd-resolved.service'.
+2026-10-29T02:58:49.003-04:00 Created symlink '/etc/systemd/system/sysinit.target.wants/systemd-resolved.service' → '/usr/lib/systemd/system/systemd-resolved.service'.
+2026-10-29T02:58:49.004-04:00 Created symlink '/etc/systemd/system/sockets.target.wants/systemd-resolved-varlink.socket' → '/usr/lib/systemd/system/systemd-resolved-varlink.socket'.
+2026-10-29T02:58:49.005-04:00 Created symlink '/etc/systemd/system/sockets.target.wants/systemd-resolved-monitor.socket' → '/usr/lib/systemd/system/systemd-resolved-monitor.socket'.
+2026-10-29T02:58:49.013-04:00 Creating group 'avahi' with GID 70.
+2026-10-29T02:58:49.013-04:00 Creating user 'avahi' (Avahi mDNS/DNS-SD Stack) with UID 70 and GID 70.
+2026-10-29T02:58:49.031-04:00 avahi-0.9~rc2-6.fc43.x86_64
+2026-10-29T02:58:49.064-04:00 Created symlink '/etc/systemd/system/sockets.target.wants/avahi-daemon.socket' → '/usr/lib/systemd/system/avahi-daemon.socket'.
+2026-10-29T02:58:49.065-04:00 Created symlink '/etc/systemd/system/dbus-org.freedesktop.Avahi.service' → '/usr/lib/systemd/system/avahi-daemon.service'.
+2026-10-29T02:58:49.065-04:00 Created symlink '/etc/systemd/system/multi-user.target.wants/avahi-daemon.service' → '/usr/lib/systemd/system/avahi-daemon.service'.
+2026-10-29T02:58:49.068-04:00 zram-generator-defaults-1.2.1-3.fc43.noarch
+2026-10-29T02:58:49.070-04:00 rsync-3.5.1-1.fc43.x86_64
+2026-10-29T02:58:49.091-04:00 jq-1.8.1-3.fc43.x86_64
+2026-10-29T02:58:49.108-04:00 qemu-guest-agent-2:10.1.5-1.fc43.x86_64
+2026-10-29T02:58:49.130-04:00 Created symlink '/etc/systemd/system/dev-virtio\x2dports-org.qemu.guest_agent.0.device.wants/qemu-guest-agent.service' → '/usr/lib/systemd/system/qemu-guest-agent.service'.
+2026-10-29T02:58:49.131-04:00 Unit /usr/lib/systemd/system/qemu-guest-agent.service is added as a dependency to a non-existent unit dev-virtio\x2dports-org.qemu.guest_agent.0.device.
+2026-10-29T02:58:49.134-04:00 python3-urllib3+socks-2.8.0-3.fc43.noarch
+2026-10-29T02:58:49.137-04:00 crypto-policies-scripts-20251125-1.git63291f8.fc43.noarch
+2026-10-29T02:58:49.156-04:00 python-unversioned-command-3.14.8-1.fc43.noarch
+2026-10-29T02:58:49.174-04:00 python3-html2text-2025.4.15-5.fc43.noarch
+2026-10-29T02:58:49.191-04:00 sudo-python-plugin-1.9.17-7.p2.fc43.x86_64
+2026-10-29T02:58:49.194-04:00 btrfs-progs-7.1-1.fc43.x86_64
+2026-10-29T02:58:49.224-04:00 tpm2-tools-5.7-4.fc43.x86_64
+2026-10-29T02:58:49.254-04:00 libdnf5-plugin-expired-pgp-keys-5.2.18.0-5.fc43.x86_64
+2026-10-29T02:58:49.257-04:00 glib-networking-2.80.1-3.fc43.x86_64
+2026-10-29T02:58:49.271-04:00 rpm-6.0.2-1.fc43.x86_64
+2026-10-29T02:58:49.312-04:00 Created symlink '/etc/systemd/system/basic.target.wants/rpmdb-rebuild.service' → '/usr/lib/systemd/system/rpmdb-rebuild.service'.
+2026-10-29T02:58:49.316-04:00 wcurl-2026.01.05-1.fc43.noarch
+2026-10-29T02:58:49.338-04:00 Creating group 'passim' with GID 993.
+2026-10-29T02:58:49.339-04:00 Creating user 'passim' (Local Caching Server) with UID 993 and GID 993.
+2026-10-29T02:58:49.360-04:00 passim-0.1.12-1.fc43.x86_64
+2026-10-29T02:58:49.390-04:00 openssh-clients-10.0p1-14.fc43.x86_64
+2026-10-29T02:58:49.427-04:00 cloud-utils-growpart-0.33-11.fc43.noarch
+2026-10-29T02:58:49.443-04:00 fwupd-efi-1.8-1.fc43.x86_64
+2026-10-29T02:58:49.454-04:00 man-db-2.13.1-2.fc43.x86_64
+2026-10-29T02:58:49.499-04:00 criu-libs-4.2.1-1.fc43.x86_64
+2026-10-29T02:58:49.502-04:00 nano-default-editor-8.5-3.fc43.noarch
+2026-10-29T02:58:49.505-04:00 rpm-plugin-audit-6.0.2-1.fc43.x86_64
+2026-10-29T02:58:49.507-04:00 rpm-plugin-selinux-6.0.2-1.fc43.x86_64
+2026-10-29T02:58:49.510-04:00 composefs-1.0.8-3.fc43.x86_64
+2026-10-29T02:58:49.528-04:00 pinentry-1.3.2-1.fc43.x86_64
+2026-10-29T02:58:49.544-04:00 efibootmgr-18-10.fc43.x86_64
+2026-10-29T02:58:49.560-04:00 ntfsprogs-2:2026.2.25-2.fc43.x86_64
+2026-10-29T02:58:49.581-04:00 cracklib-dicts-2.10.3-1.fc43.x86_64
+2026-10-29T02:58:49.620-04:00 authselect-1.6.2-1.fc43.x86_64
+2026-10-29T02:58:49.639-04:00 ntfs-3g-2:2026.2.25-2.fc43.x86_64
+2026-10-29T02:58:49.661-04:00 ntfs-3g-system-compression-1.1-1.fc43.x86_64
+2026-10-29T02:58:49.664-04:00 pkcs11-provider-1.0-4.fc43.x86_64
+2026-10-29T02:58:49.668-04:00 prefixdevname-0.2.0-7.fc43.x86_64
+2026-10-29T02:58:49.677-04:00 nilfs-utils-2.2.11-7.fc43.x86_64
+2026-10-29T02:58:49.697-04:00 f2fs-tools-1.16.0-9.fc43.x86_64
+2026-10-29T02:58:49.715-04:00 tar-2:1.35-6.fc43.x86_64
+2026-10-29T02:58:49.740-04:00 vim-minimal-2:9.2.1202-1.fc43.x86_64
+2026-10-29T02:58:49.761-04:00 libxkbcommon-1.11.0-1.fc43.x86_64
+2026-10-29T02:58:49.765-04:00 mkpasswd-5.6.6-1.fc43.x86_64
+2026-10-29T02:58:49.783-04:00 unzip-6.0-67.fc43.x86_64
+2026-10-29T02:58:49.801-04:00 7zip-26.04-1.fc43.x86_64
+2026-10-29T02:58:49.827-04:00 hunspell-1.7.5-1.fc43.x86_64
+2026-10-29T02:58:49.852-04:00 exfatprogs-1.4.3-1.fc43.x86_64
+2026-10-29T02:58:49.871-04:00 memstrack-0.2.5-7.fc43.x86_64
+2026-10-29T02:58:49.886-04:00 ncurses-6.5-7.20250614.fc43.x86_64
+2026-10-29T02:58:49.905-04:00 dosfstools-4.2-16.fc43.x86_64
+2026-10-29T02:58:49.921-04:00 libmaxminddb-1.14.1-1.fc43.x86_64
+2026-10-29T02:58:49.936-04:00 qrencode-libs-4.1.1-11.fc43.x86_64
+2026-10-29T02:58:49.941-04:00 bash-completion-1:2.16-2.fc43.noarch
+2026-10-29T02:58:49.984-04:00 langpacks-en-4.2-5.fc43.noarch
+2026-10-29T02:58:49.986-04:00 hunspell-en-0.20201207-12.fc43.noarch
+2026-10-29T02:58:49.993-04:00 adwaita-mono-fonts-49.0-2.fc43.noarch
+2026-10-29T02:58:50.008-04:00 adwaita-sans-fonts-49.0-2.fc43.noarch
+2026-10-29T02:58:50.015-04:00 liberation-mono-fonts-1:2.1.5-14.fc43.noarch
+2026-10-29T02:58:50.022-04:00 liberation-sans-fonts-1:2.1.5-14.fc43.noarch
+2026-10-29T02:58:50.030-04:00 liberation-serif-fonts-1:2.1.5-14.fc43.noarch
+2026-10-29T02:58:50.042-04:00 amd-gpu-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.115-04:00 amd-ucode-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.120-04:00 atheros-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.196-04:00 brcmfmac-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.218-04:00 cirrus-audio-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.296-04:00 intel-audio-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.306-04:00 intel-gpu-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.333-04:00 intel-npu-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.340-04:00 mt7xxx-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.393-04:00 nvidia-gpu-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.684-04:00 nxpwireless-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.688-04:00 qcom-wwan-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.692-04:00 realtek-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.708-04:00 tiwilink-firmware-20261019-1.fc43.noarch
+2026-10-29T02:58:50.717-04:00 rootfiles-9.0-4.fc43.noarch
+2026-10-29T02:58:50.719-04:00 gawk-all-langpacks-5.3.2-2.fc43.x86_64
+2026-10-29T02:58:57.548-04:00 grub2-probe: error: failed to get canonical path of `/dev/nvme0n1p3'.
+2026-10-29T02:58:57.549-04:00 No path or device is specified.
+2026-10-29T02:58:57.549-04:00 Usage: grub2-probe [OPTION...] [OPTION]... [PATH|DEVICE]
+2026-10-29T02:58:57.550-04:00 Try 'grub2-probe --help' or 'grub2-probe --usage' for more information.
+2026-10-29T02:59:03.982-04:00 dracut[E]: No '/dev/log' or 'logger' included for syslog logging
+2026-10-29T02:59:27.272-04:00 '/etc/resolv.conf' -> '../run/systemd/resolve/stub-resolv.conf'
+2026-10-29T02:59:29.477-04:00 
+2026-10-29T02:59:29.478-04:00 ⏱  Duration: 87.74s
+2026-10-29T02:59:29.479-04:00 org.osbuild.fix-bls: dbeb2b63a60f85a4d94ff5f094fce64a554a078878b694c4ee6cbcad7d1b1784 {
+2026-10-29T02:59:29.480-04:00   "prefix": ""
+2026-10-29T02:59:29.481-04:00 }
+2026-10-29T02:59:29.769-04:00 
+2026-10-29T02:59:29.770-04:00 ⏱  Duration: 0.29s
+2026-10-29T02:59:29.771-04:00 org.osbuild.locale: 6c3b0ff78f38aafe2d678e834e1b3c88ff75d1623874ce4caf6e8970d32510be {
+2026-10-29T02:59:29.772-04:00   "language": "C.UTF-8"
+2026-10-29T02:59:29.772-04:00 }
+2026-10-29T02:59:30.029-04:00 /run/osbuild/tree: /etc/locale.conf written.
+2026-10-29T02:59:30.062-04:00 
+2026-10-29T02:59:30.062-04:00 ⏱  Duration: 0.29s
+2026-10-29T02:59:30.063-04:00 org.osbuild.hostname: 6c3beeb0e3c7110e3113b646ed3f1951d90895f4be8451425a6d8361ef55fd8b {
+2026-10-29T02:59:30.064-04:00   "hostname": "localhost.localdomain"
+2026-10-29T02:59:30.065-04:00 }
+2026-10-29T02:59:30.321-04:00 /run/osbuild/tree: /etc/hostname written.
+2026-10-29T02:59:30.355-04:00 
+2026-10-29T02:59:30.356-04:00 ⏱  Duration: 0.29s
+2026-10-29T02:59:30.357-04:00 org.osbuild.timezone: 6db3cc0a64d9a23945d543776850ea3817bdf98773df33c34811ef4d6a2ab553 {
+2026-10-29T02:59:30.357-04:00   "zone": "UTC"
+2026-10-29T02:59:30.358-04:00 }
+2026-10-29T02:59:30.607-04:00 /run/osbuild/tree: /etc/localtime written
+2026-10-29T02:59:30.638-04:00 
+2026-10-29T02:59:30.639-04:00 ⏱  Duration: 0.28s
+2026-10-29T02:59:30.640-04:00 org.osbuild.sysconfig: b3a1f1d25da226b3a3d0eb3cb6c3ffbd31ca44cb1a9aa884ec7b378f97a4ebd3 {
+2026-10-29T02:59:30.641-04:00   "kernel": {
+2026-10-29T02:59:30.641-04:00     "update_default": true,
+2026-10-29T02:59:30.642-04:00     "default_kernel": "kernel-core"
+2026-10-29T02:59:30.643-04:00   }
+2026-10-29T02:59:30.644-04:00 }
+2026-10-29T02:59:30.923-04:00 
+2026-10-29T02:59:30.924-04:00 ⏱  Duration: 0.28s
+2026-10-29T02:59:30.925-04:00 org.osbuild.fstab: 3ef02d74c4f2016319da33e3cfced9ed64bd692caec0e17cd478829083ce22c9 {
+2026-10-29T02:59:30.926-04:00   "filesystems": [
+2026-10-29T02:59:30.926-04:00     {
+2026-10-29T02:59:30.927-04:00       "uuid": "96306a89-2ce6-42e4-9aa9-96e7c760fa63",
+2026-10-29T02:59:30.928-04:00       "vfs_type": "ext4",
+2026-10-29T02:59:30.928-04:00       "path": "/",
+2026-10-29T02:59:30.929-04:00       "options": "defaults"
+2026-10-29T02:59:30.930-04:00     },
+2026-10-29T02:59:30.930-04:00     {
+2026-10-29T02:59:30.931-04:00       "uuid": "26d21e35-7a76-4907-80cf-bc5a1dcf7898",
+2026-10-29T02:59:30.932-04:00       "vfs_type": "ext4",
+2026-10-29T02:59:30.932-04:00       "path": "/boot",
+2026-10-29T02:59:30.933-04:00       "options": "defaults"
+2026-10-29T02:59:30.934-04:00     },
+2026-10-29T02:59:30.934-04:00     {
+2026-10-29T02:59:30.935-04:00       "uuid": "7027-8FC1",
+2026-10-29T02:59:30.936-04:00       "vfs_type": "vfat",
+2026-10-29T02:59:30.936-04:00       "path": "/boot/efi",
+2026-10-29T02:59:30.937-04:00       "options": "defaults,uid=0,gid=0,umask=077,shortname=winnt",
+2026-10-29T02:59:30.938-04:00       "passno": 2
+2026-10-29T02:59:30.938-04:00     }
+2026-10-29T02:59:30.939-04:00   ]
+2026-10-29T02:59:30.940-04:00 }
+2026-10-29T02:59:31.219-04:00 
+2026-10-29T02:59:31.220-04:00 ⏱  Duration: 0.30s
+2026-10-29T02:59:31.221-04:00 org.osbuild.grub2: f286c2519eb6dc25ba6db008a27c62fa30f8072203cc18cf6a305e419f9c603e {
+2026-10-29T02:59:31.222-04:00   "compat_version": 2,
+2026-10-29T02:59:31.222-04:00   "root_fs_uuid": "96306a89-2ce6-42e4-9aa9-96e7c760fa63",
+2026-10-29T02:59:31.223-04:00   "boot_fs_uuid": "26d21e35-7a76-4907-80cf-bc5a1dcf7898",
+2026-10-29T02:59:31.224-04:00   "kernel_opts": "no_timer_check console=tty1 console=ttyS0,115200n8 earlyprintk=ttyS0 systemd.firstboot=off",
+2026-10-29T02:59:31.225-04:00   "legacy": "i386-pc",
+2026-10-29T02:59:31.225-04:00   "uefi": {
+2026-10-29T02:59:31.226-04:00     "vendor": "fedora",
+2026-10-29T02:59:31.227-04:00     "unified": true
+2026-10-29T02:59:31.227-04:00   },
+2026-10-29T02:59:31.228-04:00   "saved_entry": "ffffffffffffffffffffffffffffffff-7.2.13-100.fc43.x86_64",
+2026-10-29T02:59:31.229-04:00   "write_cmdline": false,
+2026-10-29T02:59:31.230-04:00   "config": {
+2026-10-29T02:59:31.230-04:00     "default": "saved"
+2026-10-29T02:59:31.231-04:00   }
+2026-10-29T02:59:31.232-04:00 }
+2026-10-29T02:59:31.475-04:00 # GRUB Environment Block
+2026-10-29T02:59:31.476-04:00 saved_entry=ffffffffffffffffffffffffffffffff-7.2.13-100.fc43.x86_64
+2026-10-29T02:59:31.477-04:00 ###################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################
+2026-10-29T02:59:31.478-04:00 hybrid boot or unified grub config enabled. Writing alias grub config
+2026-10-29T02:59:31.519-04:00 
+2026-10-29T02:59:31.520-04:00 ⏱  Duration: 0.30s
+2026-10-29T02:59:31.521-04:00 org.osbuild.systemd: 359e1ca109a1bc99d03d91992a2d3f1d18a60eb9da84e7a07819005ca9a962f6 {
+2026-10-29T02:59:31.522-04:00   "enabled_services": [
+2026-10-29T02:59:31.522-04:00     "cloud-init-network.service",
+2026-10-29T02:59:31.523-04:00     "cloud-config.service",
+2026-10-29T02:59:31.524-04:00     "cloud-final.service",
+2026-10-29T02:59:31.525-04:00     "cloud-init-local.service"
+2026-10-29T02:59:31.525-04:00   ],
+2026-10-29T02:59:31.526-04:00   "default_target": "multi-user.target"
+2026-10-29T02:59:31.527-04:00 }
+2026-10-29T02:59:31.774-04:00 Created symlink '/run/osbuild/tree/etc/systemd/system/cloud-init.target.wants/cloud-init-network.service' → '/usr/lib/systemd/system/cloud-init-network.service'.
+2026-10-29T02:59:31.788-04:00 Created symlink '/run/osbuild/tree/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.
+2026-10-29T02:59:31.820-04:00 
+2026-10-29T02:59:31.821-04:00 ⏱  Duration: 0.30s
+2026-10-29T02:59:31.822-04:00 org.osbuild.machine-id: d5796a022f71d2a7089d0bca164aaed711d6523b53b09b99ae6008420b81827f {
+2026-10-29T02:59:31.823-04:00   "first-boot": "yes"
+2026-10-29T02:59:31.824-04:00 }
+2026-10-29T02:59:32.101-04:00 
+2026-10-29T02:59:32.101-04:00 ⏱  Duration: 0.28s
+2026-10-29T02:59:32.102-04:00 org.osbuild.selinux: 66fab551eedaa3be122d4cb4ab23784fa0ee90ea46600366cb30244fbb9971b9 {
+2026-10-29T02:59:32.103-04:00   "file_contexts": "etc/selinux/targeted/contexts/files/file_contexts"
+2026-10-29T02:59:32.104-04:00 }
+2026-10-29T02:59:33.245-04:00 
+2026-10-29T02:59:33.246-04:00 ⏱  Duration: 1.14s
+2026-10-29T02:59:33.247-04:00 Pipeline image: f059f485e14cb800a19ca76e11871e62b6f2e4e0a08e515e194199971400b6e9
+2026-10-29T02:59:33.248-04:00 Build
+2026-10-29T02:59:33.249-04:00   root: d3fe7f6a44eb2ece4b8919e1abea4abec7c8f652b90d6da0c1a8a3eaff0e69d0
+2026-10-29T02:59:33.249-04:00   runner: org.osbuild.fedora43 (org.osbuild.fedora38)
+2026-10-29T02:59:33.250-04:00 org.osbuild.truncate: 7b2e67944fc224fa462c6d3f4bb349b7dd6eccf4b54c6697bd58b5eca9043469 {
+2026-10-29T02:59:33.251-04:00   "filename": "disk.img",
+2026-10-29T02:59:33.252-04:00   "size": "5581570048"
+2026-10-29T02:59:33.252-04:00 }
+2026-10-29T02:59:33.531-04:00 
+2026-10-29T02:59:33.531-04:00 ⏱  Duration: 0.28s
+2026-10-29T02:59:33.532-04:00 org.osbuild.sfdisk: f8f71dccdb512088a1af25eb45cf7d1f9481f1aa224c05fedc783bfea537deb3 {
+2026-10-29T02:59:33.533-04:00   "label": "gpt",
+2026-10-29T02:59:33.534-04:00   "uuid": "D209C89E-EA5E-4FBD-B161-B461CCE297E0",
+2026-10-29T02:59:33.535-04:00   "partitions": [
+2026-10-29T02:59:33.535-04:00     {
+2026-10-29T02:59:33.536-04:00       "bootable": true,
+2026-10-29T02:59:33.537-04:00       "size": 2048,
+2026-10-29T02:59:33.537-04:00       "start": 2048,
+2026-10-29T02:59:33.538-04:00       "type": "21686148-6449-6E6F-744E-656564454649",
+2026-10-29T02:59:33.539-04:00       "uuid": "fecdeef3-3a1a-42d9-b4e3-5c717e3aff7a"
+2026-10-29T02:59:33.540-04:00     },
+2026-10-29T02:59:33.540-04:00     {
+2026-10-29T02:59:33.541-04:00       "size": 409600,
+2026-10-29T02:59:33.542-04:00       "start": 4096,
+2026-10-29T02:59:33.543-04:00       "type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+2026-10-29T02:59:33.543-04:00       "uuid": "e31309dc-dbef-4f7f-ae94-2245ce954c1c"
+2026-10-29T02:59:33.544-04:00     },
+2026-10-29T02:59:33.545-04:00     {
+2026-10-29T02:59:33.546-04:00       "size": 4194304,
+2026-10-29T02:59:33.546-04:00       "start": 413696,
+2026-10-29T02:59:33.547-04:00       "type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+2026-10-29T02:59:33.548-04:00       "uuid": "f5f656b4-834d-49bb-bb51-fba34c63c3e5"
+2026-10-29T02:59:33.548-04:00     },
+2026-10-29T02:59:33.549-04:00     {
+2026-10-29T02:59:33.550-04:00       "size": 6293471,
+2026-10-29T02:59:33.550-04:00       "start": 4608000,
+2026-10-29T02:59:33.551-04:00       "type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+2026-10-29T02:59:33.552-04:00       "uuid": "b6674858-a4f6-47bb-b651-4ede34f821ca"
+2026-10-29T02:59:33.552-04:00     }
+2026-10-29T02:59:33.553-04:00   ]
+2026-10-29T02:59:33.554-04:00 }
+2026-10-29T02:59:33.616-04:00 device/device (org.osbuild.loopback): loop0 acquired (locked: True)
+2026-10-29T02:59:33.866-04:00 label: gpt
+2026-10-29T02:59:33.867-04:00 label-id: D209C89E-EA5E-4FBD-B161-B461CCE297E0
+2026-10-29T02:59:33.868-04:00 start="2048", size="2048", type="21686148-6449-6E6F-744E-656564454649", uuid="fecdeef3-3a1a-42d9-b4e3-5c717e3aff7a", bootable
+2026-10-29T02:59:33.869-04:00 start="4096", size="409600", type="C12A7328-F81F-11D2-BA4B-00A0C93EC93B", uuid="e31309dc-dbef-4f7f-ae94-2245ce954c1c"
+2026-10-29T02:59:33.870-04:00 start="413696", size="4194304", type="0FC63DAF-8483-4772-8E79-3D69D8477DE4", uuid="f5f656b4-834d-49bb-bb51-fba34c63c3e5"
+2026-10-29T02:59:33.871-04:00 start="4608000", size="6293471", type="0FC63DAF-8483-4772-8E79-3D69D8477DE4", uuid="b6674858-a4f6-47bb-b651-4ede34f821ca"
+2026-10-29T02:59:33.890-04:00 {
+2026-10-29T02:59:33.890-04:00    "partitiontable": {
+2026-10-29T02:59:33.891-04:00       "label": "gpt",
+2026-10-29T02:59:33.892-04:00       "id": "D209C89E-EA5E-4FBD-B161-B461CCE297E0",
+2026-10-29T02:59:33.893-04:00       "device": "/dev/loop0",
+2026-10-29T02:59:33.894-04:00       "unit": "sectors",
+2026-10-29T02:59:33.895-04:00       "firstlba": 2048,
+2026-10-29T02:59:33.895-04:00       "lastlba": 10901470,
+2026-10-29T02:59:33.896-04:00       "sectorsize": 512,
+2026-10-29T02:59:33.897-04:00       "partitions": [
+2026-10-29T02:59:33.898-04:00          {
+2026-10-29T02:59:33.899-04:00             "node": "/dev/loop0p1",
+2026-10-29T02:59:33.900-04:00             "start": 2048,
+2026-10-29T02:59:33.900-04:00             "size": 2048,
+2026-10-29T02:59:33.901-04:00             "type": "21686148-6449-6E6F-744E-656564454649",
+2026-10-29T02:59:33.902-04:00             "uuid": "FECDEEF3-3A1A-42D9-B4E3-5C717E3AFF7A"
+2026-10-29T02:59:33.903-04:00          },{
+2026-10-29T02:59:33.903-04:00             "node": "/dev/loop0p2",
+2026-10-29T02:59:33.904-04:00             "start": 4096,
+2026-10-29T02:59:33.905-04:00             "size": 409600,
+2026-10-29T02:59:33.906-04:00             "type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+2026-10-29T02:59:33.906-04:00             "uuid": "E31309DC-DBEF-4F7F-AE94-2245CE954C1C"
+2026-10-29T02:59:33.907-04:00          },{
+2026-10-29T02:59:33.908-04:00             "node": "/dev/loop0p3",
+2026-10-29T02:59:33.909-04:00             "start": 413696,
+2026-10-29T02:59:33.910-04:00             "size": 4194304,
+2026-10-29T02:59:33.910-04:00             "type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+2026-10-29T02:59:33.911-04:00             "uuid": "F5F656B4-834D-49BB-BB51-FBA34C63C3E5"
+2026-10-29T02:59:33.912-04:00          },{
+2026-10-29T02:59:33.913-04:00             "node": "/dev/loop0p4",
+2026-10-29T02:59:33.913-04:00             "start": 4608000,
+2026-10-29T02:59:33.914-04:00             "size": 6293471,
+2026-10-29T02:59:33.915-04:00             "type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+2026-10-29T02:59:33.916-04:00             "uuid": "B6674858-A4F6-47BB-B651-4EDE34F821CA"
+2026-10-29T02:59:33.917-04:00          }
+2026-10-29T02:59:33.917-04:00       ]
+2026-10-29T02:59:33.918-04:00    }
+2026-10-29T02:59:33.919-04:00 }
+2026-10-29T02:59:33.935-04:00 
+2026-10-29T02:59:33.936-04:00 ⏱  Duration: 0.40s
+2026-10-29T02:59:33.937-04:00 org.osbuild.mkfs.fat: a898f879cb66847ebcb7760b069b88ccfd514d6e413944fbc8c7312b4380d946 {
+2026-10-29T02:59:33.937-04:00   "volid": "70278FC1",
+2026-10-29T02:59:33.938-04:00   "label": "ESP"
+2026-10-29T02:59:33.939-04:00 }
+2026-10-29T02:59:34.015-04:00 device/device (org.osbuild.loopback): loop0 acquired (locked: True)
+2026-10-29T02:59:34.266-04:00 mkfs.fat 4.2 (2021-01-31)
+2026-10-29T02:59:34.314-04:00 
+2026-10-29T02:59:34.314-04:00 ⏱  Duration: 0.38s
+2026-10-29T02:59:34.315-04:00 org.osbuild.mkfs.ext4: d165b99c81aa37639ceb8276bf4ada303f525ae600df8e6b900381970513a4a0 {
+2026-10-29T02:59:34.316-04:00   "uuid": "26d21e35-7a76-4907-80cf-bc5a1dcf7898",
+2026-10-29T02:59:34.317-04:00   "label": "boot"
+2026-10-29T02:59:34.317-04:00 }
+2026-10-29T02:59:34.389-04:00 device/device (org.osbuild.loopback): loop0 acquired (locked: True)
+2026-10-29T02:59:34.634-04:00 mke2fs 1.47.3 (8-Jul-2025)
+2026-10-29T02:59:34.635-04:00 Discarding device blocks:      0/524288             done                            
+2026-10-29T02:59:34.636-04:00 Creating filesystem with 524288 4k blocks and 131072 inodes
+2026-10-29T02:59:34.637-04:00 Filesystem UUID: 26d21e35-7a76-4907-80cf-bc5a1dcf7898
+2026-10-29T02:59:34.638-04:00 Superblock backups stored on blocks: 
+2026-10-29T02:59:34.638-04:00 	32768, 98304, 163840, 229376, 294912
+2026-10-29T02:59:34.639-04:00 
+2026-10-29T02:59:34.640-04:00 Allocating group tables:  0/16     done                            
+2026-10-29T02:59:34.641-04:00 Writing inode tables:  0/16     done                            
+2026-10-29T02:59:34.641-04:00 Creating journal (16384 blocks): done
+2026-10-29T02:59:34.645-04:00 Writing superblocks and filesystem accounting information:  0/16     done
+2026-10-29T02:59:34.646-04:00 
+2026-10-29T02:59:34.696-04:00 
+2026-10-29T02:59:34.697-04:00 ⏱  Duration: 0.38s
+2026-10-29T02:59:34.697-04:00 org.osbuild.mkfs.ext4: 73c7c40d64d68db991feb4af33939797ad8af5b7ba51c78f0d8f34330afa1d20 {
+2026-10-29T02:59:34.698-04:00   "uuid": "96306a89-2ce6-42e4-9aa9-96e7c760fa63",
+2026-10-29T02:59:34.699-04:00   "label": "root"
+2026-10-29T02:59:34.700-04:00 }
+2026-10-29T02:59:34.775-04:00 device/device (org.osbuild.loopback): loop0 acquired (locked: True)
+2026-10-29T02:59:35.021-04:00 mke2fs 1.47.3 (8-Jul-2025)
+2026-10-29T02:59:35.022-04:00 Discarding device blocks:      0/786432             done                            
+2026-10-29T02:59:35.023-04:00 Creating filesystem with 786432 4k blocks and 196992 inodes
+2026-10-29T02:59:35.024-04:00 Filesystem UUID: 96306a89-2ce6-42e4-9aa9-96e7c760fa63
+2026-10-29T02:59:35.025-04:00 Superblock backups stored on blocks: 
+2026-10-29T02:59:35.025-04:00 	32768, 98304, 163840, 229376, 294912
+2026-10-29T02:59:35.026-04:00 
+2026-10-29T02:59:35.027-04:00 Allocating group tables:  0/24     done                            
+2026-10-29T02:59:35.028-04:00 Writing inode tables:  0/24     done                            
+2026-10-29T02:59:35.029-04:00 Creating journal (16384 blocks): done
+2026-10-29T02:59:35.034-04:00 Writing superblocks and filesystem accounting information:  0/24     done
+2026-10-29T02:59:35.034-04:00 
+2026-10-29T02:59:35.081-04:00 
+2026-10-29T02:59:35.082-04:00 ⏱  Duration: 0.39s
+2026-10-29T02:59:35.083-04:00 org.osbuild.copy: 3d7a92567dd06a9aa0e07ac2c4f2623f1a5955ee8c78b2b0ba91e0f05b9bcd9c {
+2026-10-29T02:59:35.083-04:00   "paths": [
+2026-10-29T02:59:35.084-04:00     {
+2026-10-29T02:59:35.085-04:00       "from": "input://root-tree/",
+2026-10-29T02:59:35.085-04:00       "to": "mount://-/"
+2026-10-29T02:59:35.086-04:00     }
+2026-10-29T02:59:35.087-04:00   ]
+2026-10-29T02:59:35.088-04:00 }
+2026-10-29T02:59:35.226-04:00 device/- (org.osbuild.loopback): loop0 acquired (locked: False)
+2026-10-29T02:59:35.297-04:00 device/boot (org.osbuild.loopback): loop1 acquired (locked: False)
+2026-10-29T02:59:35.367-04:00 device/boot-efi (org.osbuild.loopback): loop2 acquired (locked: False)
+2026-10-29T02:59:35.437-04:00 mount/- (org.osbuild.ext4): mounting /dev/loop0 -> /var/cache/image-builder/store/tmp/buildroot-tmp-5e0lk962/mounts/
+2026-10-29T02:59:35.644-04:00 mount/boot (org.osbuild.ext4): mounting /dev/loop1 -> /var/cache/image-builder/store/tmp/buildroot-tmp-5e0lk962/mounts/boot
+2026-10-29T02:59:35.718-04:00 mount/boot-efi (org.osbuild.fat): mounting /dev/loop2 -> /var/cache/image-builder/store/tmp/buildroot-tmp-5e0lk962/mounts/boot/efi
+2026-10-29T02:59:35.965-04:00 copying '/run/osbuild/inputs/root-tree/.' -> '/run/osbuild/mounts/.'
+2026-10-29T02:59:38.454-04:00 mount/boot-efi (org.osbuild.fat): umount: /var/cache/image-builder/store/tmp/buildroot-tmp-5e0lk962/mounts/boot/efi unmounted
+2026-10-29T02:59:38.565-04:00 mount/boot (org.osbuild.ext4): umount: /var/cache/image-builder/store/tmp/buildroot-tmp-5e0lk962/mounts/boot unmounted
+2026-10-29T02:59:38.833-04:00 mount/- (org.osbuild.ext4): umount: /var/cache/image-builder/store/tmp/buildroot-tmp-5e0lk962/mounts/ unmounted
+2026-10-29T02:59:39.037-04:00 
+2026-10-29T02:59:39.038-04:00 ⏱  Duration: 3.96s
+2026-10-29T02:59:39.039-04:00 org.osbuild.grub2.inst: f059f485e14cb800a19ca76e11871e62b6f2e4e0a08e515e194199971400b6e9 {
+2026-10-29T02:59:39.040-04:00   "filename": "disk.img",
+2026-10-29T02:59:39.040-04:00   "platform": "i386-pc",
+2026-10-29T02:59:39.041-04:00   "location": 2048,
+2026-10-29T02:59:39.042-04:00   "core": {
+2026-10-29T02:59:39.043-04:00     "type": "mkimage",
+2026-10-29T02:59:39.043-04:00     "partlabel": "gpt",
+2026-10-29T02:59:39.044-04:00     "filesystem": "ext4"
+2026-10-29T02:59:39.045-04:00   },
+2026-10-29T02:59:39.045-04:00   "prefix": {
+2026-10-29T02:59:39.046-04:00     "type": "partition",
+2026-10-29T02:59:39.047-04:00     "partlabel": "gpt",
+2026-10-29T02:59:39.048-04:00     "number": 2,
+2026-10-29T02:59:39.048-04:00     "path": "/grub2"
+2026-10-29T02:59:39.049-04:00   }
+2026-10-29T02:59:39.050-04:00 }
+2026-10-29T02:59:39.288-04:00 prefix: (,gpt3)/grub2
+2026-10-29T02:59:39.289-04:00 grub2-mkimage: info: the total module size is 0x552c.
+2026-10-29T02:59:39.290-04:00 grub2-mkimage: info: reading /usr/lib/grub/i386-pc/kernel.img.
+2026-10-29T02:59:39.291-04:00 grub2-mkimage: info: locating the section .text at 0x0.
+2026-10-29T02:59:39.292-04:00 grub2-mkimage: info: locating the section .rodata at 0xbed4.
+2026-10-29T02:59:39.293-04:00 grub2-mkimage: info: locating the section .module_license at 0xdca8.
+2026-10-29T02:59:39.293-04:00 grub2-mkimage: info: locating the section .data at 0xdce0.
+2026-10-29T02:59:39.294-04:00 grub2-mkimage: info: locating the section .bss at 0xe640.
+2026-10-29T02:59:39.295-04:00 grub2-mkimage: info: reading /usr/lib/grub/i386-pc/biosdisk.mod.
+2026-10-29T02:59:39.296-04:00 grub2-mkimage: info: reading /usr/lib/grub/i386-pc/part_gpt.mod.
+2026-10-29T02:59:39.297-04:00 grub2-mkimage: info: reading /usr/lib/grub/i386-pc/fshelp.mod.
+2026-10-29T02:59:39.297-04:00 grub2-mkimage: info: reading /usr/lib/grub/i386-pc/ext2.mod.
+2026-10-29T02:59:39.298-04:00 grub2-mkimage: info: kernel_img=0x5581abec1870, kernel_size=0xe640.
+2026-10-29T02:59:39.320-04:00 grub2-mkimage: info: the core size is 0x7939.
+2026-10-29T02:59:39.321-04:00 grub2-mkimage: info: reading /usr/lib/grub/i386-pc/lzma_decompress.img.
+2026-10-29T02:59:39.322-04:00 grub2-mkimage: info: reading /usr/lib/grub/i386-pc/diskboot.img.
+2026-10-29T02:59:39.322-04:00 grub2-mkimage: info: writing 0x200 bytes.
+2026-10-29T02:59:39.323-04:00 grub2-mkimage: info: writing 0x8449 bytes.
+2026-10-29T02:59:39.324-04:00 grub core size is 34377
+2026-10-29T02:59:39.325-04:00 wiring core to (2048, 1048576)
+2026-10-29T02:59:39.326-04:00 sector start param: 1049076
+2026-10-29T02:59:39.353-04:00 
+2026-10-29T02:59:39.354-04:00 ⏱  Duration: 0.32s
+2026-10-29T02:59:39.355-04:00 Pipeline qcow2: 727dfbfbad66b29642a7ff29f5ca5cdeb90bf719bbebfbce1cedd09c6aa9b9bd
+2026-10-29T02:59:39.355-04:00 Build
+2026-10-29T02:59:39.356-04:00   root: d3fe7f6a44eb2ece4b8919e1abea4abec7c8f652b90d6da0c1a8a3eaff0e69d0
+2026-10-29T02:59:39.357-04:00   runner: org.osbuild.fedora43 (org.osbuild.fedora38)
+2026-10-29T02:59:39.358-04:00 org.osbuild.qemu: 727dfbfbad66b29642a7ff29f5ca5cdeb90bf719bbebfbce1cedd09c6aa9b9bd {
+2026-10-29T02:59:39.358-04:00   "filename": "disk.qcow2",
+2026-10-29T02:59:39.359-04:00   "format": {
+2026-10-29T02:59:39.360-04:00     "type": "qcow2",
+2026-10-29T02:59:39.360-04:00     "compat": "1.1"
+2026-10-29T02:59:39.361-04:00   }
+2026-10-29T02:59:39.362-04:00 }
+2026-10-29T03:00:01.812-04:00 
+2026-10-29T03:00:01.812-04:00 ⏱  Duration: 22.46s
+2026-10-29T03:00:01.813-04:00 manifest - finished successfully
+2026-10-29T03:00:03.059-04:00 build:    	d3fe7f6a44eb2ece4b8919e1abea4abec7c8f652b90d6da0c1a8a3eaff0e69d0
+2026-10-29T03:00:03.060-04:00 os:       	66fab551eedaa3be122d4cb4ab23784fa0ee90ea46600366cb30244fbb9971b9
+2026-10-29T03:00:03.061-04:00 image:    	f059f485e14cb800a19ca76e11871e62b6f2e4e0a08e515e194199971400b6e9
+2026-10-29T03:00:03.062-04:00 qcow2:    	727dfbfbad66b29642a7ff29f5ca5cdeb90bf719bbebfbce1cedd09c6aa9b9bd
+2026-10-29T03:00:03.079-04:00 Image build successful: out-ok/fedora-43-generic-qcow2-x86_64.qcow2

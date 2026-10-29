@@ -143,10 +143,41 @@ osbuild_host_packages:
     - scap-security-guide
     - python3-tomli
 
+# Packages required for the osbuild_image_build Ansible module on each builder host.
+# Fedora packages activemodel and activesupport as RPMs. Enterprise Linux (AlmaLinux,
+# Rocky) ships ruby, rubygems and rubygem-json in AppStream, while activemodel and
+# activesupport are pure-Ruby gems installed system-wide by community.general.gem.
+osbuild_ruby_packages:
+  Fedora:
+    - ruby
+    - ruby-devel
+    - rubygems
+    - rubygem-activemodel
+    - rubygem-activesupport
+    - rubygem-json
+  AlmaLinux:
+    - ruby
+    - ruby-devel
+    - rubygems
+    - rubygem-json
+  Rocky:
+    - ruby
+    - ruby-devel
+    - rubygems
+    - rubygem-json
+
 # Build timeout in seconds (default: 4 hours for oneAPI builds)
 # [COMPATIBILITY] Retained for backward compatibility.
 # Deprecated: composer orchestration cadence variables retained because some callers still import them.
 osbuild_build_timeout: 14400
+
+# Seconds between progress polls while the build runs (tasks/build_poll.yml
+# prints one "[build] ..." line per poll from the newest progress record).
+osbuild_progress_interval: 30
+
+# Root-owned directory on each builder host that receives the osbuild_progress
+# .gem built on the controller (tasks/install.yml).
+osbuild_progress_gem_dir: "/usr/local/share/osbuild-progress"
 
 # Number of build retry attempts on failure
 # [COMPATIBILITY] Retained for backward compatibility.
