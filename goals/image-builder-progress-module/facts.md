@@ -1,0 +1,27 @@
+# Facts
+
+- A local gem `osbuild_progress` lives in the repo (gems/osbuild_progress/) and holds the image-builder output parser and the JSON Lines record writer. Its only runtime dependencies are Ruby stdlib.
+- install.yml installs ruby, rubygem-activemodel, rubygem-activesupport and rubygem-json with dnf, then installs virtus, ansible_module and the built osbuild_progress .gem system-wide (user_install: false, become) on every builder host.
+- Module `osbuild_image_build` at roles/osbuild/library/osbuild_image_build is a Ruby script (#!/usr/bin/ruby, # WANT_JSON) subclassing AnsibleModule and requiring osbuild_progress; it runs under system Ruby with become: true.
+- The module accepts image_type, distro, blueprint (required), extra_repos (list, default []), image_size (optional), output_dir (required), progress_file (required), progress_link (optional), with_buildlog (default true), and rejects a missing required parameter with fail_json before running image-builder.
+- The module runs `image-builder build <type> --distro … --blueprint … [--extra-repo …] [--image-size …] --progress verbose [--with-buildlog]` as an argv array with no shell.
+- While the build runs, the module appends one JSON Lines record per parsed event to progress_file and flushes each line; each record has ts, event (phase|stage|log|result), phase, pipeline, stage, step, total, elapsed_s, message.
+- The last line of every progress file is an `event: result` record with status, image_path and exit_code, for both successful and failed builds.
+- The progress file is {{ osbuild_log_dir }}/{{ osbuild_blueprint_name }}-<epoch>.progress.jsonl and {{ osbuild_log_dir }}/current.progress.jsonl is a symlink to the newest one; earlier files are kept.
+- On exit code 0 the module returns changed: true, status FINISHED, image_path, progress_file, exit_code, duration_s, stages (list of pipeline/stage/duration_s), stdout_tail, stderr_tail (last 50 lines each) and cmd.
+- On a non-zero exit the module calls fail_json with status FAILED and the same fields, and the existing rescue block in build.yml writes them into build-failure-<epoch>.log.
+- In check mode the module returns the cmd argv it would run, changed: false, and does not start image-builder.
+- build.yml starts the module with async: osbuild_build_timeout and poll: 0, then tasks/build_poll.yml repeats every osbuild_progress_interval seconds (default 30) until the job finishes or times out.
+- Each poll iteration prints one line in ansible-playbook output, e.g. `[build] pipeline os · stage 12/40 org.osbuild.rpm · 5m12s`, built from the last progress record.
+- The success path in build.yml uses the module's image_path instead of the find + newest-mtime lookup.
+- tasks/bootc.yml is unchanged.
+- The gem ships a CLI (osbuild-progress-parse --file PATH [--link PATH]) that reads image-builder output on stdin, passes it through to stdout, and writes the same JSON Lines records the module writes.
+- templates/image-builder-build.sh.j2 runs image-builder with --progress verbose piped into osbuild-progress-parse, so manual builds produce a progress file the viewer can read, and the script still exits with image-builder's exit code.
+- bin/osbuild-progress [HOST] [--file PATH] [--exit-on-done] runs on the controller with bundle exec; bubbletea and bubbles are added to the Gemfile and ratatui_ruby stays.
+- With no HOST the viewer shows one panel per host in the inventory builder group; a host with ansible_connection: local is read from the local file, other hosts through `ssh <ansible_host> tail -F` of current.progress.jsonl.
+- Each panel shows blueprint/distro/image type, phase, a progress bar for step/total, current stage with a spinner, elapsed time, the last 5 log lines, and a green or red banner when the result record arrives.
+- The viewer exits on `q`, and with --exit-on-done it exits once every panel has a result record.
+- spec/fixtures/image_builder/ holds captured --progress verbose output from one real successful and one real failing build on gir, and the parser specs run against them.
+- RSpec covers the parser, the module (against a stub image-builder on PATH), the parser CLI and the viewer model update/view; Cucumber drives ansible-playbook on localhost against the stub and checks the poll lines, the failure report and the symlink.
+- rubocop passes on all new Ruby code and ansible-lint passes on build.yml, build_poll.yml and install.yml.
+- A real build on gir and a real build on tinybot both finish through the module, with bin/osbuild-progress showing both panels live.

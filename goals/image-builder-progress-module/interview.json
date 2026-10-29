@@ -1,0 +1,46 @@
+{
+  "stage": "interview",
+  "title": "image-builder realtime progress module (Ruby)",
+  "goalSlug": "image-builder-progress-module",
+  "questions": [
+    {
+      "id": "bootc-scope",
+      "prompt": "Does tasks/bootc.yml (the bootc image build path) also switch to the new module?",
+      "description": "Grill decisions 1-8 are settled (see grill-decisions.md). bootc.yml also invokes image-builder, but bootc builds use a container ref, so the parser and parameters differ.",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Out of scope for this goal; build.yml only. bootc is a follow-up goal.",
+      "recommendedOptionIds": ["out"],
+      "options": [
+        { "id": "out", "label": "Out of scope — build.yml only" },
+        { "id": "in", "label": "In scope — bootc.yml uses the module too" }
+      ],
+      "required": true
+    },
+    {
+      "id": "script-template",
+      "prompt": "What happens to templates/image-builder-build.sh.j2 (the rendered manual-build script)?",
+      "description": "It runs image-builder outside Ansible, so the module does not cover it.",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Leave it unchanged; out of scope.",
+      "recommendedOptionIds": ["unchanged"],
+      "options": [
+        { "id": "unchanged", "label": "Leave unchanged" },
+        { "id": "tee", "label": "Add --progress verbose and pipe through a small Ruby parser CLI that writes the same JSON Lines file, so the viewer also works for manual builds" }
+      ],
+      "required": true
+    },
+    {
+      "id": "code-layout",
+      "prompt": "Where does the shared Ruby code (progress parser, JSON Lines writer) live?",
+      "description": "Ansible ships only the single module file to the build host; Ruby modules get no module_utils bundling. The viewer on the controller reuses the record schema.",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Self-contained module file roles/osbuild/library/osbuild_image_build with the parser inline; viewer and its model in lib/osbuild_progress/ at repo root; specs load the module file directly; record schema documented once in roles/osbuild/README.md.",
+      "recommendedOptionIds": ["inline"],
+      "options": [
+        { "id": "inline", "label": "Parser inline in the module file; viewer in lib/osbuild_progress/" },
+        { "id": "gem", "label": "Local gem (osbuild_progress) installed on build hosts and controller; module requires it" }
+      ],
+      "required": true
+    }
+  ]
+}
