@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### 🐛 Bug Fixes
+
+- 🐛 fix(osbuild): enforce `umask 0022` in the generated build script (`templates/image-builder-build.sh.j2`) and the `osbuild_image_build` module, so installer rootfs files (`/etc/machine-id`) stay world-readable (0644) on hardened CIS `0027` build hosts
+- 🐛 fix(osbuild): wait for in-play builds via `ansible.builtin.async_status` without the inline `build_poll.yml` poller; the play now directs operators to `just watch` for live progress
+
 ## [0.7.0] - 2026-10-29
 
 ### 🚀 Features

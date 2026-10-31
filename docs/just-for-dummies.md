@@ -52,8 +52,8 @@ builder with `just host=gir <recipe>` or `OSBUILD_HOST=gir just <recipe>`.
    offending field if it rejects it), then builds the ISO on the builder —
    inside the play, no second step.
 
-   While it runs, the play sits on one task: "Watch the build progress until
-   the job finishes". That is the silent watch task. It blocks there until the
+   While it runs, the play sits on one task: "Wait for the image-builder job
+   to finish". That is the silent wait task. It blocks there until the
    image is done — up to four hours — and prints no live progress to your
    terminal. The play is not hung; it is building. At the end the play prints
    the result: `BUILD COMPLETED SUCCESSFULLY` with the output file

@@ -171,8 +171,9 @@ osbuild_ruby_packages:
 # Deprecated: composer orchestration cadence variables retained because some callers still import them.
 osbuild_build_timeout: 14400
 
-# Seconds between progress polls while the build runs (tasks/build_poll.yml
-# prints one "[build] ..." line per poll from the newest progress record).
+# Seconds between async_status retries while the play waits for the build
+# (tasks/build.yml clamps it to at least 1 second and at most
+# osbuild_build_timeout).
 osbuild_progress_interval: 30
 
 # Root-owned directory on each builder host that receives the osbuild_progress

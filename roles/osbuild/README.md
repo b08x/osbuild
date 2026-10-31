@@ -27,7 +27,7 @@ This role automates the complete workflow for building custom workstation images
 1. **Infrastructure Setup**: Installs and configures image-builder-cli on a Fedora or AlmaLinux build host
 2. **Repository Configuration**: Loads third-party repository sources (RPM Fusion, EPEL, NVIDIA, Intel oneAPI)
 3. **Blueprint Management**: Creates and validates blueprint definitions
-4. **Build Execution**: Compiles the ISO image and displays one inline progress line via `osbuild-progress-parse --watch` (`tasks/build_poll.yml`); the failure report records the poller's exit code
+4. **Build Execution**: Compiles the ISO image asynchronously and waits for the job with `ansible.builtin.async_status` (`tasks/build.yml`); the play prints no live progress, so monitor it in another terminal with `just watch`, and the failure report records the build's exit code, duration and progress file
 5. **Image Delivery**: Downloads the final ISO to a specified output directory
 
 The role supports both **static blueprints** (TOML files) and **dynamic templating** (Jinja2) for maximum flexibility.
@@ -200,8 +200,8 @@ These apply only with `osbuild_only_generate: false`:
 
 | Variable | Default | Description |
 |---|---|---|
-| `osbuild_progress_interval` | `30` | Seconds between inline progress polls, passed to `osbuild-progress-parse --watch --interval` (`tasks/build_poll.yml`) |
-| `osbuild_build_timeout` | `14400` | Seconds before the in-play build is abandoned; also the `--timeout` of the inline progress watch, which exits `124` when it elapses |
+| `osbuild_progress_interval` | `30` | Seconds between `async_status` retries while the play waits for the build (clamped to at least 1 second and at most `osbuild_build_timeout`, `tasks/build.yml`) |
+| `osbuild_build_timeout` | `14400` | Seconds before the in-play build is abandoned; also the async job window and the basis of the wait task's retry count (`osbuild_build_timeout // poll delay + 10`) |
 | `osbuild_build_retries` | `1` | Extra attempts after a failed build (60 s pause before each) |
 | `osbuild_verbose` | `false` | Print the image-builder command before running it |
 | `osbuild_keep_logs` | `true` | Write image-builder stdout/stderr to `osbuild_log_dir` on failure |
@@ -331,7 +331,7 @@ ISO image types only. Details in [Installer Kickstart](#installer-kickstart) and
 | `osbuild_firstboot_enabled` | `true` | First-login yadm dotfiles splash (desktop images) |
 | `osbuild_kickstart_file` | `kickstart/syncopated.ks.j2` | Kickstart template under `templates/`; set only to use your own template |
 | `osbuild_output_owner` | connecting user (`playbooks/build.yml`) | Owner of the generated files |
-| `osbuild_output_mode` | `0644` (`0600` with remote logging) | Mode of the blueprint, build script and image; the credentials file is always 0600 |
+| `osbuild_output_mode` | `0644` (`0600` with remote logging) | Mode of the blueprint, build script and image; the credentials file is always 0600. The build process itself resets the umask to `0022` (`templates/image-builder-build.sh.j2`, `library/osbuild_image_build`), so a hardened login shell (CIS umask `027`) cannot leak `0640` modes into the installer rootfs — `/etc/machine-id` must stay world-readable (`0644`) for dbus-broker to start |
 | `osbuild_controller_python` | `ansible_playbook_python` | Must import `passlib` (checked before anything else) |
 | `osbuild_audit_policy`, `osbuild_audit_warn_free_percent`, `osbuild_audit_admin_free_percent` | see defaults | Per-profile auditd cap and audit volume; warning (25) and rotation (10) thresholds |
 
@@ -1216,7 +1216,7 @@ SYNCOPATED_VM_ISO=<iso> python3 -m pytest tests/test_vm_install.py -s   # unatte
 1. Increase timeout: `osbuild_build_timeout: 21600`
 2. Consider removing `intel-oneapi` from `osbuild_blueprint_components` for faster builds
 3. Check network speed for repository downloads
-4. Watch the inline progress line (`osbuild-progress-parse --watch`; see the repository README's "Inline watch mode") or the console output
+4. Watch live progress in another terminal with `just watch` (see the repository README's "Watching a Build"), or check the console output
 
 ### Insufficient Disk Space
 

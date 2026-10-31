@@ -366,6 +366,13 @@ bash -c 'image-builder manifest image-installer --distro rocky-10.2 --arch x86_6
 > and `dracut` (no `/dev/log`, no block devices in the sandbox). These are
 > expected; a failed osbuild stage or a non-zero exit code is the real signal.
 
+> **Build host umask:** the generated build script and the
+> `osbuild_image_build` module both reset the process umask to `0022`
+> (`templates/image-builder-build.sh.j2`, `library/osbuild_image_build`), so
+> a hardened login shell (CIS umask `027`) cannot leak `0640` modes into the
+> installer rootfs — `/etc/machine-id` must stay world-readable (`0644`) for
+> dbus-broker to start on the installed system.
+
 ---
 
 ## Build Progress
@@ -376,8 +383,8 @@ Every build writes one JSON object per line to
 `{{ osbuild_log_dir }}/{{ osbuild_blueprint_name }}-<epoch>.progress.jsonl`;
 `{{ osbuild_log_dir }}/current.progress.jsonl` is a symlink to the newest
 file, and earlier files are kept. Files are root-owned, mode `0644`. The
-`osbuild_image_build` module, `tasks/build_poll.yml`, and both Ruby tools
-below read or write this format.
+`osbuild_image_build` module and both Ruby tools below read or write this
+format.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -409,10 +416,10 @@ Two Ruby tools consume the format:
 | `osbuild-progress-parse` | From `gems/osbuild_progress` (stdlib-only Ruby ≥ 3.3): pipes `image-builder build ... \| osbuild-progress-parse --file F` to write the JSON Lines records, records the final exit code (`--result CODE`), or emits one-line poll output (`--poll-line F`) |
 
 The role builds the gem on the controller, installs it on each builder, and
-symlinks `osbuild-progress-parse` into `/usr/bin` (sudo `secure_path`);
-`roles/osbuild/tasks/build_poll.yml` runs the poller in `--watch` mode (below)
-during an Ansible-driven build. Manual `build-<name>.sh` runs write the same
-format.
+symlinks `osbuild-progress-parse` into `/usr/bin` (sudo `secure_path`); the
+play waits for the asynchronous build with `ansible.builtin.async_status`
+(`roles/osbuild/tasks/build.yml`) and directs operators to `just watch` for
+live progress. Manual `build-<name>.sh` runs write the same format.
 
 ### Inline watch mode
 
@@ -420,10 +427,12 @@ format.
 osbuild-progress-parse --watch PATH [--interval SECONDS] [--timeout SECONDS]
 ```
 
-For live feedback on your workstation while `just iso` runs you do not run
-this by hand: the play runs it on the builder (below), and `just watch` —
-in a second terminal, `just host=gir watch` for the other builder — is the
-one-command way to watch the same build with the TUI viewer above.
+The play no longer runs this mode during builds; it waits for the async job
+with `ansible.builtin.async_status` and prints no live progress. For live
+feedback while `just iso` runs, use `just watch` — in a second terminal,
+`just host=gir watch` for the other builder — the one-command way to watch
+the same build with the TUI viewer above. `--watch` remains a manual,
+on-the-builder tool.
 
 Polls the progress JSONL file — `{{ osbuild_log_dir }}/current.progress.jsonl`
 when wired through the role — until the `result` record appears. The other
@@ -448,20 +457,21 @@ Watch a build by hand on a builder:
 osbuild-progress-parse --watch /var/tmp/osbuild-logs/current.progress.jsonl
 ```
 
-`roles/osbuild/tasks/build_poll.yml` invokes it during image builds as
-`osbuild-progress-parse --watch <progress-file> --interval {{ osbuild_progress_interval | int }} --timeout {{ osbuild_build_timeout | int }}`
-— one watch task plus `async_status` until finished; the async wrapper still
-enforces the timeout and kills the job. Two role variables tune it, set in
+The play waits for the asynchronous build with `ansible.builtin.async_status`
+(`roles/osbuild/tasks/build.yml`): it retries every `_osbuild_poll_delay`
+seconds — `osbuild_progress_interval` clamped to at least 1 second and at
+most `osbuild_build_timeout` — for `osbuild_build_timeout //
+_osbuild_poll_delay + 10` retries, and the async wrapper enforces the job
+timeout and kills the job. Two role variables tune the wait, set in
 `roles/osbuild/defaults/main.yml`:
 
 | Variable | Default | Description |
 |---|---|---|
-| `osbuild_progress_interval` | `30` | Seconds between polls, passed to `--interval` |
-| `osbuild_build_timeout` | `14400` | Seconds after which the watch exits `124`; also the async wrapper's job timeout |
+| `osbuild_progress_interval` | `30` | Seconds between `async_status` retries (clamped to at least 1 and at most `osbuild_build_timeout`) |
+| `osbuild_build_timeout` | `14400` | Async job window in seconds; also fixes the retry count of the wait task |
 
-Both must resolve to positive integers: a value of `0` makes the CLI exit `2`,
-and because the watch task is `failed_when: false`, the progress display is
-silently skipped.
+Both must resolve to positive integers: the wait clamps a value of `0` up to
+1 second, and the async wrapper abandons the job when the window elapses.
 
 ---
 

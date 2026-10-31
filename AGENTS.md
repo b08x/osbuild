@@ -306,10 +306,11 @@ sudo syncopated-scan                             # tailored report: deviations "
 - Requires both `osbuild_ansible_pull_repo` AND `osbuild_ansible_pull_args` to be set
 - Kickstart injection happens only when both variables are non-empty
 
-**Inline build progress watching**:
-- In-play builds show one inline progress line via `osbuild-progress-parse --watch` (`roles/osbuild/tasks/build_poll.yml`)
-- Poller exit code equals the build's exit code; `124` on timeout, `2` on usage errors
-- Tuned by `osbuild_progress_interval` (30 s) and `osbuild_build_timeout` (14400 s); manual usage in README "Inline watch mode"
+**Build progress watching**:
+- In-play builds run asynchronously; the play waits via `ansible.builtin.async_status` (`roles/osbuild/tasks/build.yml`) and prints no live progress
+- Operators watch live progress in another terminal with `just watch`
+- `osbuild_progress_interval` (30 s) sets the async retry delay (clamped ≥ 1 s, ≤ timeout); `osbuild_build_timeout` (14400 s) sets the job window and retry count
+- The build resets the umask to `0022` (template + `osbuild_image_build` module) so installer rootfs files stay world-readable on hardened (CIS `027`) build hosts
 
 ### Architecture Patterns
 
