@@ -180,13 +180,18 @@ Converging a running machine belongs to Layer 1. The handoff runs through one
 injected script:
 
 1. `roles/osbuild/tasks/blueprint.yml` injects the first-login splash —
-   `/usr/local/bin/syncopated-firstboot`, its launcher, and its XDG autostart
-   entry — into every prepared blueprint, gated by `osbuild_firstboot_enabled`
+   `/usr/local/bin/syncopated-firstboot`, its launcher, its XDG autostart
+   entry, and its tty1 profile hook (`/etc/profile.d/syncopated-firstboot.sh`)
+   — into every prepared blueprint, gated by `osbuild_firstboot_enabled`
    (on by default; container builds switch it off).
-2. At first graphical login the splash updates the system, sets up the language
-   toolchains, runs `sudo ansible-pull` **only when the image carries
-   `/etc/syncopated-ansible-pull.conf`**, then offers a reboot and sets the
-   default boot target.
+2. The installed system boots to `multi-user.target` — the kickstart `%post`
+   sets it — so the splash runs at the first interactive tty1 console login,
+   where the profile hook triggers it; a graphical login runs it through the
+   XDG autostart entry instead. The splash updates the system, sets up the
+   language toolchains, runs `sudo ansible-pull` **only when the image carries
+   `/etc/syncopated-ansible-pull.conf`**, then offers a reboot, sets
+   `graphical.target` as the default boot target, and asks whether to switch
+   to the graphical desktop now.
 3. The playbook writes that file only when both `osbuild_ansible_pull_repo`
    and `osbuild_ansible_pull_args` are set (role defaults: `""` and `[]`). An
    intent cannot arm the pull; a playbook can. The skip and run paths are
@@ -245,9 +250,11 @@ key is in the blueprint and image; the credentials file is always `0600`):
 when `disk.encrypt` is true). Boot the ISO and walk away: the installer picks
 the target disk (install media, removable, read-only and USB disks excluded;
 NVMe first, then the largest), shows a 30-second countdown on a console naming
-the disk's model, serial and size (any key aborts), and installs. Each user
-signs in with the initial password `syncopated` and chooses a new one (GDM
-asks); root is locked, `wheel` uses sudo. The play hashes the initial password
+the disk's model, serial and size (any key aborts), and installs. The installed system boots to `multi-user.target`, so each
+user signs in on the tty1 console with the initial password `syncopated` and
+chooses a new one there; at the end of firstboot the splash sets
+`graphical.target` as default and offers to switch to the graphical desktop
+immediately. Root is locked, `wheel` uses sudo. The play hashes the initial password
 with a fresh random salt on every run, and only the SHA-512 hash reaches the
 ISO.
 

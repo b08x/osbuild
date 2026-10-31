@@ -27,7 +27,7 @@ This role automates the complete workflow for building custom workstation images
 1. **Infrastructure Setup**: Installs and configures image-builder-cli on a Fedora or AlmaLinux build host
 2. **Repository Configuration**: Loads third-party repository sources (RPM Fusion, EPEL, NVIDIA, Intel oneAPI)
 3. **Blueprint Management**: Creates and validates blueprint definitions
-4. **Build Execution**: Compiles the ISO image and monitors progress
+4. **Build Execution**: Compiles the ISO image and displays one inline progress line via `osbuild-progress-parse --watch` (`tasks/build_poll.yml`); the failure report records the poller's exit code
 5. **Image Delivery**: Downloads the final ISO to a specified output directory
 
 The role supports both **static blueprints** (TOML files) and **dynamic templating** (Jinja2) for maximum flexibility.
@@ -200,7 +200,8 @@ These apply only with `osbuild_only_generate: false`:
 
 | Variable | Default | Description |
 |---|---|---|
-| `osbuild_build_timeout` | `14400` | Seconds before the in-play build is abandoned |
+| `osbuild_progress_interval` | `30` | Seconds between inline progress polls, passed to `osbuild-progress-parse --watch --interval` (`tasks/build_poll.yml`) |
+| `osbuild_build_timeout` | `14400` | Seconds before the in-play build is abandoned; also the `--timeout` of the inline progress watch, which exits `124` when it elapses |
 | `osbuild_build_retries` | `1` | Extra attempts after a failed build (60 s pause before each) |
 | `osbuild_verbose` | `false` | Print the image-builder command before running it |
 | `osbuild_keep_logs` | `true` | Write image-builder stdout/stderr to `osbuild_log_dir` on failure |
@@ -910,7 +911,7 @@ which writes the `.repo` file into the image.
 
 ### First-Login Splash (yadm dotfiles)
 
-One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first graphical login of each user. It shows a splash, updates the system with `dnf`, sets up language toolchains (rbenv global Ruby, uv-managed Python, pipx, Bun), downloads `yadm` when it is missing, and prints the `yadm clone` and `yadm bootstrap` commands for the dotfiles repository (`https://github.com/b08x/dots.git`). It does not run the clone or bootstrap; the user runs them when ready. The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
+One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first interactive login of each user. The installed system boots to `multi-user.target` — the kickstart `%post` sets it — so the profile hook `/etc/profile.d/syncopated-firstboot.sh` runs the script at the first interactive tty1 console login; a graphical login runs it through the XDG autostart entry instead. It shows a splash, updates the system with `dnf`, sets up language toolchains (rbenv global Ruby, uv-managed Python, pipx, Bun), downloads `yadm` when it is missing, and prints the `yadm clone` and `yadm bootstrap` commands for the dotfiles repository (`https://github.com/b08x/dots.git`). It does not run the clone or bootstrap; the user runs them when ready. The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
 
 `tasks/blueprint.yml` appends the firstboot files to every prepared blueprint, static or composed, inside one `blockinfile` block (`# BEGIN/END syncopated-firstboot`). The blueprints in `files/` and `templates/blueprint-components.toml.j2` do not contain copies. Edit only `files/firstboot/`; the one exception is `/etc/syncopated-user.conf`, which is rendered from the Jinja2 template `templates/syncopated-user.conf.j2` (see [Firstboot Environment Scripts](#firstboot-environment-scripts)).
 
@@ -919,6 +920,7 @@ One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first
 | `/usr/local/bin/syncopated-firstboot` | 0755 | Splash, system update, toolchain setup, reboot offer, tool report, printed yadm commands |
 | `/usr/local/bin/syncopated-firstboot-launcher` | 0755 | Opens a terminal running the script unless the user's marker exists |
 | `/etc/xdg/autostart/syncopated-firstboot.desktop` | 0644 | Starts the launcher at graphical login |
+| `/etc/profile.d/syncopated-firstboot.sh` | 0644 | Runs the splash on interactive tty1 logins when the user's marker is missing |
 | `/usr/local/bin/syncopated-toolchains` | 0755 | Sets up rbenv global Ruby, uv-managed Python, pipx and Bun |
 | `/etc/profile.d/syncopated-path.sh` | 0644 | Deterministic 7-entry PATH (no Linuxbrew, oneAPI, or ad-hoc paths) |
 | `/etc/profile.d/rbenv.sh` | 0644 | Initializes rbenv shims for all login shells |
@@ -930,7 +932,7 @@ The script runs these steps in order:
 2. Sets up language toolchains by running `/usr/local/bin/syncopated-toolchains`. This installs rbenv global Ruby (4.0.4 by default), uv-managed Python (3.14 by default) with a `python3` symlink in `~/.local/bin`, pipx, and Bun (via `bun.sh`). The step is skipped when `syncopated-toolchains` is not in the image. Errors are reported but do not stop setup.
 3. If `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args` were both set at build time, runs `sudo ansible-pull -U <repo> <args>` right after the update (see [ansible-pull](#ansible-pull)). A failure is reported and setup continues.
 4. If the update installed anything (dnf did not print `Nothing to do.`), offers **Reboot now** or **Continue setup**. **Reboot now** runs `sudo systemctl reboot` and writes no marker, so the splash opens again at the next login; there the update finds nothing to do, no reboot is offered, and setup continues.
-5. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. Apart from the package update and the optional reboot, this is the only system change. The script does not set DNF repo priorities or install flatpaks.
+5. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. The installed system initially boots into `multi-user.target` — the kickstart `%post` sets it — so this step raises the default at the end of setup. Apart from the package update, the optional reboot, and the end-of-run switch prompt (step 9), these are the only system changes. The script does not set DNF repo priorities or install flatpaks.
 6. Prints a ready/missing report for `git yadm gum ansible podman zsh flatpak nvidia-smi ruby uv rbenv bun`. Missing tools do not change the exit status.
 7. Prints the dotfiles commands, unstyled and indented by two spaces, without running them:
 
@@ -941,12 +943,13 @@ The script runs these steps in order:
 
    When `yadm` is not on `PATH`, the script downloads it to `~/.local/bin/yadm` (`curl -fsSL`, mode 0755) before printing the commands. If the download fails, the equivalent `mkdir -p ~/.local/bin && curl … && chmod 0755 …` line is printed instead. `SYNCOPATED_DOTFILES_URL` and `SYNCOPATED_YADM_URL` change the clone and download URLs.
 8. Writes the marker.
+9. When a display manager is installed, asks **Default boot target is now graphical.target. Switch to graphical desktop now?** — **Start graphical desktop** runs `sudo systemctl isolate graphical.target`; **Stay in console** keeps the text session. Without a display manager the prompt is skipped.
 
 Without `gum`, the script uses plain-text prompts and output. The launcher sets `SYNCOPATED_PAUSE_ON_EXIT=1`, so the window waits for Enter and the printed commands stay on screen.
 
 **Splash.** The script first clears the terminal and draws the Syncopated logo as ASCII art, centered and revealed row by row. The mark is violet and the wordmark is ember. It then waits at a pulsing `press enter to begin` prompt. Colors are 24-bit when `COLORTERM` is `truecolor` or `24bit`, and 256-color otherwise. A terminal narrower than the art shows only the mark. When stdin or stdout is not a terminal, the script prints the art uncolored and continues without waiting. `SYNCOPATED_NO_ANIM=1` removes the row-by-row delay. The same palette colors `gum` prompts and borders. Any `GUM_CHOOSE_*` variable already set in the environment overrides it.
 
-**Marker.** `~/.local/state/syncopated/firstboot.done` (or `$XDG_STATE_HOME/syncopated/firstboot.done`). The script writes it after printing the yadm commands. While it exists, the launcher does nothing at login, for that user only. **Reboot now** leaves no marker, so the splash opens again at the next login.
+**Marker.** `~/.local/state/syncopated/firstboot.done` (or `$XDG_STATE_HOME/syncopated/firstboot.done`). The script writes it after printing the yadm commands. While it exists, neither the XDG launcher nor the tty1 profile hook does anything at login, for that user only. **Reboot now** leaves no marker, so the splash opens again at the next login.
 
 **Rerun.** Run `syncopated-firstboot` from any terminal to print the yadm commands again. The marker does not block a manual run. To restore the login splash, delete the marker.
 
@@ -964,7 +967,7 @@ osbuild_ansible_pull_args: ["-C", "main", "-i", "localhost,", "local.yml"]
 **Tests.**
 
 ```bash
-shellcheck -x roles/osbuild/files/firstboot/syncopated-firstboot{,-launcher} roles/osbuild/files/firstboot/syncopated-toolchains roles/osbuild/files/firstboot/syncopated-path.sh roles/osbuild/files/firstboot/rbenv.sh
+shellcheck -x roles/osbuild/files/firstboot/syncopated-firstboot{,-launcher} roles/osbuild/files/firstboot/syncopated-toolchains roles/osbuild/files/firstboot/syncopated-path.sh roles/osbuild/files/firstboot/rbenv.sh roles/osbuild/files/firstboot/syncopated-firstboot.sh
 bats roles/osbuild/tests/firstboot/                                  # stubbed yadm/gum/sudo/systemctl/dnf; asserts yadm and git are never run; curl runs only to download a missing yadm
 ansible-playbook roles/osbuild/tests/validate_firstboot_injection.yml  # all blueprints, run twice
 ```
@@ -1035,13 +1038,14 @@ cat >/tmp/syncopated-layout.ks <<'EOF'             #   fixed-size logvol lines, 
 <files/kickstart/syncopated.ks, byte for byte>
 %post  tmpfs /tmp fstab line                       # compliant layout, disk.tmp: tmpfs
 %post  chage -d 0 <user>                           # new password at first login
+%post  systemctl set-default multi-user.target      # console firstboot login on tty1
 ```
 
 image-builder adds its own `%include` with the payload in front. Edit only `files/kickstart/syncopated.ks`; it must not contain three consecutive single quotes (the TOML literal-string delimiter) or Jinja delimiters; the role asserts this.
 
 **The install asks nothing.** Language, keyboard, timezone, network (DHCP; `network` has no `--device`, so Anaconda uses the first device with link and the initramfs asks DHCP on any interface; `--device=link` made dracut log `No device with link found` when no carrier was up yet), storage, root (locked unless `osbuild_root_enabled`) and the users are set by the kickstart, so Anaconda starts installing on its own and reboots when done. The only possible prompt is the LUKS passphrase when `osbuild_disk_encrypt` is true; no passphrase is ever written to a generated file.
 
-**Credentials** (`tasks/credentials.yml`). Every user gets the initial password `osbuild_initial_password` (default `syncopated`), hashed with SHA-512 and a new random salt on the controller (`passlib`; the play checks for it first). Only the hash reaches the blueprint and the ISO. With `osbuild_root_enabled` (intent `root: {enabled: true}`), root gets the same password instead of `rootpw --lock`. The plaintext is printed once at the end of the play and written to `<osbuild_output_dir>/<name>.credentials.txt`. The `%post` runs `chage -d 0` for each user (and root), so the first login (GDM) asks for a new password. Supplementary groups are `wheel`, the `user_groups` of the selected components (`libvirt` from `containers-virt`, `render`/`video` from `intel-oneapi`) and the user's own `groups`. The credentials file is mode 0600; the blueprint, the build script and the ISO are `osbuild_output_mode` (0644, or 0600 with remote logging).
+**Credentials** (`tasks/credentials.yml`). Every user gets the initial password `osbuild_initial_password` (default `syncopated`), hashed with SHA-512 and a new random salt on the controller (`passlib`; the play checks for it first). Only the hash reaches the blueprint and the ISO. With `osbuild_root_enabled` (intent `root: {enabled: true}`), root gets the same password instead of `rootpw --lock`. The plaintext is printed once at the end of the play and written to `<osbuild_output_dir>/<name>.credentials.txt`. The `%post` runs `chage -d 0` for each user (and root) and sets `multi-user.target` as the default boot target, so the first login — on the tty1 console, not GDM — asks for a new password; the splash sets `graphical.target` as default and offers to switch to it at the end of firstboot. Supplementary groups are `wheel`, the `user_groups` of the selected components (`libvirt` from `containers-virt`, `render`/`video` from `intel-oneapi`) and the user's own `groups`. The credentials file is mode 0600; the blueprint, the build script and the ISO are `osbuild_output_mode` (0644, or 0600 with remote logging).
 
 **Blueprint restrictions.** image-builder rejects a user kickstart next to `[[customizations.user]]`, `[[customizations.group]]`, `installer.unattended` or `installer.sudo-nopasswd`. No blueprint in this role carries them, and the role fails before the build if a prepared blueprint does. Every blueprint enables `org.fedoraproject.Anaconda.Modules.Users`, which processes the kickstart `user` lines.
 
@@ -1209,7 +1213,7 @@ SYNCOPATED_VM_ISO=<iso> python3 -m pytest tests/test_vm_install.py -s   # unatte
 1. Increase timeout: `osbuild_build_timeout: 21600`
 2. Consider removing `intel-oneapi` from `osbuild_blueprint_components` for faster builds
 3. Check network speed for repository downloads
-4. Monitor build progress in the console output
+4. Watch the inline progress line (`osbuild-progress-parse --watch`; see the repository README's "Inline watch mode") or the console output
 
 ### Insufficient Disk Space
 

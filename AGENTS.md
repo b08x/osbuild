@@ -150,7 +150,8 @@ Traditional:           Inverted Pattern (this role):
 
 3. **Installation**
    - Boots from ISO, asks only LUKS passphrase when `disk.encrypt: true`
-   - Each user signs in with temporary password `syncopated`, chooses new one at GDM
+   - Boots to `multi-user.target` (set by kickstart `%post`); each user signs in on tty1 with temporary password `syncopated`, chooses new one there
+   - Firstboot splash ends by setting `graphical.target` as default and offering to switch to it (`systemctl isolate`)
    - Root locked, `wheel` uses sudo
 
 ### Bootc Container Image
@@ -321,6 +322,11 @@ sudo syncopated-scan                             # tailored report: deviations "
 - Requires both `osbuild_ansible_pull_repo` AND `osbuild_ansible_pull_args` to be set
 - Kickstart injection happens only when both variables are non-empty
 
+**Inline build progress watching**:
+- In-play builds show one inline progress line via `osbuild-progress-parse --watch` (`roles/osbuild/tasks/build_poll.yml`)
+- Poller exit code equals the build's exit code; `124` on timeout, `2` on usage errors
+- Tuned by `osbuild_progress_interval` (30 s) and `osbuild_build_timeout` (14400 s); manual usage in README "Inline watch mode"
+
 ### Architecture Patterns
 
 **Role Inversion (bootc)**:
@@ -426,6 +432,8 @@ python3 -m pytest tests/test_disk_sizing.py --tb=short
 ```bash
 # Check for missing tools
 ls -la /usr/local/bin/syncopated-*
+# Check the tty1 trigger hook and boot target (multi-user.target until firstboot ends)
+cat /etc/profile.d/syncopated-firstboot.sh; systemctl get-default
 # Test firstboot script
 files/firstboot/syncopated-firstboot
 ```
