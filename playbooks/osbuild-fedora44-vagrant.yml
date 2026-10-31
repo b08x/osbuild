@@ -2,7 +2,6 @@
 ---
 # Prepare a Fedora 44 Minimal Headless Vagrant Box (Libvirt) on gir.
 #
-# Generated with the Syncopated Appliance Builder skill.
 # Uses the role default (osbuild_only_generate: true): the play writes the blueprint
 # and build-<blueprint>.sh to osbuild_output_dir and builds nothing.
 # Run the script to build, or pass -e osbuild_only_generate=false to build here.

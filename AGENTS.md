@@ -225,22 +225,6 @@ python3 scripts/package_tracker.py tui
 
 ## Testing and Validation
 
-### Agent Skill Automation
-
-The **Syncopated Appliance Builder Skill** at `.claude/skills/syncopated/` turns plain language into intents:
-
-```text
-/syncopated Rocky Linux 10.2 workstation ISO with NVIDIA drivers for a 1 TB NVMe laptop, user ada
-```
-
-**Verification Commands** (run by skill):
-```bash
-ansible-playbook playbooks/build.yml -e @profiles/<name>.yml
-shellcheck /var/tmp/osbuild-images/build-<name>.sh
-ansible-lint
-bash -c 'image-builder manifest image-installer --distro rocky-10.2 --arch x86_64 --blueprint <name>.toml --extra-repo <URL> > m.json'
-```
-
 **Test Suites**:
 ```bash
 python3 -m pytest tests/                                    # pytest suite: intents, disk sizing, tailoring, parity, remote logging e2e, manifest, VM install
@@ -383,8 +367,7 @@ osbuild/
 ├── schema/                              # Intent validation
 │   └── intent.schema.json               # JSON schema
 ├── requirements.txt                      # Python dependencies
-├── requirements.yml                      # Ansible collections
-└── .claude/skills/syncopated/            # Claude AI skill
+└── requirements.yml                      # Ansible collections
 ```
 
 ### Key Files
@@ -394,7 +377,6 @@ osbuild/
 - `playbooks/build.yml` - ISO build orchestrator
 - `roles/osbuild/README.md` - Role documentation
 - `schema/intent.schema.json` - Intent validation
-- `.claude/skills/syncopated/` - Automated intent generation
 
 **Component Files Examples**:
 - `roles/osbuild/files/fedora/44/x86_64/components/nvidia.yml`
@@ -448,12 +430,11 @@ python3 -c "import questionary, rich; print('OK')"
 
 ## Next Steps for New Agents
 
-1. **Read the Skill Documentation** (in `.claude/skills/syncopated/`)
-2. **Practice with Example** from README: "A new workstation ISO"
-3. **Test with Python**: `python3 scripts/package_tracker.py tui --help`
-4. **Validate Intent**: `python3 -c "import jsonschema, yaml; print('schema OK')"` if modules exist
-5. **Understand Component File Structure**: Explore `roles/osbuild/files/rocky/10/x86_64/components/`
-6. **Learn Build Process**: Run a simple example and trace through the playbooks
+1. **Practice with Example** from README: "A new workstation ISO"
+2. **Test with Python**: `python3 scripts/package_tracker.py tui --help`
+3. **Validate Intent**: `python3 -c "import jsonschema, yaml; print('schema OK')"` if modules exist
+4. **Understand Component File Structure**: Explore `roles/osbuild/files/rocky/10/x86_64/components/`
+5. **Learn Build Process**: Run a simple example and trace through the playbooks
 
 ## Architecture Decision Records
 

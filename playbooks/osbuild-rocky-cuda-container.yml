@@ -2,8 +2,7 @@
 ---
 # Prepare a Rocky Linux 10.2 CUDA application container on gir.
 #
-# Generated with the Syncopated Appliance Builder skill
-# (.claude/skills/syncopated/). Uses the role default
+# Uses the role default
 # (osbuild_only_generate: true): the play writes the blueprint and
 # build-<blueprint>.sh to osbuild_output_dir and builds nothing. Run the
 # script to build, or pass -e osbuild_only_generate=false to build here.
