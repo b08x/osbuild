@@ -6,6 +6,11 @@
 
 - 🐛 fix(osbuild): enforce `umask 0022` in the generated build script (`templates/image-builder-build.sh.j2`) and the `osbuild_image_build` module, so installer rootfs files (`/etc/machine-id`) stay world-readable (0644) on hardened CIS `0027` build hosts
 - 🐛 fix(osbuild): wait for in-play builds via `ansible.builtin.async_status` without the inline `build_poll.yml` poller; the play now directs operators to `just watch` for live progress
+- 🐛 fix(components): exclude RPM Fusion NVIDIA packages (`nvidia-*`, `akmod-nvidia`, `xorg-x11-drv-nvidia*`) in the Fedora 43/44 `nvidia` components via `/etc/dnf/repos.override.d/90-nvidia-cuda-excludes.repo` (0644), so the proprietary driver stack resolves exclusively from the CUDA repo and stops conflicting with RPM Fusion kernel builds
+- 🐛 fix(firstboot): source `/etc/profile.d/syncopated-path.sh` from the tty1 hook before running `syncopated-firstboot`, because `/etc/profile.d` collates `syncopated-firstboot.sh` before `syncopated-path.sh`
+- 🐛 fix(firstboot): run `uv python install`/`uv python find` with `--managed-python`, so `~/.local/bin/python3` symlinks to the uv-managed binary instead of `/usr/bin/python3.14`
+- 🐛 fix(firstboot): `syncopated-toolchains` exits non-zero when any sub-step fails, so the splash marks the toolchains step ✗ (failed) — previously the script always exited 0
+- 🐛 fix(components): Fedora 44 `toolchain-runtimes` adds `ruby-build-rbenv`, `rust`, `patch`, `bzip2`, and the C build headers (`openssl-devel`, `libyaml-devel`, `zlib-ng-compat-devel`, `libffi-devel`, `readline-devel`, `gdbm-devel`, `ncurses-devel`) needed to compile Ruby from source
 
 ## [0.7.0] - 2026-10-29
 

@@ -121,7 +121,7 @@ This role supports two build modes:
 ✅ **NVIDIA Support**: Proprietary drivers, CUDA toolkit, Container Device Interface (CDI)
 ✅ **Intel oneAPI**: Configurable image-time or first-boot installation
 ✅ **Container Tooling**: Podman, Docker CE, GPU-accelerated containers
-✅ **Development Tools**: GCC, Python, Node.js, rbenv + ruby-build, Ansible collections
+✅ **Development Tools**: GCC, Python, Node.js, rbenv + ruby-build, Rust, C build headers, Ansible collections
 ✅ **Virtualization**: libvirt, QEMU/KVM, Vagrant
 ✅ **First-Boot Automation**: Embedded Ansible playbook for post-install configuration
 ✅ **Comprehensive Error Handling**: Detailed logging, retry logic, helpful diagnostics
@@ -533,7 +533,7 @@ osbuild_kickstart_home_min_gib: 50
 #### Key Features
 
 - **Dual Desktop**: GNOME 49 + Sway window manager
-- **NVIDIA GPU**: Proprietary drivers (via RPM Fusion), CUDA Toolkit 12.x
+- **NVIDIA GPU**: Proprietary drivers and CUDA Toolkit 12.x from the CUDA repo (`cuda-fedora43-x86_64`); RPM Fusion NVIDIA packages are excluded via `/etc/dnf/repos.override.d/90-nvidia-cuda-excludes.repo`
 - **Container GPU**: NVIDIA CDI (Container Device Interface) for Podman GPU acceleration
 - **Development**: GCC, Python, Ruby, Golang, Cargo (Rust)
 - **Container Runtime**: Podman, podman-compose, NVIDIA Container Toolkit
@@ -921,16 +921,16 @@ One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first
 | `/usr/local/bin/syncopated-firstboot` | 0755 | Splash, system update, toolchain setup, reboot offer, tool report, printed yadm commands |
 | `/usr/local/bin/syncopated-firstboot-launcher` | 0755 | Opens a terminal running the script unless the user's marker exists |
 | `/etc/xdg/autostart/syncopated-firstboot.desktop` | 0644 | Starts the launcher at graphical login |
-| `/etc/profile.d/syncopated-firstboot.sh` | 0644 | Runs the splash on interactive tty1 logins when the user's marker is missing |
+| `/etc/profile.d/syncopated-firstboot.sh` | 0644 | Runs the splash on interactive tty1 logins when the user's marker is missing; sources `/etc/profile.d/syncopated-path.sh` first, because `/etc/profile.d` collates `syncopated-firstboot.sh` before `syncopated-path.sh` |
 | `/usr/local/bin/syncopated-toolchains` | 0755 | Sets up rbenv global Ruby, uv-managed Python, pipx and Bun |
-| `/etc/profile.d/syncopated-path.sh` | 0644 | Deterministic 7-entry PATH (no Linuxbrew, oneAPI, or ad-hoc paths) |
+| `/etc/profile.d/syncopated-path.sh` | 0644 | Deterministic 7-entry PATH (no Linuxbrew, oneAPI, or ad-hoc paths); re-applies rbenv shims, because `/etc/profile.d` collates `rbenv.sh` before this script |
 | `/etc/profile.d/rbenv.sh` | 0644 | Initializes rbenv shims for all login shells |
 | `/etc/syncopated-user.conf` | 0644 | Sets `WORKSTATION_USER` for deterministic `local.yml` user resolution |
 
 The script runs these steps in order:
 
 1. Waits up to 30 s for the network, then runs `sudo dnf -y upgrade --refresh` in the terminal. A failed update is reported and setup continues; without `dnf` the step is skipped.
-2. Sets up language toolchains by running `/usr/local/bin/syncopated-toolchains`. This installs rbenv global Ruby (4.0.4 by default), uv-managed Python (3.14 by default) with a `python3` symlink in `~/.local/bin`, pipx, and Bun (via `bun.sh`). The step is skipped when `syncopated-toolchains` is not in the image. Errors are reported but do not stop setup.
+2. Sets up language toolchains by running `/usr/local/bin/syncopated-toolchains`. This installs rbenv global Ruby (4.0.4 by default), uv-managed Python (3.14 by default) with a `python3` symlink in `~/.local/bin`, pipx, and Bun (via `bun.sh`). The step is skipped when `syncopated-toolchains` is not in the image. A failing sub-step makes `syncopated-toolchains` exit non-zero, so the step is marked ✗ (failed); errors are reported but do not stop setup. `ensure_user_path` in both scripts re-adds `~/.local/bin`, `~/.cargo/bin`, `~/go/bin`, `~/.bun/bin`, and the rbenv shims at runtime, so installed tools are usable mid-firstboot without a fresh login.
 3. If `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args` were both set at build time, runs `sudo ansible-pull -U <repo> <args>` right after the update (see [ansible-pull](#ansible-pull)). A failure is reported and setup continues.
 4. If the update installed anything (dnf did not print `Nothing to do.`), offers **Reboot now** or **Continue setup**. **Reboot now** runs `sudo systemctl reboot` and writes no marker, so the splash opens again at the next login; there the update finds nothing to do, no reboot is offered, and setup continues.
 5. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. The installed system initially boots into `multi-user.target` — the kickstart `%post` sets it — so this step raises the default at the end of setup. Apart from the package update, the optional reboot, and the end-of-run switch prompt (step 9), these are the only system changes. The script does not set DNF repo priorities or install flatpaks.
@@ -983,17 +983,17 @@ Four additional scripts ship alongside the firstboot splash to provide a determi
 $HOME/.local/bin : $HOME/.cargo/bin : $HOME/go/bin : $HOME/.bun/bin : /usr/local/bin : /usr/bin : /bin
 ```
 
-Linuxbrew (`/home/linuxbrew/.linuxbrew`), Intel oneAPI (`/opt/intel/oneapi`), environment-modules, and ad-hoc user paths (`~/Tools/bin`, `~/Workspace/bin`) are explicitly excluded. `~/.local/bin` is first so uv-managed tools, pipx, and user pip installs take precedence over system packages. A build-time assertion in `tasks/blueprint.yml` verifies the PATH assignment is safe and deterministic.
+Linuxbrew (`/home/linuxbrew/.linuxbrew`), Intel oneAPI (`/opt/intel/oneapi`), environment-modules, and ad-hoc user paths (`~/Tools/bin`, `~/Workspace/bin`) are explicitly excluded. `~/.local/bin` is first so uv-managed tools, pipx, and user pip installs take precedence over system packages. Because `/etc/profile.d` collates `rbenv.sh` before this script, the PATH assignment would drop the rbenv shims directory, so the script re-applies the shims after setting the PATH. A build-time assertion in `tasks/blueprint.yml` verifies the PATH assignment is safe and deterministic.
 
 **`/etc/profile.d/rbenv.sh`** — Initializes rbenv shims for all login shells. Sets `RBENV_ROOT` to `~/.rbenv` and runs `rbenv init -` when rbenv is available.
 
 **`/usr/local/bin/syncopated-toolchains`** — Sets up language toolchains at first login. Runs as the logged-in user (refuses root). Idempotent: every step checks before acting.
 
-- **Ruby**: Installs Ruby 4.0.4 via `rbenv install` (requires `gcc` and `make`), sets it as `rbenv global`, and configures `~/.gemrc` with `--user-install`.
-- **Python**: Installs Python 3.14 via `uv python install`, symlinks `~/.local/bin/python3` to the uv-managed binary, and installs `pipx` via `uv tool install`.
-- **Bun**: Installs Bun via `bun.sh` (not in Fedora DNF repos). Lands in `~/.bun/bin`, already on `PATH`.
+- **Ruby**: Installs Ruby 4.0.4 via `rbenv install` (requires `gcc`, `make`, and the C build headers shipped by the `toolchain-runtimes` component), sets it as `rbenv global`, and configures `~/.gemrc` with `--user-install`. `RUBY_BUILD_CURL_OPTS` retries transient download failures (`--retry 5`); a failed install prints an error and makes the script exit non-zero.
+- **Python**: Installs Python 3.14 via `uv python install --managed-python`, symlinks `~/.local/bin/python3` to the uv-managed binary (not `/usr/bin/python3`), and installs `pipx` via `uv tool install`.
+- **Bun**: Installs Bun via `bun.sh` (not in Fedora DNF repos), retrying up to three times on download failure. Lands in `~/.bun/bin`, already on `PATH`.
 
-The script is called by `syncopated-firstboot` as the `toolchains` step. Environment overrides: `SYNCOPATED_RUBY_VERSION`, `SYNCOPATED_UV_PYTHON_VERSION`, `SYNCOPATED_SKIP_RBENV_INSTALL`. A build-time assertion verifies `syncopated-firstboot` calls `syncopated-toolchains` when the script is injected.
+The script is called by `syncopated-firstboot` as the `toolchains` step. It exits non-zero when any sub-step fails, so the splash marks that step ✗ (failed). Environment overrides: `SYNCOPATED_RUBY_VERSION`, `SYNCOPATED_UV_PYTHON_VERSION`, `SYNCOPATED_SKIP_RBENV_INSTALL`. A build-time assertion verifies `syncopated-firstboot` calls `syncopated-toolchains` when the script is injected.
 
 **`/etc/syncopated-user.conf`** — Sets `WORKSTATION_USER` to the first installer user's name. This file is the one firstboot artifact that is not a static copy from `files/firstboot/`: `templates/firstboot-files.toml.j2` renders `templates/syncopated-user.conf.j2` — whose single data line is `WORKSTATION_USER={{ osbuild_users[0].name }}` — into the blueprint's `[[customizations.files]]` block whenever the intent defines at least one user, so the value is baked in from the intent itself; edit the intent, not the template. `local.yml` reads this file to resolve `workstation_user` without `lookup('env', 'USER')`, making non-interactive `ansible-pull` runs deterministic, and `tasks/intent.yml` asserts the first user has `uid: 1000`.
 
