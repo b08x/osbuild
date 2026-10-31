@@ -40,11 +40,12 @@ PACKAGE_CASES = {
 #   b123a31  JupyterLab in the EL 10 development component
 #   b66940c  python3-passlib (base) and pykickstart (development) on
 #            almalinux/10 and fedora/43 workstations
+#   9b06dc2  systemd-devel in almalinux/10 and fedora/44 base components
 ADDED_SINCE_BASELINE = {
     "almalinux-10.2": {"lld", "jupyterlab", "python3-ipykernel", "python3-jupyter-core",
                        "python3-jupyter-events", "python3-jupyter-server", "python3-jupyterlab-server",
                        "python3-jupyterlab_pygments", "python3-nbconvert",
-                       "python3-passlib", "pykickstart"},
+                       "python3-passlib", "pykickstart", "systemd-devel"},
     "rocky-9.8": {"lld"},
     "fedora-43": {"lld", "python3-passlib", "pykickstart"},
     "rocky-10.2": set(),

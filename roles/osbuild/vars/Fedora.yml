@@ -55,7 +55,10 @@ osbuild_repo:
   # 73CD9B30 from Fedora 44; see the repo's cuda-fedora<ver>.repo).
   cuda-fedora43-x86_64:
     baseurl: "https://developer.download.nvidia.com/compute/cuda/repos/fedora{{ _osbuild_distro_major_version }}/x86_64"
-    gpgkey_url: "https://developer.download.nvidia.com/compute/cuda/repos/fedora{{ _osbuild_distro_major_version }}/x86_64/{{ '73CD9B30' if _osbuild_distro_major_version | int >= 44 else '1940C73E' }}.pub"
+    gpgkey_url: >-
+      {{ 'https://developer.download.nvidia.com/compute/cuda/repos/fedora' ~
+         _osbuild_distro_major_version ~ '/x86_64/' ~
+         ('73CD9B30' if _osbuild_distro_major_version | int >= 44 else '1940C73E') ~ '.pub' }}
     check_gpg: true
   nvidia-container-toolkit:
     baseurl: "https://nvidia.github.io/libnvidia-container/stable/rpm/x86_64"

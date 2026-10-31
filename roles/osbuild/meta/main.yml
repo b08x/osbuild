@@ -8,13 +8,8 @@ galaxy_info:
   platforms:
     - name: Fedora
       versions:
-        - "43"
-    - name: AlmaLinux
-      versions:
-        - "8"
-        - "9"
-        - "10"
-    - name: EL # Enterprise Linux clones (Rocky 9/10, others)
+        - all
+    - name: EL # Enterprise Linux clones (AlmaLinux 9/10, Rocky 9/10, others)
       versions:
         - "9"
         - "10"

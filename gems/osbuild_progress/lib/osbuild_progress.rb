@@ -11,6 +11,7 @@ require_relative "osbuild_progress/parser"
 require_relative "osbuild_progress/writer"
 require_relative "osbuild_progress/runner"
 require_relative "osbuild_progress/poll_line"
+require_relative "osbuild_progress/watch"
 require_relative "osbuild_progress/cli"
 
 # Parses image-builder `--progress verbose` output into ProgressRecords and

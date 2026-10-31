@@ -363,6 +363,8 @@ bash -c 'image-builder manifest image-installer --distro rocky-10.2 --arch x86_6
 
 ## Build Progress
 
+### Progress record schema
+
 Every build writes one JSON object per line to
 `{{ osbuild_log_dir }}/{{ osbuild_blueprint_name }}-<epoch>.progress.jsonl`;
 `{{ osbuild_log_dir }}/current.progress.jsonl` is a symlink to the newest
@@ -401,9 +403,53 @@ Two Ruby tools consume the format:
 
 The role builds the gem on the controller, installs it on each builder, and
 symlinks `osbuild-progress-parse` into `/usr/bin` (sudo `secure_path`);
-`roles/osbuild/tasks/build_poll.yml` polls the newest record every
-`osbuild_progress_interval` (30 s) during an Ansible-driven build. Manual
-`build-<name>.sh` runs write the same format.
+`roles/osbuild/tasks/build_poll.yml` runs the poller in `--watch` mode (below)
+during an Ansible-driven build. Manual `build-<name>.sh` runs write the same
+format.
+
+### Inline watch mode
+
+```bash
+osbuild-progress-parse --watch PATH [--interval SECONDS] [--timeout SECONDS]
+```
+
+Polls the progress JSONL file — `{{ osbuild_log_dir }}/current.progress.jsonl`
+when wired through the role — until the `result` record appears. The other
+modes (`--file`, `--result`, `--poll-line`) are the pipe/record tools in the
+table above.
+
+- **On a TTY**: a single line, redrawn in place with `\r` and cleared with
+  `\e[K` — a braille spinner, and when the record carries `step`/`total` a
+  progress bar `[██████████░░░░░░░░░░] 50%` (width 20), plus pipeline, stage
+  and elapsed.
+- **Not on a TTY** (CI, redirected output): one clean `[build] ...` line per
+  record change, no control characters.
+- **Exit status**: the job's `exit_code` from the result record; `124` when
+  `--timeout` elapses (prints `[build] timed out`); `2` on usage errors,
+  including `--interval`/`--timeout` values that are not positive.
+- **Defaults**: `--interval 1` (must be > 0); `--timeout` omitted means poll
+  forever.
+
+Watch a build by hand on a builder:
+
+```bash
+osbuild-progress-parse --watch /var/tmp/osbuild-logs/current.progress.jsonl
+```
+
+`roles/osbuild/tasks/build_poll.yml` invokes it during image builds as
+`osbuild-progress-parse --watch <progress-file> --interval {{ osbuild_progress_interval | int }} --timeout {{ osbuild_build_timeout | int }}`
+— one watch task plus `async_status` until finished; the async wrapper still
+enforces the timeout and kills the job. Two role variables tune it, set in
+`roles/osbuild/defaults/main.yml`:
+
+| Variable | Default | Description |
+|---|---|---|
+| `osbuild_progress_interval` | `30` | Seconds between polls, passed to `--interval` |
+| `osbuild_build_timeout` | `14400` | Seconds after which the watch exits `124`; also the async wrapper's job timeout |
+
+Both must resolve to positive integers: a value of `0` makes the CLI exit `2`,
+and because the watch task is `failed_when: false`, the progress display is
+silently skipped.
 
 ---
 

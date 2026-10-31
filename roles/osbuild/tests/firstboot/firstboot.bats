@@ -23,6 +23,7 @@ setup() {
   ROLE_DIR="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
   SCRIPT="$ROLE_DIR/files/firstboot/syncopated-firstboot"
   LAUNCHER="$ROLE_DIR/files/firstboot/syncopated-firstboot-launcher"
+  PROFILE_HOOK="$ROLE_DIR/files/firstboot/syncopated-firstboot.sh"
   DOTS=https://github.com/b08x/dots.git
 
   export STUB_DIR="$BATS_TEST_DIRNAME/stubs"
@@ -238,6 +239,26 @@ printed() {
   [ -e "$MARKER" ]
 }
 
+@test "graphical transition: choosing Start graphical desktop runs sudo systemctl isolate graphical.target" {
+  export SYSTEMCTL_DM_UNITS="gdm.service"
+  answers "Start graphical desktop"
+  run "$SCRIPT" </dev/null
+  [ "$status" -eq 0 ]
+  logged "sudo systemctl set-default graphical.target"
+  logged "sudo systemctl isolate graphical.target"
+  [ -e "$MARKER" ]
+}
+
+@test "graphical transition: choosing Stay in console does not isolate graphical.target" {
+  export SYSTEMCTL_DM_UNITS="gdm.service"
+  answers "Stay in console"
+  run "$SCRIPT" </dev/null
+  [ "$status" -eq 0 ]
+  logged "sudo systemctl set-default graphical.target"
+  ! logged "sudo systemctl isolate graphical.target"
+  [ -e "$MARKER" ]
+}
+
 # --- fact 24: system update and reboot offer -----------------------------
 
 @test "fact 24: dnf upgrade runs with sudo before the yadm commands are printed" {
@@ -441,4 +462,79 @@ ansible_pull_conf() {
   [[ $output == *"already running"* ]]
   [[ $output != *"yadm clone"* ]]
   ! grep -q '^sudo ' "$STUB_LOG"
+}
+
+# --- fact-profile-d: profile.d/syncopated-firstboot.sh -------------------
+
+@test "profile hook: triggers syncopated-firstboot on interactive login on tty1" {
+  local mock_bin="$BATS_TEST_TMPDIR/bin/syncopated-firstboot"
+  printf '#!/bin/sh\necho "FIRSTBOOT_TRIGGERED" >>"%s"\n' "$STUB_LOG" >"$mock_bin"
+  chmod +x "$mock_bin"
+
+  printf '#!/bin/sh\necho "/dev/tty1"\n' >"$BIN/tty"
+  chmod +x "$BIN/tty"
+
+  export SYNCOPATED_FIRSTBOOT_BIN="$mock_bin"
+  run bash -i -c "PATH='$BIN:$SYS_BIN'; unset SSH_CONNECTION SSH_TTY SSH_CLIENT; source '$PROFILE_HOOK'"
+  [ "$status" -eq 0 ]
+  logged "FIRSTBOOT_TRIGGERED"
+}
+
+@test "profile hook: exits immediately when SSH session is detected" {
+  local mock_bin="$BATS_TEST_TMPDIR/bin/syncopated-firstboot"
+  printf '#!/bin/sh\necho "FIRSTBOOT_TRIGGERED" >>"%s"\n' "$STUB_LOG" >"$mock_bin"
+  chmod +x "$mock_bin"
+
+  printf '#!/bin/sh\necho "/dev/tty1"\n' >"$BIN/tty"
+  chmod +x "$BIN/tty"
+
+  export SYNCOPATED_FIRSTBOOT_BIN="$mock_bin"
+  run bash -i -c "PATH='$BIN:$SYS_BIN'; export SSH_CONNECTION='10.0.0.1 50000 10.0.0.2 22'; source '$PROFILE_HOOK'"
+  [ "$status" -eq 0 ]
+  ! logged "FIRSTBOOT_TRIGGERED"
+}
+
+@test "profile hook: exits immediately when terminal is not tty1" {
+  local mock_bin="$BATS_TEST_TMPDIR/bin/syncopated-firstboot"
+  printf '#!/bin/sh\necho "FIRSTBOOT_TRIGGERED" >>"%s"\n' "$STUB_LOG" >"$mock_bin"
+  chmod +x "$mock_bin"
+
+  printf '#!/bin/sh\necho "/dev/tty2"\n' >"$BIN/tty"
+  chmod +x "$BIN/tty"
+
+  export SYNCOPATED_FIRSTBOOT_BIN="$mock_bin"
+  run bash -i -c "PATH='$BIN:$SYS_BIN'; unset SSH_CONNECTION SSH_TTY SSH_CLIENT; source '$PROFILE_HOOK'"
+  [ "$status" -eq 0 ]
+  ! logged "FIRSTBOOT_TRIGGERED"
+}
+
+@test "profile hook: exits immediately when non-interactive" {
+  local mock_bin="$BATS_TEST_TMPDIR/bin/syncopated-firstboot"
+  printf '#!/bin/sh\necho "FIRSTBOOT_TRIGGERED" >>"%s"\n' "$STUB_LOG" >"$mock_bin"
+  chmod +x "$mock_bin"
+
+  printf '#!/bin/sh\necho "/dev/tty1"\n' >"$BIN/tty"
+  chmod +x "$BIN/tty"
+
+  export SYNCOPATED_FIRSTBOOT_BIN="$mock_bin"
+  run bash -c "PATH='$BIN:$SYS_BIN'; unset SSH_CONNECTION SSH_TTY SSH_CLIENT; source '$PROFILE_HOOK'"
+  [ "$status" -eq 0 ]
+  ! logged "FIRSTBOOT_TRIGGERED"
+}
+
+@test "profile hook: exits immediately when firstboot marker exists" {
+  local mock_bin="$BATS_TEST_TMPDIR/bin/syncopated-firstboot"
+  printf '#!/bin/sh\necho "FIRSTBOOT_TRIGGERED" >>"%s"\n' "$STUB_LOG" >"$mock_bin"
+  chmod +x "$mock_bin"
+
+  printf '#!/bin/sh\necho "/dev/tty1"\n' >"$BIN/tty"
+  chmod +x "$BIN/tty"
+
+  mkdir -p "${MARKER%/*}"
+  touch "$MARKER"
+
+  export SYNCOPATED_FIRSTBOOT_BIN="$mock_bin"
+  run bash -i -c "PATH='$BIN:$SYS_BIN'; unset SSH_CONNECTION SSH_TTY SSH_CLIENT; source '$PROFILE_HOOK'"
+  [ "$status" -eq 0 ]
+  ! logged "FIRSTBOOT_TRIGGERED"
 }

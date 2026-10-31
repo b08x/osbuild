@@ -8,13 +8,16 @@ module OsbuildProgress
   #   image-builder build ... | osbuild-progress-parse --file F [--link L] [--defer-result]
   #   osbuild-progress-parse --file F --result CODE
   #   osbuild-progress-parse --poll-line F
+  #   osbuild-progress-parse --watch F [--interval SECONDS] [--timeout SECONDS]
   class CLI
     USAGE = <<~TEXT
       Usage: osbuild-progress-parse --file PATH [--link PATH] [--cwd DIR] [--defer-result]
              osbuild-progress-parse --file PATH --result EXIT_CODE [--cwd DIR]
              osbuild-progress-parse --poll-line PATH
+             osbuild-progress-parse --watch PATH [--interval SECONDS] [--timeout SECONDS]
     TEXT
     LINE_LIMIT = 1_048_576
+    DEFAULT_INTERVAL = 1.0
 
     def initialize(argv, stdin: $stdin, stdout: $stdout, stderr: $stderr)
       @argv = argv.dup
@@ -27,10 +30,7 @@ module OsbuildProgress
     # @returns [Integer] the process exit status.
     def run
       parse_options
-      return poll_line if @options[:"poll-line"]
-      raise Error, "--file PATH is required" unless @options[:file]
-
-      @options.key?(:result) ? append_result : pass_through
+      dispatch
     rescue Error, OptionParser::ParseError => e
       @stderr.puts("osbuild-progress-parse: #{e.message}")
       @stderr.puts(USAGE)
@@ -39,16 +39,42 @@ module OsbuildProgress
 
     private
 
+    # Routes to the mode the options select, defaulting to the pass-through.
+    def dispatch
+      return poll_line if @options[:"poll-line"]
+      return watch if @options[:watch]
+      raise Error, "--file PATH is required" unless @options[:file]
+
+      @options.key?(:result) ? append_result : pass_through
+    end
+
     def parse_options
       parser = OptionParser.new
-      ["--file PATH", "--link PATH", "--cwd DIR", "--defer-result", "--poll-line PATH"].each { |o| parser.on(o) }
+      flags = ["--file PATH", "--link PATH", "--cwd DIR", "--defer-result", "--poll-line PATH", "--watch PATH"]
+      flags.each { |o| parser.on(o) }
       parser.on("--result CODE", Integer)
+      parser.on("--interval SECONDS", Float)
+      parser.on("--timeout SECONDS", Float)
       parser.parse!(@argv, into: @options)
     end
 
     def poll_line
       @stdout.puts(PollLine.for_file(@options[:"poll-line"]))
       0
+    end
+
+    def watch
+      interval = positive_option(:interval, DEFAULT_INTERVAL)
+      timeout = @options[:timeout] && positive_option(:timeout, nil)
+      Watch.new(@options[:watch], interval: interval, timeout: timeout, stdout: @stdout).run
+    end
+
+    # @returns [Numeric] the value of +flag+ or +fallback+, raising unless positive.
+    def positive_option(flag, fallback)
+      seconds = @options.fetch(flag, fallback)
+      raise Error, "--#{flag} SECONDS must be positive" unless seconds.positive?
+
+      seconds
     end
 
     # A progress file that cannot be opened does not stop the pass-through:

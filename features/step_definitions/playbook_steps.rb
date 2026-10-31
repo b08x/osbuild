@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 ELAPSED = '\d+m\d{2}s|\d+h\d{2}m\d{2}s'
+SPINNER = "[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]"
+BAR = /\[[█░]{#{OsbuildProgress::PollLine::BAR_WIDTH}}\] \d+%/
+WATCH_TASK = "Watch the build progress until the job finishes"
 POLL_FORMATS = [
-  %r{\A\[build\] pipeline \S+ · stage \d+/\d+ \S+ · (?:#{ELAPSED})\z},
-  /\A\[build\] pipeline \S+ · stage \d+ \S+ · (?:#{ELAPSED})\z/,
-  /\A\[build\] phase \S+ · (?:#{ELAPSED})\z/,
+  %r{\A\[build\] #{BAR} · pipeline \S+ · stage \d+/\d+ \S+ · (?:#{ELAPSED})\z},
+  /\A\[build\] \[#{SPINNER}\] · pipeline \S+ · stage \d+ \S+ · (?:#{ELAPSED})\z/,
+  /\A\[build\] \[#{SPINNER}\] · phase \S+ · (?:#{ELAPSED})\z/,
   /\A\[build\] (?:FINISHED|FAILED) exit -?\d+ · (?:#{ELAPSED})\z/,
-  /\A\[build\] waiting for progress file\z/
+  /\A\[build\] \[#{SPINNER}\] waiting for progress file\z/
 ].freeze
 
 def add_stub_env(values)
@@ -20,6 +23,12 @@ end
 
 def current_link
   File.join(log_dir, "current.progress.jsonl")
+end
+
+def poller_lines
+  # Role tasks are reported as "osbuild : Watch the build progress ...".
+  result = playbook_task_results.find { |name, _result| name.to_s.end_with?(WATCH_TASK) }&.last || {}
+  (result["stdout_lines"] || []).select { |line| line.start_with?("[build] ") }
 end
 
 def epoch_of(path)
@@ -139,27 +148,29 @@ Then(/^the playbook output contains "([^"]*)"$/) do |text|
   expect(playbook_text).to include(text)
 end
 
-Then(/^the playbook output contains at least (\d+) debug messages starting with "([^"]*)"$/) do |count, prefix|
-  expect(debug_messages.count { |m| m.start_with?(prefix) }).to be >= count.to_i
+Then(/^the poller printed at least (\d+) progress lines$/) do |count|
+  expect(poller_lines.size).to be >= count.to_i
 end
 
-Then(/^every "\[build\] " message matches one of the poll-line formats$/) do
-  build_lines.each { |line| expect(POLL_FORMATS.any? { |f| f.match?(line) }).to be(true), line }
+Then(/^every progress line matches one of the poll-line formats$/) do
+  poller_lines.each { |line| expect(POLL_FORMATS.any? { |f| f.match?(line) }).to be(true), line }
 end
 
-Then(/^the last "\[build\] " message is "\[build\] (\w+) exit (\d+) · <elapsed>"$/) do |status, code|
-  expect(build_lines.last).to match(/\A\[build\] #{status} exit #{code} · (?:#{ELAPSED})\z/)
+Then(/^the last progress line is "\[build\] (\w+) exit (\d+) · <elapsed>"$/) do |status, code|
+  expect(poller_lines.last).to match(/\A\[build\] #{status} exit #{code} · (?:#{ELAPSED})\z/)
 end
 
-Then(/^the playbook output contains a debug message matching "(.*)"$/) do |pattern|
+Then(/^the poller printed a line matching "(.*)"$/) do |pattern|
   regex = Regexp.new(pattern)
-  expect(debug_messages.any? { |m| regex.match?(m) }).to be(true), build_lines.inspect
+  expect(poller_lines.any? { |line| regex.match?(line) }).to be(true), poller_lines.inspect
 end
 
 Then(/^no poll task reported a failure$/) do
-  poll_tasks = ["Check the image-builder job", "Read the newest progress record", "Show build progress"]
-  failed = playbook_task_results.select { |name, result| poll_tasks.include?(name) && result["failed"] }
-  expect(failed).to be_empty
+  poll_tasks = [WATCH_TASK, "Check the image-builder job"]
+  failed = playbook_task_results.select do |name, result|
+    poll_tasks.any? { |task| name.to_s.end_with?(task) } && result["failed"]
+  end
+  expect(failed.map(&:first)).to eq([])
 end
 
 Then(/^no stub image-builder process is still running$/) do
@@ -278,11 +289,21 @@ Then(/^the task in "([^"]+)" that calls "([^"]+)" has (.+)$/) do |path, module_n
   end
 end
 
-Then(/^"([^"]+)" includes "([^"]+)" again when the job has not finished$/) do |path, target|
+Then(/^"([^"]+)" runs the inline poller with "--watch", "--interval" and "--timeout"$/) do |path|
   tasks = YAML.safe_load_file(File.join(ROOT, path))
-  task = tasks.find { |t| t["ansible.builtin.include_tasks"] == target }
-  expect(task).not_to be_nil
-  expect(task["when"]).to include("finished")
+  task = tasks.find { |t| t.dig("ansible.builtin.command", "argv")&.first == "osbuild-progress-parse" }
+  expect(task).not_to be_nil, "#{path} has no osbuild-progress-parse watch task"
+  argv = task.dig("ansible.builtin.command", "argv")
+  expect(argv).to include("--watch", "--interval", "--timeout")
+  expect(argv[argv.index("--watch") + 1]).to include("current.progress.jsonl")
+  expect(argv[argv.index("--interval") + 1]).to include("osbuild_progress_interval")
+  expect(argv[argv.index("--timeout") + 1]).to include("osbuild_build_timeout")
+end
+
+Then(/^"([^"]+)" no longer pauses, debugs or includes itself again$/) do |path|
+  tasks = YAML.safe_load_file(File.join(ROOT, path))
+  keys = tasks.flat_map(&:keys)
+  expect(keys.grep(/ansible\.builtin\.(pause|debug|include_tasks)/)).to be_empty
 end
 
 Then(/^"([^"]+)" sets "([^"]+)" to (\d+)$/) do |path, var, value|
@@ -314,8 +335,11 @@ Given(/^the last line of current.progress.jsonl is (.+)$/) do |spec|
 end
 
 When(/^build_poll.yml renders the poll line$/) do
-  run_playbook("poll_line.yml", "osbuild_progress_interval" => 0)
-  @poll_line = build_lines.last
+  # A 1-second timeout makes the poller render the prepared record once (and
+  # exit 124); the watch task never fails the play, so the poll line is the
+  # first "[build] " line the inline poller printed.
+  run_playbook("poll_line.yml", "osbuild_progress_interval" => 1, "osbuild_build_timeout" => 1)
+  @poll_line = poller_lines.first.to_s
 end
 
 Then(/^the poll line is "(.*)"$/) do |line|

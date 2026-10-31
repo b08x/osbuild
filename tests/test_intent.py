@@ -248,6 +248,7 @@ def test_install_asks_nothing(generated, example):
     assert "chage -d 0 root" not in ks
     assert re.search(r"^user --name=syncopated --gecos=\"Syncopated Admin\" --groups=wheel", ks, re.M)
     assert "%include /tmp/partitions.ks" in ks
+    assert "systemctl set-default multi-user.target" in ks
     assert "chage -d 0 syncopated" in ks
     for conflict in ("user", "group"):
         assert conflict not in g.customizations

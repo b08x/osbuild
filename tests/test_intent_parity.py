@@ -27,8 +27,8 @@ HARDENING_PATHS = {
     "/usr/local/bin/syncopated-scan", "/etc/sysconfig/syncopated-scan", "/etc/cockpit/cockpit.conf",
     "/etc/syncopated/openscap-tailoring.json",
 }
-# Component packages added after the baseline was rendered (b66940c).
-PACKAGES_ADDED = {"python3-passlib", "pykickstart"}
+# Component packages added after the baseline was rendered (b66940c, 9b06dc2).
+PACKAGES_ADDED = {"python3-passlib", "pykickstart", "systemd-devel"}
 DESCRIPTION_CHANGES = {
     "rocky-10-2-workstation-intel-oneapi-components":
         ("Rocky Linux Workstation 10.2 (Intel oneAPI, components, interactive partitioning)",

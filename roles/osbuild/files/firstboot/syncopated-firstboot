@@ -455,6 +455,22 @@ set_graphical_target() {
   return "$RC_OK"
 }
 
+prompt_switch_graphical() {
+  local units
+  units=$(systemctl list-unit-files --no-legend gdm.service lightdm.service sddm.service 2>/dev/null)
+  [[ -n $units ]] || return 0
+
+  local action
+  action=$(choose "Default boot target is now graphical.target. Switch to graphical desktop now?" \
+    "Start graphical desktop" "Stay in console") || action="Stay in console"
+  if [[ $action == "Start graphical desktop" ]]; then
+    info "Switching to graphical desktop: sudo systemctl isolate graphical.target"
+    if ! sudo systemctl isolate graphical.target; then
+      warn "Could not switch to graphical desktop (sudo failed)."
+    fi
+  fi
+}
+
 # run_step NAME COMMAND... : run a step, record its state, redraw the list.
 run_step() {
   local name=$1 rc
@@ -507,16 +523,18 @@ main() {
   run_step update update_system
   run_step toolchains setup_toolchains
   ((ANSIBLE_PULL_ENABLED)) && run_step ansible_pull run_ansible_pull
+  run_step target set_graphical_target
   if ((UPDATES_INSTALLED)) && offer_reboot; then
     return 0
   fi
-  run_step target set_graphical_target
   report
 
   # Dotfiles: print the yadm commands; the user runs them.
   print_dotfiles_commands
   write_marker
   ok "Setup complete. The splash will not open at login again. Run syncopated-firstboot to show these commands again."
+
+  prompt_switch_graphical
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

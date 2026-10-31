@@ -1,0 +1,126 @@
+{
+  "stage": "interview",
+  "title": "Firstboot Multi-User Target & Build Progress Bar",
+  "goalSlug": "firstboot-multiuser-and-build-progress",
+  "questions": [
+    {
+      "id": "firstboot-trigger",
+      "prompt": "How should the firstboot script trigger upon console login in multi-user mode?",
+      "description": "After installation, the system boots into multi-user mode. When the user logs into the local console, PAM enforces the expired password change (chage -d 0). Once authenticated, how should syncopated-firstboot launch?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "An /etc/profile.d/ shell profile hook that runs syncopated-firstboot on interactive login for local virtual consoles (tty1) when the firstboot marker does not exist.",
+      "recommendedOptionIds": ["profile_d_tty1"],
+      "options": [
+        {
+          "id": "profile_d_tty1",
+          "label": "Shell profile hook (/etc/profile.d/) active on interactive login for tty1"
+        },
+        {
+          "id": "profile_d_any_tty",
+          "label": "Shell profile hook active on any local virtual console (tty1-tty6), skipping SSH"
+        },
+        {
+          "id": "custom_login_wrapper",
+          "label": "Dedicated firstboot login script or systemd service on tty1"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "graphical-switch",
+      "prompt": "Once the firstboot setup completes and sets the default target to graphical, what immediate action should occur?",
+      "description": "At the end of syncopated-firstboot, systemctl set-default graphical.target is run. How should the running system transition to graphical mode immediately?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Prompt the user to switch to graphical mode immediately (or reboot if updates/kernel packages were installed), running systemctl isolate graphical.target on confirmation.",
+      "recommendedOptionIds": ["prompt_isolate_or_reboot"],
+      "options": [
+        {
+          "id": "prompt_isolate_or_reboot",
+          "label": "Prompt the user to start graphical session now or reboot, invoking systemctl isolate graphical.target"
+        },
+        {
+          "id": "immediate_isolate",
+          "label": "Automatically isolate graphical.target immediately upon firstboot script completion without prompt"
+        },
+        {
+          "id": "reboot_prompt_only",
+          "label": "Only offer a reboot prompt; graphical target takes effect on the next boot"
+        },
+        {
+          "id": "leave_in_console",
+          "label": "Leave user in the console prompt and advise that graphical mode will start on next reboot"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "progress-bar-scope",
+      "prompt": "What specific experience do you want for the re-implemented OS build progress bar?",
+      "description": "The codebase currently includes the osbuild_progress gem, osbuild_image_build async polling, and bin/osbuild-progress. How should the progress bar feature be integrated into the workflow?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Add a dedicated progress bar recipe in Justfile (e.g., just progress or integrated into just iso) so live progress with step/stage/spinner is visible in the terminal during image-builder runs.",
+      "recommendedOptionIds": ["justfile_integration"],
+      "options": [
+        {
+          "id": "justfile_integration",
+          "label": "Integrate progress into Justfile recipes (e.g. just progress or just iso showing the live viewer)"
+        },
+        {
+          "id": "inline_ansible_progress",
+          "label": "Replace periodic Ansible debug polling lines with an inline dynamic terminal progress bar"
+        },
+        {
+          "id": "restore_native_progress",
+          "label": "Restore image-builder's native terminal progress bar (--progress term) for builds"
+        },
+        {
+          "id": "standalone_viewer_fix",
+          "label": "Fix and polish bin/osbuild-progress viewer for standalone live monitoring across builder hosts"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "xdg-autostart-handling",
+      "prompt": "What should happen to the existing XDG desktop autostart launcher (syncopated-firstboot.desktop)?",
+      "description": "Currently, syncopated-firstboot.desktop attempts to open the firstboot terminal in GNOME/Wayland via XDG autostart.",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Keep syncopated-firstboot.desktop as a fallback: if the user somehow reaches the desktop without running firstboot, it runs; otherwise it exits immediately because the marker exists.",
+      "recommendedOptionIds": ["keep_as_fallback"],
+      "options": [
+        {
+          "id": "keep_as_fallback",
+          "label": "Keep XDG autostart entry as a fallback (it safely exits if marker already exists)"
+        },
+        {
+          "id": "remove_xdg_autostart",
+          "label": "Remove XDG autostart entry completely so firstboot is strictly console-only"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "image-scope",
+      "prompt": "Which image types and profiles should this firstboot multi-user startup apply to?",
+      "description": "Should the initial multi-user.target apply to all installer ISO profiles, or be configurable?",
+      "answerMode": "single-custom",
+      "recommendedAnswer": "Apply to all installer ISO builds (Kickstart sets initial default target to multi-user.target; display manager desktop profiles transition to graphical.target at the end of firstboot).",
+      "recommendedOptionIds": ["all_installer_isos"],
+      "options": [
+        {
+          "id": "all_installer_isos",
+          "label": "All installer ISOs built via playbooks/build.yml and profiles/"
+        },
+        {
+          "id": "workstation_profiles_only",
+          "label": "Only profiles that include desktop/workstation components"
+        },
+        {
+          "id": "configurable_in_intent",
+          "label": "Make initial target configurable in profiles via intent schema (e.g. boot.target)"
+        }
+      ],
+      "required": true
+    }
+  ]
+}

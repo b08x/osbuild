@@ -2,19 +2,20 @@
 #   ansible-playbook -i localhost, -e ansible_connection=local -e ansible_become=false \
 #     <test playbook that runs role osbuild tasks_from build.yml>
 # with the stub image-builder first on PATH (see progress_file.feature header).
-# Poll-line formats (one ansible.builtin.debug line per poll iteration,
-# built from the last line of current.progress.jsonl):
-#   stage known, total known : "[build] pipeline <pipeline> · stage <step>/<total> <stage> · <elapsed>"
-#   stage known, total null  : "[build] pipeline <pipeline> · stage <step> <stage> · <elapsed>"
-#   no stage yet             : "[build] phase <phase> · <elapsed>"
-#   result record            : "[build] <status> exit <exit_code> · <elapsed>"
-#   no progress file yet     : "[build] waiting for progress file"
+# build_poll.yml runs one inline poller (osbuild-progress-parse --watch); its
+# stdout lines are built from the last line of current.progress.jsonl:
+#   stage + total  : "[build] [██████░░░░░░░░░░░░░░] 30% · pipeline <pipeline> · stage <step>/<total> <stage> · <elapsed>"
+#   stage, no total: "[build] [<spinner>] · pipeline <pipeline> · stage <step> <stage> · <elapsed>"
+#   no stage yet   : "[build] [<spinner>] · phase <phase> · <elapsed>"
+#   result record  : "[build] <status> exit <exit_code> · <elapsed>"
+#   no progress yet: "[build] [<spinner>] waiting for progress file"
+#   timed out       : "[build] timed out"
 # <elapsed> from elapsed_s: under 1 hour "<m>m<ss>s", otherwise "<h>h<mm>m<ss>s".
 
 @playbook
-Feature: Asynchronous build with per-poll progress lines
+Feature: Asynchronous build with an inline progress poller
   As an operator running the osbuild role
-  I want ansible-playbook to print where the build is on every poll
+  I want one command to redraw the build progress in place until the job finishes
   So that a four-hour build does not look hung
 
   Background:
@@ -27,23 +28,24 @@ Feature: Asynchronous build with per-poll progress lines
   @fact-poll-loop
   Scenario: build.yml launches the module async without blocking
     Then the task in "roles/osbuild/tasks/build.yml" that calls "osbuild_image_build" has "async: {{ osbuild_build_timeout }}" and "poll: 0"
-    And "roles/osbuild/tasks/build_poll.yml" includes "build_poll.yml" again when the job has not finished
+    And "roles/osbuild/tasks/build_poll.yml" runs the inline poller with "--watch", "--interval" and "--timeout"
+    And "roles/osbuild/tasks/build_poll.yml" no longer pauses, debugs or includes itself again
     And "roles/osbuild/defaults/main.yml" sets "osbuild_progress_interval" to 30
 
   @fact-poll-loop @fact-poll-line
-  Scenario: Each poll iteration prints one progress line until the job finishes
+  Scenario: The inline poller prints progress lines until the job finishes
     Given the stub sleeps 300 milliseconds between replayed lines for the first 12 lines of "success"
     When I run the build playbook against the stub replaying "success"
     Then the playbook exits with status 0
-    And the playbook output contains at least 2 debug messages starting with "[build] "
-    And every "[build] " message matches one of the poll-line formats
-    And the last "[build] " message is "[build] FINISHED exit 0 · <elapsed>"
+    And the poller printed at least 2 progress lines
+    And every progress line matches one of the poll-line formats
+    And the last progress line is "[build] FINISHED exit 0 · <elapsed>"
 
   @fact-poll-line
   Scenario: A poll during a stage shows pipeline, stage ordinal and stage name
     Given the stub pauses for 4 seconds after replaying the line "org.osbuild.rpm: <hash> {" that starts pipeline "os"
     When I run the build playbook against the stub replaying "success"
-    Then the playbook output contains a debug message matching "^\[build\] pipeline os · stage 4 org\.osbuild\.rpm · \d+m\d{2}s$"
+    Then the poller printed a line matching "^\[build\] \[[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]\] · pipeline os · stage 4 org\.osbuild\.rpm · \d+m\d{2}s$"
 
   @fact-poll-line
   Scenario Outline: The poll line is built from the last progress record
@@ -52,10 +54,10 @@ Feature: Asynchronous build with per-poll progress lines
     Then the poll line is "<line>"
 
     Examples:
-      | record                                                                                                                                                                  | line                                                   |
-      | {"ts":"2026-10-29T03:00:00-04:00","event":"log","phase":"build","pipeline":"os","stage":"org.osbuild.rpm","step":12,"total":40,"elapsed_s":312,"message":"x"}             | [build] pipeline os · stage 12/40 org.osbuild.rpm · 5m12s |
-      | {"ts":"2026-10-29T03:00:00-04:00","event":"stage","phase":"build","pipeline":"image","stage":"org.osbuild.sfdisk","step":16,"total":null,"elapsed_s":42,"message":null} | [build] pipeline image · stage 16 org.osbuild.sfdisk · 0m42s |
-      | {"ts":"2026-10-29T03:00:00-04:00","event":"phase","phase":"manifest","pipeline":null,"stage":null,"step":null,"total":null,"elapsed_s":8,"message":"Manifest generation step"} | [build] phase manifest · 0m08s                        |
+      | record                                                                                                                                                                  | line                                                                                                                              |
+      | {"ts":"2026-10-29T03:00:00-04:00","event":"log","phase":"build","pipeline":"os","stage":"org.osbuild.rpm","step":12,"total":40,"elapsed_s":312,"message":"x"}             | [build] [██████░░░░░░░░░░░░░░] 30% · pipeline os · stage 12/40 org.osbuild.rpm · 5m12s                                              |
+      | {"ts":"2026-10-29T03:00:00-04:00","event":"stage","phase":"build","pipeline":"image","stage":"org.osbuild.sfdisk","step":16,"total":null,"elapsed_s":42,"message":null} | [build] [⠋] · pipeline image · stage 16 org.osbuild.sfdisk · 0m42s                                                                  |
+      | {"ts":"2026-10-29T03:00:00-04:00","event":"phase","phase":"manifest","pipeline":null,"stage":null,"step":null,"total":null,"elapsed_s":8,"message":"Manifest generation step"} | [build] [⠋] · phase manifest · 0m08s                                                                                             |
       | {"ts":"2026-10-29T03:00:00-04:00","event":"result","phase":"build","pipeline":"qcow2","stage":"org.osbuild.qemu","step":22,"total":null,"elapsed_s":3725,"message":null,"status":"FINISHED","image_path":"/x.qcow2","exit_code":0} | [build] FINISHED exit 0 · 1h02m05s |
 
   @fact-poll-line

@@ -3,4 +3,8 @@
 
 require_relative "../lib/osbuild_progress"
 
+# The --watch poller streams its animation through pipes (Ansible, subprocesses)
+# that buffer block-wise; sync so every frame reaches the reader immediately.
+$stdout.sync = true
+
 exit OsbuildProgress::CLI.new(ARGV).run

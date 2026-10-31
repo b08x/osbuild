@@ -311,3 +311,7 @@ home() {
   ! grep -q 'partitions-post.ks' "$KS"
   ! grep -Eq '^(autopart|part|logvol|clearpart|rootpw|user) ' "$KS"
 }
+
+@test "the kickstart sets multi-user.target in %post" {
+  grep -q 'systemctl set-default multi-user.target' "$KS"
+}
