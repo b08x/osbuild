@@ -69,6 +69,7 @@ def errors_for(intent):
     (lambda i: i.update(remote_logging={"enabled": True}), "remote_logging"),
     (lambda i: i.update(remote_logging={"enabled": True, "url": "http://log:19532", "ca_cert": "a",
                                         "client_cert": "b", "client_key": "c"}), "remote_logging.url"),
+    (lambda i: i.update(kickstart_mode="tui"), "kickstart_mode"),
 ])
 def test_schema_rejects_bad_intents_naming_the_field(mutate, field):
     intent = cis_intent()
@@ -244,6 +245,8 @@ def test_missing_passlib_fails_early_with_a_clear_message(tmp_path):
 def test_install_asks_nothing(generated, example):
     g = generated[example]
     ks = g.kickstart
+    assert re.search(r"^text$", ks, re.M)
+    assert not re.search(r"^graphical$", ks, re.M)
     assert re.search(r"^rootpw --lock$", ks, re.M)
     assert "chage -d 0 root" not in ks
     assert re.search(r"^user --name=syncopated --gecos=\"Syncopated Admin\" --groups=wheel", ks, re.M)
@@ -266,6 +269,23 @@ def test_kickstart_passes_ksvalidator_rhel10(generated, example, tmp_path):
     ks.write_text(generated[example].standalone_kickstart("nvme0n1"))
     run = subprocess.run([ksvalidator, "-v", "RHEL10", str(ks)], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout + run.stderr
+
+
+def test_kickstart_mode_cmdline_and_encryption_guard(tmp_path):
+    intent = cis_intent()
+    intent["disk"]["encrypt"] = False
+    intent["kickstart_mode"] = "cmdline"
+    g = generate_intent(intent, tmp_path)
+    assert re.search(r"^cmdline$", g.kickstart, re.M)
+    assert not re.search(r"^(text|graphical)$", g.kickstart, re.M)
+
+    intent["disk"]["encrypt"] = True
+    import yaml
+    profile = tmp_path / "bad_cmdline_luks.yml"
+    profile.write_text(yaml.safe_dump({"intent": intent}))
+    res = run_generate(profile, tmp_path / "bad_out")
+    assert res.returncode != 0
+    assert "cannot be 'cmdline' when osbuild_disk_encrypt is true" in res.stdout
 
 
 def test_user_groups_come_from_wheel_components_and_intent(tmp_path):

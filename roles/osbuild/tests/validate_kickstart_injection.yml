@@ -114,7 +114,7 @@
     - name: Check kickstart in enabled and disabled outputs
       ansible.builtin.command:
         argv: "{{ ['python3', _role_dir ~ '/tests/kickstart/check_kickstart.py', item.dir,
-                   _role_dir ~ '/files/kickstart/syncopated.ks', _osbuild_test_static_paths | length + 1, item.mode,
+                   _role_dir ~ '/templates/kickstart/syncopated.ks.j2', _osbuild_test_static_paths | length + 1, item.mode,
                    _defaults.osbuild_locale, _defaults.osbuild_keyboard, _defaults.osbuild_timezone]
                   + ([ksvalidator | realpath] if (ksvalidator | length > 0) else []) }}"
       vars:

@@ -1,18 +1,21 @@
 # Syncopated installer kickstart.
 #
-# tasks/blueprint.yml embeds this file in every prepared blueprint as
+# tasks/blueprint.yml renders this template into every prepared blueprint as
 # [customizations.installer.kickstart] contents, after the lines that
 # templates/kickstart.toml.j2 renders: lang, keyboard, timezone, rootpw --lock,
 # the user commands, and a first %pre that writes the generation-time disk
 # layout (/tmp/syncopated-layout.env and /tmp/syncopated-layout.ks).
-# image-builder puts its own payload %include in front. Edit this file, not
-# the blueprints. It must not contain three consecutive single quotes (TOML
-# literal string delimiter) or Jinja delimiters.
+# image-builder puts its own payload %include in front. Edit this template, not
+# the blueprints. Rendered output must not contain three consecutive single
+# quotes (TOML literal string delimiter).
 #
-# The install asks nothing. The only possible prompt is the LUKS passphrase
-# when the intent sets disk.encrypt.
+# Display mode (osbuild_kickstart_mode):
+#   text      (default) non-graphical terminal install; supports the LUKS
+#             passphrase prompt when disk.encrypt is true.
+#   cmdline   completely non-interactive CLI deployment (aborts on any prompt).
+#   graphical full GUI; used automatically when users or disk layout are omitted.
 
-graphical
+{{ 'graphical' if ((_osbuild_users | default(osbuild_users | default([])) | length == 0) or (osbuild_disk_size_gib | default(0) | int <= 0)) else (osbuild_kickstart_mode | default('text', true)) }}
 firstboot --disable
 reboot
 network --bootproto=dhcp --activate --onboot=on

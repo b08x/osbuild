@@ -74,6 +74,7 @@
     osbuild_remote_logging: "{{ intent.remote_logging | default({'enabled': false}) }}"
     osbuild_extra_packages: "{{ intent.extra_packages | default([]) }}"
     osbuild_package_pins: "{{ intent.package_pins | default({}) }}"
+    osbuild_kickstart_mode: "{{ intent.kickstart_mode | default('text') }}"
     # Derived, never set by an intent.
     osbuild_image_type: "{{ 'minimal-installer' if intent.distro is match('fedora-') else 'image-installer' }}"
     osbuild_build_bootc: false

@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests for the %pre in roles/osbuild/files/kickstart/syncopated.ks: disk
+# Tests for the %pre in roles/osbuild/templates/kickstart/syncopated.ks.j2: disk
 # selection, the serial and capacity guards, the countdown, and filling the
 # generation-time layout in for the chosen disk.
 #
@@ -14,7 +14,7 @@ GIB=1073741824
 
 setup_file() {
   ROLE_DIR="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
-  export KS="$ROLE_DIR/files/kickstart/syncopated.ks"
+  export KS="$ROLE_DIR/templates/kickstart/syncopated.ks.j2"
   export PRE="$BATS_FILE_TMPDIR/pre.sh"
   awk '/^%pre/{f=1;next} /^%end/{f=0} f' "$KS" >"$PRE"
 }
@@ -314,4 +314,9 @@ home() {
 
 @test "the kickstart sets multi-user.target in %post" {
   grep -q 'systemctl set-default multi-user.target' "$KS"
+}
+
+@test "the kickstart template derives display mode from osbuild_kickstart_mode with graphical fallback" {
+  grep -q 'osbuild_kickstart_mode' "$KS"
+  ! grep -Eq '^(graphical|text|cmdline)$' "$KS"
 }

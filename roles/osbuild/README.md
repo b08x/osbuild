@@ -321,6 +321,7 @@ ISO image types only. Details in [Installer Kickstart](#installer-kickstart) and
 | `osbuild_hardening` | `hardening` | `none` | `none` → simple layout; a profile → compliant layout + audit policy |
 | `osbuild_remote_logging` | `remote_logging` | `{enabled: false}` | See [OpenSCAP Profiles](#openscap-profiles) |
 | `osbuild_locale`, `osbuild_keyboard`, `osbuild_timezone` | `locale.*` | `en_US.UTF-8`, `us`, `America/New_York` | Kickstart `lang`, `keyboard`, `timezone` |
+| `osbuild_kickstart_mode` | `kickstart_mode` | `text` | Installer display mode: `text` (default), `cmdline` (fully non-interactive), or `graphical` (auto-selected when users or disk layout are omitted) |
 
 | Variable | Default | Description |
 |---|---|---|
@@ -328,7 +329,7 @@ ISO image types only. Details in [Installer Kickstart](#installer-kickstart) and
 | `osbuild_kickstart_countdown` | `30` | Seconds the target disk is shown before partitioning; any key aborts |
 | `osbuild_kickstart_sudoers` | `false` | Ship `/etc/sudoers.d/90-wheel-nopasswd` (passwordless sudo for `wheel`). Off by default; the CIS and PCI-DSS profiles flag it |
 | `osbuild_firstboot_enabled` | `true` | First-login yadm dotfiles splash (desktop images) |
-| `osbuild_kickstart_file` | `kickstart/syncopated.ks` | Kickstart source under `files/`; set only to use your own file |
+| `osbuild_kickstart_file` | `kickstart/syncopated.ks.j2` | Kickstart template under `templates/`; set only to use your own template |
 | `osbuild_output_owner` | connecting user (`playbooks/build.yml`) | Owner of the generated files |
 | `osbuild_output_mode` | `0644` (`0600` with remote logging) | Mode of the blueprint, build script and image; the credentials file is always 0600 |
 | `osbuild_controller_python` | `ansible_playbook_python` | Must import `passlib` (checked before anything else) |
@@ -1022,7 +1023,7 @@ With `osbuild_flathub_enabled: true` (default), `tasks/blueprint.yml` appends `f
 
 ### Installer Kickstart
 
-`files/kickstart/syncopated.ks` is the kickstart. `tasks/blueprint.yml` appends it to every prepared blueprint, static or templated, as `[customizations.installer.kickstart]` inside one `blockinfile` block (`# BEGIN/END syncopated-kickstart`), after lines `templates/kickstart.toml.j2` renders:
+`templates/kickstart/syncopated.ks.j2` is the kickstart template. `tasks/blueprint.yml` renders and appends it to every prepared blueprint, static or templated, as `[customizations.installer.kickstart]` inside one `blockinfile` block (`# BEGIN/END syncopated-kickstart`), after lines `templates/kickstart.toml.j2` renders:
 
 ```
 lang en_US.UTF-8
@@ -1035,13 +1036,15 @@ sshkey --username=ada "ssh-ed25519 ..."            # when the user has ssh_pubke
 cat >/tmp/syncopated-layout.env <<'EOF'            #   DECLARED_MIB, DISK_SERIAL, COUNTDOWN
 cat >/tmp/syncopated-layout.ks <<'EOF'             #   fixed-size logvol lines, @DISK@ placeholders
 %end
-<files/kickstart/syncopated.ks, byte for byte>
+<templates/kickstart/syncopated.ks.j2, rendered>
 %post  tmpfs /tmp fstab line                       # compliant layout, disk.tmp: tmpfs
 %post  chage -d 0 <user>                           # new password at first login
 %post  systemctl set-default multi-user.target      # console firstboot login on tty1
 ```
 
-image-builder adds its own `%include` with the payload in front. Edit only `files/kickstart/syncopated.ks`; it must not contain three consecutive single quotes (the TOML literal-string delimiter) or Jinja delimiters; the role asserts this.
+image-builder adds its own `%include` with the payload in front. Edit only `templates/kickstart/syncopated.ks.j2`; its rendered output must not contain three consecutive single quotes (the TOML literal-string delimiter); the role asserts this.
+
+**Display mode (`osbuild_kickstart_mode`, intent `kickstart_mode`).** Defaults to `text` (simplified terminal UI; supports the LUKS passphrase prompt when `disk.encrypt` is true without requiring Wayland/`gnome-kiosk`). Set `cmdline` for 100% hands-off non-interactive CLI deployments (rejected when `disk.encrypt` is true, since `cmdline` aborts on any prompt), or `graphical` for full GUI mode. When a build omits users or a disk layout, `syncopated.ks.j2` automatically selects `graphical`.
 
 **The install asks nothing.** Language, keyboard, timezone, network (DHCP; `network` has no `--device`, so Anaconda uses the first device with link and the initramfs asks DHCP on any interface; `--device=link` made dracut log `No device with link found` when no carrier was up yet), storage, root (locked unless `osbuild_root_enabled`) and the users are set by the kickstart, so Anaconda starts installing on its own and reboots when done. The only possible prompt is the LUKS passphrase when `osbuild_disk_encrypt` is true; no passphrase is ever written to a generated file.
 

@@ -33,8 +33,9 @@ expected, mode = int(sys.argv[3]), sys.argv[4]
 locale, keyboard, timezone = sys.argv[5:8]
 ksvalidator = sys.argv[8] if len(sys.argv) > 8 else ""
 header = f"lang {locale}\nkeyboard {keyboard}\ntimezone {timezone} --utc\n"
-want = header + ks_src.read_text(encoding="utf-8")
-flathub_src = (ks_src.parent.parent / "flatpak" / "flathub.flatpakrepo").read_text(encoding="utf-8")
+ks_rendered = re.sub(r"^\{\{.*osbuild_kickstart_mode.*\}\}$", "text", ks_src.read_text(encoding="utf-8"), count=1, flags=re.M)
+want = header + ks_rendered
+flathub_src = (ks_src.parent.parent.parent / "files" / "flatpak" / "flathub.flatpakrepo").read_text(encoding="utf-8")
 LAYOUT_KEYS = ["DECLARED_MIB", "DISK_SERIAL", "COUNTDOWN"]
 LAYOUT_RE = re.compile(
     r"rootpw --lock\n"

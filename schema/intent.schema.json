@@ -168,6 +168,12 @@
       "propertyNames": {"pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$"},
       "additionalProperties": {"type": "string", "pattern": "^[A-Za-z0-9.*:~^_+-]+$"},
       "default": {}
+    },
+    "kickstart_mode": {
+      "description": "Anaconda installer display mode: text (default; terminal UI, supports LUKS passphrase prompt), cmdline (completely non-interactive CLI; aborts if any prompt is required), or graphical (full GUI).",
+      "type": "string",
+      "enum": ["text", "cmdline", "graphical"],
+      "default": "text"
     }
   },
   "allOf": [

@@ -206,7 +206,7 @@
         label: "{{ item.marker }}"
       no_log: true
 
-# The installer kickstart lives once in files/kickstart/ and is appended the
+# The installer kickstart lives once in templates/kickstart/ and is appended the
 # same way. image-builder rejects user-supplied kickstart contents next to
 # [[customizations.user]], [[customizations.group]], unattended or
 # sudo-nopasswd, so a blueprint that still carries them fails here instead of
@@ -233,17 +233,29 @@
              | regex_findall('(?m)^\s*(\[\[customizations\.(?:user|group)\]\]|unattended|sudo-nopasswd)(?=\s|=|$)')
              | unique }}
 
-    - name: Assert kickstart fits in a TOML literal string
-      ansible.builtin.assert:
-        that: "\"'''\" not in lookup('ansible.builtin.file', osbuild_kickstart_file, rstrip=false)"
-        fail_msg: "files/{{ osbuild_kickstart_file }} contains ''' and cannot be embedded in a TOML literal string"
-        quiet: true
-
     - name: Compute the disk layout
       ansible.builtin.include_tasks: disk_layout.yml
 
     - name: Create the installer users
       ansible.builtin.include_tasks: credentials.yml
+
+    - name: Assert kickstart mode is valid
+      ansible.builtin.assert:
+        that:
+          - osbuild_kickstart_mode in ['text', 'cmdline', 'graphical']
+          - not (osbuild_kickstart_mode == 'cmdline' and (osbuild_disk_encrypt | bool))
+        fail_msg: >-
+          osbuild_kickstart_mode must be 'text', 'cmdline', or 'graphical'
+          (got '{{ osbuild_kickstart_mode }}'), and cannot be 'cmdline' when
+          osbuild_disk_encrypt is true because LUKS requires an interactive
+          passphrase prompt.
+        quiet: true
+
+    - name: Assert kickstart fits in a TOML literal string
+      ansible.builtin.assert:
+        that: "\"'''\" not in lookup('ansible.builtin.template', osbuild_kickstart_file, rstrip=false)"
+        fail_msg: "templates/{{ osbuild_kickstart_file }} contains ''' and cannot be embedded in a TOML literal string"
+        quiet: true
 
     - name: Append installer kickstart to blueprint
       ansible.builtin.blockinfile:

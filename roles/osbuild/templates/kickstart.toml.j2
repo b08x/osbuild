@@ -1,5 +1,5 @@
-# Installer kickstart (roles/osbuild/files/{{ osbuild_kickstart_file }}). Injected
-# into every prepared blueprint by tasks/blueprint.yml; edit the source file,
+# Installer kickstart (roles/osbuild/templates/{{ osbuild_kickstart_file }}). Injected
+# into every prepared blueprint by tasks/blueprint.yml; edit the source template,
 # not this. Rendered here: lang/keyboard/timezone (osbuild_locale,
 # osbuild_keyboard, osbuild_timezone), the root account (locked unless
 # osbuild_root_enabled), the users
@@ -47,7 +47,7 @@ logvol {{ v.mount }} --vgname=vg00 --name={{ v.name }} --size={{ v.size_mib }} -
 {% endfor %}
 EOF
 %end
-{{ lookup('ansible.builtin.file', osbuild_kickstart_file, rstrip=false) }}
+{{ lookup('ansible.builtin.template', osbuild_kickstart_file, rstrip=false) }}
 {% if _osbuild_disk_layout.layout == 'compliant' and osbuild_disk_tmp == 'tmpfs' %}
 # /tmp as tmpfs with the hardening mount options (disk.tmp: tmpfs).
 %post --interpreter=/usr/bin/bash

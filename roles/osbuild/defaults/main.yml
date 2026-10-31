@@ -414,7 +414,7 @@ osbuild_release_commit: >-
   {{ lookup('ansible.builtin.pipe',
      'git -C ' ~ (role_path | quote) ~ ' describe --always --abbrev=7 --dirty --exclude "*" 2>/dev/null || echo unknown') }}
 
-# Append files/kickstart/syncopated.ks to every prepared blueprint as
+# Render templates/kickstart/syncopated.ks.j2 into every prepared blueprint as
 # [customizations.installer.kickstart]. The install asks nothing: the kickstart
 # creates the users in osbuild_users, locks root (unless osbuild_root_enabled),
 # and lays out the disk from
@@ -422,8 +422,15 @@ osbuild_release_commit: >-
 # prompt is the LUKS passphrase when osbuild_disk_encrypt is true. Blueprints
 # must not carry [[customizations.user]], [[customizations.group]], unattended
 # or sudo-nopasswd while this is on: image-builder rejects them next to a kickstart.
+#
+# Kickstart installer display mode (osbuild_kickstart_mode):
+#   text      (default) non-graphical terminal install; supports the LUKS
+#             passphrase prompt when osbuild_disk_encrypt is true.
+#   cmdline   completely non-interactive CLI deployment (aborts on any prompt).
+#   graphical full GUI; automatically used when users or disk layout are omitted.
 osbuild_kickstart_enabled: true
-osbuild_kickstart_file: kickstart/syncopated.ks
+osbuild_kickstart_file: kickstart/syncopated.ks.j2
+osbuild_kickstart_mode: text
 
 # OpenSCAP hardening profile: none | cis-l2-workstation | pci-dss | hipaa.
 # Set from the intent's `hardening`. Any profile other than none adds the
