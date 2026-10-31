@@ -1,1 +1,0 @@
-../../../.agents/skills/syncopated/SKILL.md
