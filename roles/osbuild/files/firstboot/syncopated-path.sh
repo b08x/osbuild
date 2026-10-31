@@ -20,3 +20,9 @@
 
 PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/go/bin:$HOME/.bun/bin:/usr/local/bin:/usr/bin:/bin"
 export PATH
+
+# Re-apply rbenv shims when /etc/profile.d/rbenv.sh ran earlier in collation order.
+if [ -r /etc/profile.d/rbenv.sh ]; then
+  # shellcheck source=/dev/null
+  . /etc/profile.d/rbenv.sh
+fi

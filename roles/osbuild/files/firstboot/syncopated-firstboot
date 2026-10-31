@@ -310,6 +310,18 @@ acquire_lock() {
   flock -n "$LOCK_FD"
 }
 
+ensure_user_path() {
+  [[ -n ${HOME:-} ]] || return 0
+  local dir
+  for dir in "$HOME/.bun/bin" "$HOME/go/bin" "$HOME/.cargo/bin" "$HOME/.local/bin" "${RBENV_ROOT:-$HOME/.rbenv}/shims"; do
+    case ":$PATH:" in
+      *":$dir:"*) ;;
+      *) PATH="$dir:$PATH" ;;
+    esac
+  done
+  export PATH
+}
+
 write_marker() {
   mkdir -p "$STATE_DIR" && date -Is >"$MARKER"
 }
@@ -511,6 +523,7 @@ main() {
     warn "syncopated-firstboot is already running."
     return 0
   fi
+  ensure_user_path
   trap restore_terminal EXIT
 
   splash

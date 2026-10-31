@@ -457,9 +457,10 @@ def test_warning_and_scan_tools_are_installed(generated, example):
 # fails on one that exists: a file goes into a directory a package creates, or
 # into one the blueprint declares in [[customizations.directories]].
 PACKAGE_DIRS = {
-    "/etc", "/etc/audit", "/etc/cockpit", "/etc/dnf", "/etc/flatpak/remotes.d",
-    "/etc/sysconfig", "/etc/systemd/system", "/etc/xdg/autostart",
-    "/etc/yum.repos.d", "/usr/local/bin", "/usr/local/sbin",
+    "/etc", "/etc/audit", "/etc/cockpit", "/etc/dnf", "/etc/dnf/repos.override.d",
+    "/etc/flatpak/remotes.d", "/etc/profile.d", "/etc/sysconfig",
+    "/etc/systemd/system", "/etc/xdg/autostart", "/etc/yum.repos.d",
+    "/usr/local/bin", "/usr/local/sbin",
 }
 
 
@@ -474,6 +475,16 @@ def assert_file_parents_exist(g):
 @pytest.mark.parametrize("example", HARDENED)
 def test_injected_files_have_existing_parent_directories(generated, example):
     assert_file_parents_exist(generated[example])
+
+
+@pytest.mark.parametrize("example", ["fedora-43-workstation-nvidia", "fedora-44-workstation-nvidia"])
+def test_fedora_nvidia_excludes_rpmfusion_driver_packages(generated, example):
+    g = generated[example]
+    assert_file_parents_exist(g)
+    override = g.file("/etc/dnf/repos.override.d/90-nvidia-cuda-excludes.repo")
+    assert override is not None and override["mode"] == "0644"
+    assert "[rpmfusion-nonfree*]" in override["data"]
+    assert "excludepkgs=nvidia-* akmod-nvidia xorg-x11-drv-nvidia*" in override["data"]
 
 
 def test_unhardened_builds_have_no_audit_policy(generated):

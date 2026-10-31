@@ -538,3 +538,55 @@ ansible_pull_conf() {
   [ "$status" -eq 0 ]
   ! logged "FIRSTBOOT_TRIGGERED"
 }
+
+@test "profile hook: sources SYNCOPATED_PATH_HOOK before running syncopated-firstboot" {
+  local mock_bin="$BATS_TEST_TMPDIR/bin/syncopated-firstboot"
+  local path_hook="$BATS_TEST_TMPDIR/path-hook.sh"
+  printf '#!/bin/sh\nexport HOOK_SOURCED=yes\n' >"$path_hook"
+  printf '#!/bin/sh\necho "FIRSTBOOT_HOOK_SOURCED=${HOOK_SOURCED:-no}" >>"%s"\n' "$STUB_LOG" >"$mock_bin"
+  chmod +x "$mock_bin"
+
+  printf '#!/bin/sh\necho "/dev/tty1"\n' >"$BIN/tty"
+  chmod +x "$BIN/tty"
+
+  export SYNCOPATED_PATH_HOOK="$path_hook"
+  export SYNCOPATED_FIRSTBOOT_BIN="$mock_bin"
+  run bash -i -c "PATH='$BIN:$SYS_BIN'; unset SSH_CONNECTION SSH_TTY SSH_CLIENT; source '$PROFILE_HOOK'"
+  [ "$status" -eq 0 ]
+  logged "FIRSTBOOT_HOOK_SOURCED=yes"
+}
+
+# --- toolchains: PATH, managed python, and non-zero exit on sub-step error -
+
+@test "toolchains: uses --managed-python, puts ~/.local/bin and ~/.bun/bin on PATH, and exits 0 when all succeed" {
+  local tc_script="$ROLE_DIR/files/firstboot/syncopated-toolchains"
+  printf '#!/bin/sh\necho "uv $*" >>"%s"\nif [ "$1" = "python" ] && [ "$2" = "find" ]; then echo "%s/.local/share/uv/python/cpython-3.14/bin/python3.14"; fi\n' \
+    "$STUB_LOG" "$HOME" >"$BIN/uv"
+  chmod +x "$BIN/uv"
+  mkdir -p "$HOME/.bun/bin"
+  printf '#!/bin/sh\necho "1.2.0"\n' >"$HOME/.bun/bin/bun"
+  chmod +x "$HOME/.bun/bin/bun"
+
+  export SYNCOPATED_SKIP_RBENV_INSTALL=1
+  run "$tc_script"
+  [ "$status" -eq 0 ]
+  logged "uv python install --managed-python 3.14"
+  logged "uv python find --managed-python 3.14"
+  [ "$(readlink "$HOME/.local/bin/python3")" = "$HOME/.local/share/uv/python/cpython-3.14/bin/python3.14" ]
+  [[ $output == *"bun already installed (1.2.0)"* ]]
+}
+
+@test "toolchains: exits non-zero when a sub-step fails so firstboot marks toolchains (failed)" {
+  local tc_script="$ROLE_DIR/files/firstboot/syncopated-toolchains"
+  printf '#!/bin/sh\nif [ "$1" = "versions" ]; then exit 0; fi\nexit 1\n' >"$BIN/rbenv"
+  printf '#!/bin/sh\nexit 0\n' >"$BIN/gcc"
+  printf '#!/bin/sh\nexit 0\n' >"$BIN/make"
+  mkdir -p "$HOME/.bun/bin"
+  printf '#!/bin/sh\necho "1.2.0"\n' >"$HOME/.bun/bin/bun"
+  chmod +x "$BIN/rbenv" "$BIN/gcc" "$BIN/make" "$HOME/.bun/bin/bun"
+
+  run "$tc_script"
+  [ "$status" -eq 1 ]
+  [[ $output == *"Ruby setup had errors (continuing)"* ]]
+  [[ $output == *"Toolchain setup finished with errors."* ]]
+}

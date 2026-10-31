@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # /etc/profile.d/syncopated-firstboot.sh: trigger syncopated-firstboot on local console login.
 # Runs on interactive login shells on /dev/tty1 for regular users when firstboot is not done.
+# shellcheck disable=SC2317
 
 # Exit if non-interactive shell
 [[ $- == *i* ]] || return 0 2>/dev/null || exit 0
@@ -24,6 +25,14 @@ fi
 _state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/syncopated"
 if [[ -f "$_state_dir/firstboot.done" ]]; then
   return 0 2>/dev/null || exit 0
+fi
+
+# Ensure deterministic PATH and rbenv shims are loaded before firstboot runs
+# (syncopated-firstboot.sh collates before syncopated-path.sh in /etc/profile.d/).
+_path_hook="${SYNCOPATED_PATH_HOOK:-/etc/profile.d/syncopated-path.sh}"
+if [[ -r "$_path_hook" ]]; then
+  # shellcheck source=/dev/null
+  . "$_path_hook"
 fi
 
 # Execute syncopated-firstboot
