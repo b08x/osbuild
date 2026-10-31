@@ -44,6 +44,7 @@ class OsbuildImageBuild < AnsibleModule
   def main
     return exit_json(changed: false, cmd: command) if _ansible_check_mode
 
+    File.umask(0o022)
     writer = open_writer
     result = build(writer)
     result[:status] == "FINISHED" ? exit_json(changed: true, **result) : fail_build(result)

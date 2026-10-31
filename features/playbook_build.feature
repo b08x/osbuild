@@ -13,10 +13,10 @@
 # <elapsed> from elapsed_s: under 1 hour "<m>m<ss>s", otherwise "<h>h<mm>m<ss>s".
 
 @playbook
-Feature: Asynchronous build with an inline progress poller
+Feature: Asynchronous build with external progress watching
   As an operator running the osbuild role
-  I want one command to redraw the build progress in place until the job finishes
-  So that a four-hour build does not look hung
+  I want the playbook to direct me to `just watch` and wait for completion via async_status
+  So that progress monitoring runs in `just watch` without false playbook failures
 
   Background:
     Given a temporary osbuild_log_dir
@@ -26,26 +26,20 @@ Feature: Asynchronous build with an inline progress poller
     And osbuild_blueprint_name is "fixture-ok"
 
   @fact-poll-loop
-  Scenario: build.yml launches the module async without blocking
+  Scenario: build.yml launches the module async and waits without monitoring progress
     Then the task in "roles/osbuild/tasks/build.yml" that calls "osbuild_image_build" has "async: {{ osbuild_build_timeout }}" and "poll: 0"
-    And "roles/osbuild/tasks/build_poll.yml" runs the inline poller with "--watch", "--interval" and "--timeout"
-    And "roles/osbuild/tasks/build_poll.yml" no longer pauses, debugs or includes itself again
+    And "roles/osbuild/tasks/build.yml" waits for the job with "ansible.builtin.async_status" until finished
+    And "roles/osbuild/tasks/build.yml" contains no "ansible.builtin.include_tasks" task
+    And "roles/osbuild/tasks/build.yml" directs the operator to "just watch"
     And "roles/osbuild/defaults/main.yml" sets "osbuild_progress_interval" to 30
 
-  @fact-poll-loop @fact-poll-line
-  Scenario: The inline poller prints progress lines until the job finishes
+  @fact-poll-loop
+  Scenario: The build playbook directs the operator to just watch and waits until the job finishes
     Given the stub sleeps 300 milliseconds between replayed lines for the first 12 lines of "success"
     When I run the build playbook against the stub replaying "success"
     Then the playbook exits with status 0
-    And the poller printed at least 2 progress lines
-    And every progress line matches one of the poll-line formats
-    And the last progress line is "[build] FINISHED exit 0 · <elapsed>"
-
-  @fact-poll-line
-  Scenario: A poll during a stage shows pipeline, stage ordinal and stage name
-    Given the stub pauses for 4 seconds after replaying the line "org.osbuild.rpm: <hash> {" that starts pipeline "os"
-    When I run the build playbook against the stub replaying "success"
-    Then the poller printed a line matching "^\[build\] \[[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]\] · pipeline os · stage 4 org\.osbuild\.rpm · \d+m\d{2}s$"
+    And the playbook output contains "just watch"
+    And no task in the playbook failed, rescued or not
 
   @fact-poll-line
   Scenario Outline: The poll line is built from the last progress record
@@ -60,8 +54,8 @@ Feature: Asynchronous build with an inline progress poller
       | {"ts":"2026-10-29T03:00:00-04:00","event":"phase","phase":"manifest","pipeline":null,"stage":null,"step":null,"total":null,"elapsed_s":8,"message":"Manifest generation step"} | [build] [⠋] · phase manifest · 0m08s                                                                                             |
       | {"ts":"2026-10-29T03:00:00-04:00","event":"result","phase":"build","pipeline":"qcow2","stage":"org.osbuild.qemu","step":22,"total":null,"elapsed_s":3725,"message":null,"status":"FINISHED","image_path":"/x.qcow2","exit_code":0} | [build] FINISHED exit 0 · 1h02m05s |
 
-  @fact-poll-line
-  Scenario: A poll before the progress file exists does not fail the play
+  @fact-poll-loop
+  Scenario: A build before the progress file exists does not fail the play
     Given the stub sleeps 3 seconds before its first line
     And the module creates the progress file only when the first record is written
     When I run the build playbook against the stub replaying "success"

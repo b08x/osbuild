@@ -14,7 +14,7 @@ setup() {
       >"$WORK/srv/$r/repodata/repomd.xml"
   done
   rm "$WORK/srv/bad/repodata/aaa-primary.xml.gz"
-  printf '#!/bin/sh\necho SUDO "$@" >"%s/sudo.log"\nexit 1\n' "$WORK" >"$WORK/bin/sudo"
+  printf '#!/bin/sh\necho SUDO "$@" >"%s/sudo.log"\numask >"%s/sudo.umask"\nexit 1\n' "$WORK" "$WORK" >"$WORK/bin/sudo"
   chmod +x "$WORK/bin/sudo"
   (cd "$WORK/srv" && exec python3 -u -m http.server 0 --bind 127.0.0.1 >"$WORK/http.log" 2>&1) &
   HTTP_PID=$!
@@ -136,4 +136,11 @@ PY
   run env PATH="$WORK/bin:$PATH" bash "$WORK/build.sh"
   [[ "$output" == *"metalink, not checked"* ]]
   [ -e "$WORK/sudo.log" ]
+}
+
+@test "script: resets umask to 0022 even when invoked from a 0027 shell" {
+  render
+  run bash -c 'umask 0027 && PATH="$1" bash "$2"' _ "$WORK/bin:$PATH" "$WORK/build.sh"
+  [ -e "$WORK/sudo.umask" ]
+  [ "$(cat "$WORK/sudo.umask")" = "0022" ]
 }

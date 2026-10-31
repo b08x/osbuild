@@ -10,6 +10,10 @@
 # This script, the blueprint and the image are mode {{ osbuild_output_mode }}
 # (osbuild_output_mode: 0644, or 0600 when remote logging embeds the client key).
 set -euo pipefail
+# Reset umask to 0022 so a hardened login shell (e.g. CIS umask 027) does not
+# leak 0640/0750 permissions into osbuild stages (such as /etc/machine-id in
+# anaconda-tree, which must be world-readable for dbus-broker to start).
+umask 0022
 cd "$(dirname "$(readlink -f "$0")")"
 
 stamp=$(mktemp)

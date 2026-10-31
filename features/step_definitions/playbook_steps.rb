@@ -166,7 +166,7 @@ Then(/^the poller printed a line matching "(.*)"$/) do |pattern|
 end
 
 Then(/^no poll task reported a failure$/) do
-  poll_tasks = [WATCH_TASK, "Check the image-builder job"]
+  poll_tasks = [WATCH_TASK, "Check the image-builder job", "Wait for the image-builder job to finish"]
   failed = playbook_task_results.select do |name, result|
     poll_tasks.any? { |task| name.to_s.end_with?(task) } && result["failed"]
   end
@@ -287,6 +287,19 @@ Then(/^the task in "([^"]+)" that calls "([^"]+)" has (.+)$/) do |path, module_n
     key, value = pair.split(": ", 2)
     expect(task[key].to_s).to eq(value)
   end
+end
+
+Then(/^"([^"]+)" waits for the job with "([^"]+)" until finished$/) do |path, module_name|
+  task = task_hash(path, module_name)
+  expect(task).not_to be_nil, "#{path} has no #{module_name} task"
+  expect(task.dig(module_name, "jid")).to include("_osbuild_build_job.ansible_job_id")
+  expect(task["until"]).to include("_osbuild_build_poll.finished")
+end
+
+Then(/^"([^"]+)" directs the operator to "([^"]+)"$/) do |path, text|
+  tasks = YAML.safe_load_file(File.join(ROOT, path))
+  debug_msgs = tasks.filter_map { |t| t.dig("ansible.builtin.debug", "msg") }
+  expect(debug_msgs.any? { |m| m.to_s.include?(text) }).to be(true)
 end
 
 Then(/^"([^"]+)" runs the inline poller with "--watch", "--interval" and "--timeout"$/) do |path|

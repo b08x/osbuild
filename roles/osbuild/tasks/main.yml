@@ -185,6 +185,9 @@
             bash {{ osbuild_output_dir }}/build-{{ osbuild_blueprint_name }}.sh
 
           To build inside the play instead, pass -e osbuild_only_generate=false.
+          Monitor build progress in another terminal with:
+
+            just watch
 
     - name: Set build status to generated
       ansible.builtin.set_fact:

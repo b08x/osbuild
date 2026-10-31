@@ -89,4 +89,15 @@ RSpec.describe "osbuild_image_build module" do
     expect(result["msg"]).to include("progress_file")
     expect(invocations).to be_empty
   end
+
+  it "resets umask to 0022 before spawning image-builder even when caller umask is 0027" do
+    old_umask = File.umask(0o027)
+    begin
+      result, code = run_module(args)
+    ensure
+      File.umask(old_umask)
+    end
+    expect(code).to eq(0)
+    expect(File.stat(result["image_path"]).mode & 0o777).to eq(0o644)
+  end
 end

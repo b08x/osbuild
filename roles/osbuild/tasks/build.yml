@@ -5,9 +5,8 @@
 # The osbuild_image_build module (library/osbuild_image_build) runs
 # image-builder asynchronously and writes a JSON Lines progress file to
 # {{ osbuild_log_dir }}/{{ osbuild_blueprint_name }}-<epoch>.progress.jsonl
-# (current.progress.jsonl links to the newest). build_poll.yml watches that
-# file with the inline poller (osbuild-progress-parse --watch) until the job
-# finishes; the poller's exit code is the build's exit code (124 on timeout).
+# (current.progress.jsonl links to the newest). Watch live build progress from
+# another terminal with `just watch`.
 
 - name: Display build configuration
   ansible.builtin.debug:
@@ -17,6 +16,9 @@
       Distribution: {{ osbuild_distro }}
       Timeout: {{ osbuild_build_timeout }} seconds
       Output directory: {{ osbuild_output_dir }}
+
+      Monitor build progress in another terminal with:
+        just watch
 
 - name: Initialize build status
   ansible.builtin.set_fact:
@@ -46,8 +48,18 @@
       changed_when: false
       when: not ansible_check_mode
 
-    - name: Poll the build until it finishes
-      ansible.builtin.include_tasks: build_poll.yml
+    - name: Wait for the image-builder job to finish
+      ansible.builtin.async_status:
+        jid: "{{ _osbuild_build_job.ansible_job_id }}"
+      register: _osbuild_build_poll
+      become: true
+      failed_when: false
+      until: _osbuild_build_poll.finished | default(false) | bool
+      retries: "{{ ((osbuild_build_timeout | int) // (_osbuild_poll_delay | int)) + 10 }}"
+      delay: "{{ _osbuild_poll_delay | int }}"
+      vars:
+        _osbuild_poll_delay: >-
+          {{ [[osbuild_progress_interval | int, 1] | max, [osbuild_build_timeout | int, 1] | max] | min }}
       when: not ansible_check_mode
 
     # Ansible refuses async tasks in check mode, so check mode calls the
@@ -116,7 +128,6 @@
           Distribution: {{ osbuild_distro }}
           Status: FAILED
           Exit code: {{ _osbuild_failure.exit_code | default('none') }}
-          Poller exit code: {{ _osbuild_build_progress.rc | default('none') }}
           Progress file: {{ _osbuild_failure.progress_file | default(_osbuild_progress_file | default('none')) }}
           Duration: {{ _osbuild_failure.duration_s | default('unknown') }} s
           Command: {{ _osbuild_failure.cmd | default([]) | join(' ') }}
