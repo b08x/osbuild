@@ -75,8 +75,8 @@ Other images:
 # Host-native bootc container image (or a VM disk: just qcow2)
 just bootc                                     # ansible-playbook playbooks/osbuild.yml
 
-# Watch builds live on the builder hosts
-bundle exec bin/osbuild-progress
+# Watch builds live on the builder (run in another terminal while a build runs)
+just watch
 ```
 
 Full usage: sections below. Package management: [Package Tracker](#package-tracker-scriptspackage_trackerpy).
@@ -405,7 +405,7 @@ Two Ruby tools consume the format:
 
 | Tool | What it does |
 |---|---|
-| `bundle exec bin/osbuild-progress [HOST] [--file PATH] [--exit-on-done]` | Live multi-host TUI viewer — polls `current.progress.jsonl` locally or follows it over SSH on each builder (`gir`, `tinybot`); per-host progress bars and FINISHED/FAILED banners. HOST selects one member of the `builder` inventory group (default: all) |
+| `just watch` → `bundle exec bin/osbuild-progress [HOST] [--file PATH] [--exit-on-done]` | Live multi-host TUI viewer — one command, run in another terminal while `just iso` builds; polls `current.progress.jsonl` locally or follows it over SSH on each builder (`gir`, `tinybot`); per-host progress bars and FINISHED/FAILED banners. HOST selects one member of the `builder` inventory group (default: all) |
 | `osbuild-progress-parse` | From `gems/osbuild_progress` (stdlib-only Ruby ≥ 3.3): pipes `image-builder build ... \| osbuild-progress-parse --file F` to write the JSON Lines records, records the final exit code (`--result CODE`), or emits one-line poll output (`--poll-line F`) |
 
 The role builds the gem on the controller, installs it on each builder, and
@@ -419,6 +419,11 @@ format.
 ```bash
 osbuild-progress-parse --watch PATH [--interval SECONDS] [--timeout SECONDS]
 ```
+
+For live feedback on your workstation while `just iso` runs you do not run
+this by hand: the play runs it on the builder (below), and `just watch` —
+in a second terminal, `just host=gir watch` for the other builder — is the
+one-command way to watch the same build with the TUI viewer above.
 
 Polls the progress JSONL file — `{{ osbuild_log_dir }}/current.progress.jsonl`
 when wired through the role — until the `result` record appears. The other

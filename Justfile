@@ -130,6 +130,11 @@ check-host:
     check sudo sudo -n true
     check image-builder command -v image-builder
 
+# Live build progress viewer; run in another terminal while a build recipe runs
+[group('build')]
+watch *args:
+    bundle exec bin/osbuild-progress {{ host }} {{ args }}
+
 [private]
 _resolve intent:
     @echo {{ shell(_resolve_sh, intent) }}
@@ -236,7 +241,7 @@ mutant:
 _check-list:
     set -euo pipefail
     have=" $({{ just_executable() }} --justfile {{ justfile() }} --summary) "
-    for r in iso bootc qcow2 cuda-container vagrant vagrant-add intents fetch check-host \
+    for r in iso bootc qcow2 cuda-container vagrant vagrant-add intents fetch check-host watch \
              lint validate-intents test-py test-bats test-role test-ruby test-features test \
              ci-lint ci-test test-manifest test-vm mutant \
              pkg pkg-tui pkg-search pkg-verify pkg-verify-all setup doctor; do
