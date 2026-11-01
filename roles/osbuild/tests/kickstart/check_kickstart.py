@@ -16,6 +16,7 @@ the chage %post; with MODE=disabled there must be no kickstart at all. When
 KSVALIDATOR is given, each rendered kickstart (layout filled in for vda) is
 also run through it with -v RHEL10.
 """
+import jinja2
 import pathlib
 import re
 import subprocess
@@ -33,7 +34,13 @@ expected, mode = int(sys.argv[3]), sys.argv[4]
 locale, keyboard, timezone = sys.argv[5:8]
 ksvalidator = sys.argv[8] if len(sys.argv) > 8 else ""
 header = f"lang {locale}\nkeyboard {keyboard}\ntimezone {timezone} --utc\n"
-ks_rendered = re.sub(r"^\{\{.*osbuild_kickstart_mode.*\}\}$", "text", ks_src.read_text(encoding="utf-8"), count=1, flags=re.M)
+tmpl = jinja2.Template(ks_src.read_text(encoding="utf-8"), trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
+ks_rendered = tmpl.render(
+    osbuild_kickstart_mode="text",
+    osbuild_disk_size_gib=476,
+    _osbuild_users=[{"name": "tester"}],
+    osbuild_users=[{"name": "tester"}],
+)
 want = header + ks_rendered
 flathub_src = (ks_src.parent.parent.parent / "files" / "flatpak" / "flathub.flatpakrepo").read_text(encoding="utf-8")
 LAYOUT_KEYS = ["DECLARED_MIB", "DISK_SERIAL", "COUNTDOWN"]
@@ -122,6 +129,9 @@ for bp in blueprints:
         if layout_err:
             err.append(layout_err)
         elif stripped[0] != want:
+            import difflib
+            for line in difflib.unified_diff(want.splitlines(), stripped[0].splitlines(), fromfile="want", tofile="stripped"):
+                sys.stderr.write(line + "\n")
             err.append("kickstart contents differ from rendered header + layout + source")
         elif ksvalidator:
             with tempfile.NamedTemporaryFile("w", suffix=".ks") as ks:

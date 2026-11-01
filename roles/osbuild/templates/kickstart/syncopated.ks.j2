@@ -10,16 +10,21 @@
 # quotes (TOML literal string delimiter).
 #
 # Display mode (osbuild_kickstart_mode):
-#   text      (default) non-graphical terminal install; supports the LUKS
-#             passphrase prompt when disk.encrypt is true.
+#   text      (default) non-graphical terminal install; supports the LUKS passphrase
+#             prompt when disk.encrypt is true.
 #   cmdline   completely non-interactive CLI deployment (aborts on any prompt).
 #   graphical full GUI; used automatically when users or disk layout are omitted.
 
 {{ 'graphical' if ((_osbuild_users | default(osbuild_users | default([])) | length == 0) or (osbuild_disk_size_gib | default(0) | int <= 0)) else (osbuild_kickstart_mode | default('text', true)) }}
 firstboot --disable
+{% if (_osbuild_users | default(osbuild_users | default([])) | length > 0) and (osbuild_disk_size_gib | default(0) | int > 0) and (osbuild_kickstart_mode | default('text') != 'graphical') %}
 reboot
 network --bootproto=dhcp --activate --onboot=on
+{% else %}
+network --hostname={{ osbuild_hostname }}
+{% endif %}
 
+{% if osbuild_disk_size_gib | default(0) | int > 0 %}
 # Pick one target disk, check it, count down on a tty, then write the rendered
 # layout for that disk to /tmp/partitions.ks.
 # Excluded: the disk holding the install media, removable, read-only and USB
@@ -171,6 +176,7 @@ cat "$OUT"
 %end
 
 %include /tmp/partitions.ks
+{% endif %}
 
 # Create the system flatpak repository so /etc/flatpak/remotes.d (the Flathub
 # remote) is applied at install time. flatpak imports remotes.d files only

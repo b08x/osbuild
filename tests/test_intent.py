@@ -292,13 +292,13 @@ def test_user_groups_come_from_wheel_components_and_intent(tmp_path):
     intent = cis_intent()
     intent["components"].append("intel-oneapi")
     intent["users"] = [
-        {"name": "ada", "gecos": "Ada", "groups": ["audio", "wheel"], "uid": 1500,
+        {"name": "ada", "gecos": "Ada", "groups": ["audio", "wheel"], "uid": 1000,
          "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEKEYexamplekeyEXAMPLEKEYexample ada@host"},
         {"name": "bob", "gecos": "Bob"},
     ]
     g = generate_intent(intent, tmp_path)
     lines = [l for l in g.kickstart.splitlines() if l.startswith("user ")]
-    assert lines[0].startswith('user --name=ada --gecos="Ada" --groups=wheel,libvirt,render,video,audio --uid=1500 --iscrypted')
+    assert lines[0].startswith('user --name=ada --gecos="Ada" --groups=wheel,libvirt,render,video,audio --uid=1000 --iscrypted')
     assert lines[1].startswith('user --name=bob --gecos="Bob" --groups=wheel,libvirt,render,video --iscrypted')
     assert 'sshkey --username=ada "ssh-ed25519 AAAAC3' in g.kickstart
     assert "sshkey --username=bob" not in g.kickstart
@@ -634,3 +634,62 @@ def test_iso_builds_only_go_through_build_yml():
     for path in (ROOT / "playbooks").glob("*.yml"):
         assert not re.search(r"^\s*osbuild_image_type:\s*[\"']?(image|minimal|network)-installer", path.read_text(), re.M), \
             f"{path.name} sets an installer image type; ISOs go through playbooks/build.yml"
+
+
+def test_interactive_profile_generates_graphical_mode_and_interactive_spokes(tmp_path):
+    import yaml
+    profile_path = ROOT / "profiles" / "b08x-cosmic-path-fix-f44-interactive.yml"
+    intent = yaml.safe_load(profile_path.read_text())["intent"]
+    g = generate_intent(intent, tmp_path)
+    ks = g.kickstart
+    # Must use graphical display mode
+    assert re.search(r"^graphical$", ks, re.M)
+    assert not re.search(r"^text$", ks, re.M)
+    # Interactive spokes: no locked root, no automated users, no layout %pre, no auto-reboot
+    assert not re.search(r"^rootpw ", ks, re.M)
+    assert not re.search(r"^user ", ks, re.M)
+    assert not re.search(r"cat >/tmp/syncopated-layout", ks)
+    assert not re.search(r"^reboot$", ks, re.M)
+    assert "%include /tmp/partitions.ks" not in ks
+    # Hostname is set
+    assert re.search(r"^network --hostname=gir$", ks, re.M)
+    # Passes ksvalidator if available
+    ksval = shutil.which("ksvalidator")
+    if ksval:
+        ks_file = tmp_path / "interactive.ks"
+        ks_file.write_text(ks)
+        run = subprocess.run([ksval, "-v", "F43", str(ks_file)], capture_output=True, text=True)
+        assert run.returncode == 0, run.stdout + run.stderr
+    # Build script passes shellcheck
+    if shutil.which("shellcheck"):
+        run = subprocess.run(["shellcheck", str(g.script_path)], capture_output=True, text=True)
+        assert run.returncode == 0, run.stdout
+
+
+def test_schema_allows_omitting_disk_and_users_for_interactive_intents():
+    import json
+    import jsonschema
+    schema = json.loads((ROOT / "schema" / "intent.schema.json").read_text())
+    intent = {
+        "version": 1,
+        "name": "test-interactive",
+        "distro": "fedora-44",
+        "arch": "x86_64",
+        "hostname": "testbox",
+        "components": ["base"],
+        "hardening": "none",
+        "kickstart_mode": "graphical",
+        "locale": {"language": "en_US.UTF-8", "keyboard": "us", "timezone": "UTC"}
+    }
+    jsonschema.validate(instance=intent, schema=schema)
+
+    # But hardened intents still require disk and users
+    hardened = dict(intent, hardening="cis-l2-workstation", distro="rocky-10.2")
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(instance=hardened, schema=schema)
+
+    # And cmdline mode still requires disk and users
+    cmdline = dict(intent, kickstart_mode="cmdline")
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(instance=cmdline, schema=schema)
+

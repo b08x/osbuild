@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Fedora Workstation 44 (COSMIC Desktop) Interactive Graphical Installation.
+# Allows graphical interactive setup of users, disk, root enabled, and network in the Anaconda GUI.
+#
+#   ansible-playbook playbooks/build.yml -e @profiles/b08x-cosmic-f44-interactive.yml
+#
+# Secure Boot is not compatible with the unsigned proprietary NVIDIA modules:
+# disable it or enroll a MOK on the target machine.
+intent:
+  version: 1
+  name: b08x-cosmic-f44-interactive
+  description: >-
+    Fedora Workstation 44 COSMIC Desktop for b08x (Interactive Graphical Install)
+  distro: fedora-44
+  arch: x86_64
+  hostname: gir
+  components:
+    - base
+    - anaconda
+    - cosmic-desktop
+    - fonts
+    - audio
+    - multimedia
+    - google-chrome
+    - vscode
+    - intel-graphics
+    - development
+    - containers-virt
+    - cockpit
+    - syncopated
+    - nvidia
+    - gui-toolkit
+    - toolchain-runtimes
+  hardening: none
+  kickstart_mode: graphical
+  locale:
+    language: en_US.UTF-8
+    keyboard: us
+    timezone: America/New_York
+  remote_logging:
+    enabled: false

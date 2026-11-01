@@ -60,12 +60,12 @@
     osbuild_blueprint_components: >-
       {{ intent.components
          + ([] if intent.hardening == 'none' else ['openscap-' ~ intent.hardening]) }}
-    osbuild_disk_size_gib: "{{ intent.disk.size_gib }}"
-    osbuild_disk_encrypt: "{{ intent.disk.encrypt | default(false) }}"
-    osbuild_disk_tmp: "{{ intent.disk.tmp | default('tmpfs') }}"
-    osbuild_disk_serial: "{{ intent.disk.serial | default('') }}"
-    osbuild_users: "{{ intent.users }}"
-    osbuild_root_enabled: "{{ intent.root.enabled | default(false) }}"
+    osbuild_disk_size_gib: "{{ intent.disk.size_gib | default(0) if intent.disk is defined else 0 }}"
+    osbuild_disk_encrypt: "{{ intent.disk.encrypt | default(false) if intent.disk is defined else false }}"
+    osbuild_disk_tmp: "{{ intent.disk.tmp | default('tmpfs') if intent.disk is defined else 'tmpfs' }}"
+    osbuild_disk_serial: "{{ intent.disk.serial | default('') if intent.disk is defined else '' }}"
+    osbuild_users: "{{ intent.users | default([]) }}"
+    osbuild_root_enabled: "{{ intent.root.enabled | default(false) if intent.root is defined else false }}"
     osbuild_openscap_variables: >-
       {{ {'var_password_pam_minlen': intent.password_min_length} if intent.password_min_length is defined else {} }}
     osbuild_locale: "{{ intent.locale.language }}"
@@ -74,7 +74,12 @@
     osbuild_remote_logging: "{{ intent.remote_logging | default({'enabled': false}) }}"
     osbuild_extra_packages: "{{ intent.extra_packages | default([]) }}"
     osbuild_package_pins: "{{ intent.package_pins | default({}) }}"
-    osbuild_kickstart_mode: "{{ intent.kickstart_mode | default('text') }}"
+    osbuild_kickstart_mode: >-
+      {{ intent.kickstart_mode
+         | default('graphical'
+                   if ((intent.users | default([]) | length == 0) or
+                       (intent.disk.size_gib | default(0) if intent.disk is defined else 0) <= 0)
+                   else 'text') }}
     # Derived, never set by an intent.
     osbuild_image_type: "{{ 'minimal-installer' if intent.distro is match('fedora-') else 'image-installer' }}"
     osbuild_build_bootc: false
@@ -94,15 +99,29 @@
     _dir: "{{ role_path }}/files/{{ osbuild_components_dir }}"
   loop: "{{ osbuild_blueprint_components }}"
 
+- name: Assert hardened builds specify disk and users
+  ansible.builtin.assert:
+    that:
+      - intent.disk is defined
+      - intent.disk.size_gib is defined
+      - intent.disk.size_gib | int > 0
+      - intent.users is defined
+      - intent.users | length > 0
+    fail_msg: >-
+      Hardened builds (hardening: '{{ intent.hardening }}') require an explicit
+      disk layout (intent.disk.size_gib) and users (intent.users) for unattended compliance.
+    quiet: true
+  when: intent.hardening != 'none'
+
 # Hardening: the first installer user must have uid 1000 for deterministic
 # /etc/syncopated-user.conf resolution in local.yml.
 - name: Assert first user has uid 1000 for deterministic Ansible resolution
   ansible.builtin.assert:
     that:
-      - intent.users | length > 0
       - intent.users[0].uid | default(1000) == 1000
     fail_msg: >-
       intent.users[0].uid must be 1000 (or unset, defaulting to 1000).
       local.yml resolves workstation_user from /etc/syncopated-user.conf,
       which is written for uid 1000. A different uid breaks that resolution.
     quiet: true
+  when: intent.users is defined and (intent.users | length > 0)

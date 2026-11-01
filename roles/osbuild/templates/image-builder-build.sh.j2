@@ -68,7 +68,7 @@ fi
 # prints a warning: the parser keeps passing output through when it cannot
 # write the progress file, and the script exits with image-builder's code.
 log_dir={{ osbuild_log_dir | quote }}
-progress="$log_dir/"{{ (osbuild_blueprint_name ~ '-') | quote }}"$(date +%s).progress.jsonl"
+progress="$log_dir/"'{{ osbuild_blueprint_name | replace("'", "'\\''") }}-'$(date +%s).progress.jsonl
 sudo mkdir -p -m 0755 "$log_dir"
 
 set +e

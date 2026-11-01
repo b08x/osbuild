@@ -72,5 +72,5 @@
           components: "{{ osbuild_blueprint_components }}"
           image_type: "{{ osbuild_image_type }}"
           extra_repo_urls: "{{ osbuild_extra_repo_urls }}"
-          disk_layout: "{{ _osbuild_disk_layout }}"
-          users: "{{ _osbuild_users | map('dict2items') | map('rejectattr', 'key', 'eq', 'password_hash') | map('items2dict') | list }}"
+          disk_layout: "{{ _osbuild_disk_layout | default({}) }}"
+          users: "{{ (_osbuild_users | default([])) | map('dict2items') | map('rejectattr', 'key', 'eq', 'password_hash') | map('items2dict') | list }}"

@@ -235,9 +235,11 @@
 
     - name: Compute the disk layout
       ansible.builtin.include_tasks: disk_layout.yml
+      when: osbuild_disk_size_gib | default(0) | int > 0
 
     - name: Create the installer users
       ansible.builtin.include_tasks: credentials.yml
+      when: osbuild_users | default([]) | length > 0
 
     - name: Assert kickstart mode is valid
       ansible.builtin.assert:
@@ -280,13 +282,14 @@
           # {{ osbuild_blueprint_name }}: initial passwords, generated {{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%SZ') }}.
           # Each user must choose a new password at first login.{{ ' Root is locked;' if not osbuild_root_enabled | bool else '' }}
           # {{ 'use sudo. ' if not osbuild_root_enabled | bool else 'Root must too. ' }}Delete this file once the machine is installed.
-          {% for u in _osbuild_users %}
+          {% for u in _osbuild_users | default([]) %}
           {{ u.name }}: {{ _osbuild_user_passwords[u.name] }}
           {% endfor %}
-          {% if osbuild_root_enabled | bool %}
+          {% if osbuild_root_enabled | bool and _osbuild_root_password is defined and _osbuild_root_password | length > 0 %}
           root: {{ _osbuild_root_password }}
           {% endif %}
       no_log: true
+      when: (_osbuild_users | default([])) | length > 0 or (osbuild_root_enabled | bool and (_osbuild_root_password | default('') | length > 0))
 
 - name: Append passwordless sudo for wheel to blueprint
   ansible.builtin.blockinfile:

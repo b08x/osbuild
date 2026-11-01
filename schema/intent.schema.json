@@ -5,7 +5,7 @@
   "description": "One installer ISO for one workstation. Pass the file with `ansible-playbook playbooks/build.yml -e @profiles/<name>.yml`; the file holds a single top-level key, `intent`. playbooks/build.yml validates it against this schema before any other task.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "distro", "arch", "hostname", "components", "hardening", "disk", "users", "locale"],
+  "required": ["name", "distro", "arch", "hostname", "components", "hardening", "locale"],
   "properties": {
     "version": {
       "description": "Intent schema version.",
@@ -183,7 +183,17 @@
         "required": ["hardening"]
       },
       "then": {
-        "properties": {"distro": {"pattern": "^(rocky|almalinux)-10\\.[0-9]+$"}}
+        "properties": {"distro": {"pattern": "^(rocky|almalinux)-10\\.[0-9]+$"}},
+        "required": ["disk", "users"]
+      }
+    },
+    {
+      "if": {
+        "properties": {"kickstart_mode": {"const": "cmdline"}},
+        "required": ["kickstart_mode"]
+      },
+      "then": {
+        "required": ["disk", "users"]
       }
     }
   ]

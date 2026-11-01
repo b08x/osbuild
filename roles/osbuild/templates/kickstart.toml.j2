@@ -4,7 +4,7 @@
 # osbuild_keyboard, osbuild_timezone), the root account (locked unless
 # osbuild_root_enabled), the users
 # (tasks/credentials.yml: SHA-512 hashes of the initial password) and the
-# {{ _osbuild_disk_layout.layout }} disk layout computed at generation time
+# {{ _osbuild_disk_layout.layout | default('interactive') if _osbuild_disk_layout is defined else 'interactive' }} disk layout computed at generation time
 # for a {{ osbuild_disk_size_gib }} GiB disk (tasks/disk_layout.yml).
 
 [customizations.installer.kickstart]
@@ -12,17 +12,18 @@ contents = '''
 lang {{ osbuild_locale }}
 keyboard {{ osbuild_keyboard }}
 timezone {{ osbuild_timezone }} --utc
-{% if osbuild_root_enabled | bool %}
+{% if osbuild_root_enabled | bool and _osbuild_root_password_hash is defined and _osbuild_root_password_hash | length > 0 %}
 rootpw --iscrypted {{ _osbuild_root_password_hash }}
-{% else %}
+{% elif ((_osbuild_users | default([])) | length > 0) and (osbuild_disk_size_gib | default(0) | int > 0) and (osbuild_kickstart_mode | default('text') != 'graphical') %}
 rootpw --lock
 {% endif %}
-{% for u in _osbuild_users %}
+{% for u in _osbuild_users | default([]) %}
 user --name={{ u.name }} --gecos="{{ u.gecos }}" --groups={{ u.groups | join(',') }}{{ (' --uid=' ~ u.uid) if u.uid | default('', true) else '' }} --iscrypted --password={{ u.password_hash }}
 {% if u.ssh_pubkey | default('', true) | length > 0 %}
 sshkey --username={{ u.name }} "{{ u.ssh_pubkey }}"
 {% endif %}
 {% endfor %}
+{% if _osbuild_disk_layout is defined and _osbuild_disk_layout.volumes is defined %}
 %pre --interpreter=/usr/bin/bash --erroronfail
 cat >/tmp/syncopated-layout.env <<'EOF'
 DECLARED_MIB={{ _osbuild_disk_layout.disk_mib }}
@@ -47,21 +48,22 @@ logvol {{ v.mount }} --vgname=vg00 --name={{ v.name }} --size={{ v.size_mib }} -
 {% endfor %}
 EOF
 %end
+{% endif %}
 {{ lookup('ansible.builtin.template', osbuild_kickstart_file, rstrip=false) }}
-{% if _osbuild_disk_layout.layout == 'compliant' and osbuild_disk_tmp == 'tmpfs' %}
+{% if _osbuild_disk_layout is defined and _osbuild_disk_layout.layout == 'compliant' and osbuild_disk_tmp == 'tmpfs' %}
 # /tmp as tmpfs with the hardening mount options (disk.tmp: tmpfs).
 %post --interpreter=/usr/bin/bash
 echo 'tmpfs /tmp tmpfs defaults,nodev,nosuid,noexec,mode=1777,size={{ (osbuild_kickstart_compliant_tmp_gib | int) * 1024 }}M 0 0' >>/etc/fstab
 %end
 {% endif %}
-{% if _osbuild_users | length > 0 %}
+{% if (_osbuild_users | default([])) | length > 0 %}
 # The initial password is known: each user picks a new one at first
 # login (GDM asks).
 %post --interpreter=/usr/bin/bash --log=/root/syncopated-users.log
 {% for u in _osbuild_users %}
 chage -d 0 {{ u.name }}
 {% endfor %}
-{% if osbuild_root_enabled | bool %}
+{% if osbuild_root_enabled | bool and _osbuild_root_password_hash is defined and _osbuild_root_password_hash | length > 0 %}
 chage -d 0 root
 {% endif %}
 %end
