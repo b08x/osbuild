@@ -9,7 +9,7 @@ the three-repository Syncopated stack: where `workstation` converges machines
 into correctness after they exist, this one composes correctness into the
 machine before it exists.
 
-[![License: MIT-0 / MIT](https://img.shields.io/badge/License-MIT--0%20%2F%20MIT%20(SPDX)-blue.svg)](#license)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](#license)
 [![ansible-core](https://img.shields.io/badge/ansible--core-required-black.svg)](https://docs.ansible.com/ansible-core/)
 [![python](https://img.shields.io/badge/python-3-blue.svg)](https://www.python.org/)
 [![ruby](https://img.shields.io/badge/ruby-%E2%89%A5%203.3-CC342D)](https://www.ruby-lang.org/)
@@ -24,7 +24,8 @@ machine before it exists.
 
 ## What This Is
 
-Two Ansible roles and five playbooks that turn a validated intent into a
+One Ansible role and five playbooks (four in `playbooks/` plus the thin
+root `osbuild.yml` import wrapper) that turn a validated intent into a
 bootable, unattended installer ISO. Component files are the only package data,
 audited against the repositories they cite; intents validate against
 `schema/intent.schema.json` before any task may act; hardening comes from
@@ -40,10 +41,50 @@ circular. The final acceptance test cannot run in CI: install the hardened
 image on the physical test laptop and live on it for 48 hours. The machine has
 to survive its author; that is the bar.
 
+---
+
+## This Manual
+
+The documentation is a manual in three parts — what you type, what it means,
+and how the rules are written — and the manual's layers deliberately mirror
+the repository's own: a keystroke layer that acts, a story layer that decides,
+and a reference layer that explains how the decisions are written down.
+
+| Part | Document | Job |
+|---|---|---|
+| **0 — the hands** | [`docs/just-for-dummies.md`](docs/just-for-dummies.md) | What to type and what you will see. Zero theory. |
+| **1 — the map** | this README | What the system is, why it is shaped this way, and which decisions to make. |
+| **2 — the machinery** | [`roles/osbuild/README.md`](roles/osbuild/README.md) | The complete reference: variables, kickstart, firstboot, OpenSCAP tailoring, bootc, blueprint composition. |
+
+Reading progression: type first (Part 0), understand second (this page), look
+things up forever after (Part 2). Where to start:
+
+- **Read nothing yet** → [`docs/just-for-dummies.md`](docs/just-for-dummies.md).
+- **Here to orient** (human or agent) → this page, in order; agents start at [For Coding Agents](#for-coding-agents).
+- **Here for a specific variable or mechanism** → [`roles/osbuild/README.md`](roles/osbuild/README.md#role-variables).
+
+### Vocabulary
+
+Six words carry the whole manual; the other two documents link here for their
+definitions.
+
+| Term | Meaning |
+|---|---|
+| **intent** | A YAML file in `profiles/` describing one workstation: distro, components, hardening, disk, users, locale, remote logging. Validated against `schema/intent.schema.json` before any task may act |
+| **component** | A YAML file in `roles/osbuild/files/<distro>/<major>/<arch>/components/<name>.yml` — the only package data: packages, services, kernel args, repositories, fragments. One component per concern |
+| **frame** | The static, non-composable TOML (a target's `frames/workstation.toml`) that the selected components are merged with |
+| **target** | One `roles/osbuild/files/<distro>/<major>/<arch>/` directory; five exist (see [Package Tracker](#package-tracker)) |
+| **blueprint** | The TOML `image-builder` consumes — composed from components plus frame, or copied from a static file (`osbuild_static_blueprint_path`) |
+| **profile** | An OpenSCAP hardening profile — `cis-l2-workstation`, `pci-dss`, `hipaa` — each carried by its own component |
 
 ---
 
 ## Quick Start
+
+Prerequisites: `just`, Python 3, a Ruby matching `.ruby-version`, passwordless
+sudo on a builder host (`gir` or `tinybot`), x86_64 — the targets cover Fedora
+43/44, AlmaLinux 10 and Rocky 9/10. The same steps with zero theory are in
+[`docs/just-for-dummies.md`](docs/just-for-dummies.md).
 
 ```bash
 # Prerequisites: just, Python 3, Ruby matching .ruby-version (yadm bootstrap),
@@ -79,7 +120,7 @@ just bootc                                     # ansible-playbook playbooks/osbu
 just watch
 ```
 
-Full usage: sections below. Package management: [Package Tracker](#package-tracker-scriptspackage_trackerpy).
+Full usage: sections below. Package management: [Package Tracker](#package-tracker).
 
 ---
 
@@ -95,16 +136,21 @@ workstation images across Fedora, AlmaLinux, and Rocky Linux. Roles live in
 `import_playbook` wrapper. The root `Justfile` is the command interface:
 `just` lists every build, test, package and setup recipe.
 
+**Which document answers which question**: keystrokes —
+[`docs/just-for-dummies.md`](docs/just-for-dummies.md); concepts and
+decisions — this page; variables and mechanisms —
+[`roles/osbuild/README.md`](roles/osbuild/README.md#role-variables).
+
 **Where things live**:
 
 | Path | Contents |
 |------|----------|
 | `AGENTS.md` | Project conventions, commands, testing, gotchas — read this before editing |
-| `roles/osbuild/` | Primary role: image-builder CLI workflow, intent engine, kickstart, hardening, firstboot, progress |
-| `playbooks/` | `build.yml` (intent → ISO), `osbuild.yml` (bootc / VM image), `osbuild-fedora44-vagrant.yml`, `osbuild-rocky-cuda-container.yml` |
+| `roles/osbuild/` | Primary role: image-builder CLI workflow, intent engine, kickstart, hardening, firstboot, progress — full reference in [`roles/osbuild/README.md`](roles/osbuild/README.md) |
+| `playbooks/` | `build.yml` (intent → ISO), `osbuild.yml` (bootc / VM image), `osbuild-fedora44-vagrant.yml`, `osbuild-rocky-cuda-container.yml` — variable patterns in [`roles/osbuild/README.md` §Usage Examples](roles/osbuild/README.md#usage-examples) |
 | `profiles/` | Your intents (gitignored); `profiles/examples/` — 13 committed examples, one per ISO variant |
 | `schema/intent.schema.json` | What an intent may say (validated before any task) |
-| `roles/osbuild/files/<distro>/<major>/<arch>/` | Component files and frames per target — 5 targets, see [Package Tracker](#package-tracker-scriptspackage_trackerpy) |
+| `roles/osbuild/files/<distro>/<major>/<arch>/` | Component files and frames per target — 5 targets, see [Package Tracker](#package-tracker) |
 | `scripts/package_tracker.py` | CLI and TUI for the component files' package lists |
 | `lib/osbuild_progress_viewer/` + `bin/osbuild-progress` | Ruby TUI: live multi-host build progress viewer |
 | `gems/osbuild_progress/` | Ruby gem (v0.1.0): parses `image-builder --progress verbose` output into JSON Lines; installs `osbuild-progress-parse` |
@@ -128,10 +174,12 @@ workstation images across Fedora, AlmaLinux, and Rocky Linux. Roles live in
 4. **Remote logging is armed at playbook level, not intent level.** The
    kickstart pull injection happens only when both `osbuild_ansible_pull_repo`
    and `osbuild_ansible_pull_args` are non-empty; the intent schema has no such
-   field.
+   field. The injection mechanics live in
+   [`roles/osbuild/README.md` §First-Login Splash](roles/osbuild/README.md#first-login-splash-yadm-dotfiles).
 5. **bootc inverts the Ansible pattern.** Ansible runs inside the Containerfile
    at build time and targets `/usr/etc` (vendor, immutable), not `/etc`;
-   runtime merges the two.
+   runtime merges the two. The diagram and the full pattern are in
+   [`roles/osbuild/README.md` §Ansible Role Inversion Pattern](roles/osbuild/README.md#ansible-role-inversion-pattern).
 6. **The tracker refuses rather than guesses.** `add` refuses names with no
    component file for the target (and names another component already owns,
    unless `--force`); `remove` refuses to empty a component — one package
@@ -206,6 +254,9 @@ the armed first-login pull — `workstation`'s `common` role deploys its own
 single ownership, next writer wins. The handoff is recorded in
 `workstation/docs/end-to-end-validation.md`.
 
+The same handoff at mechanic depth — every installed file, mode and step of
+the splash — is [`roles/osbuild/README.md` §First-Login Splash](roles/osbuild/README.md#first-login-splash-yadm-dotfiles).
+
 ### What this repository does not do
 
 - **It does not converge a running host.** Convergence is Layer 1's job; the
@@ -250,48 +301,59 @@ key is in the blueprint and image; the credentials file is always `0600`):
 when `disk.encrypt` is true). Boot the ISO and walk away: the installer picks
 the target disk (install media, removable, read-only and USB disks excluded;
 NVMe first, then the largest), shows a 30-second countdown on a console naming
-the disk's model, serial and size (any key aborts), and installs. The installed system boots to `multi-user.target`, so each
-user signs in on the tty1 console with the initial password `syncopated` and
-chooses a new one there; at the end of firstboot the splash sets
-`graphical.target` as default and offers to switch to the graphical desktop
-immediately. Root is locked, `wheel` uses sudo. The play hashes the initial password
-with a fresh random salt on every run, and only the SHA-512 hash reaches the
-ISO.
+the disk's model, serial and size (any key aborts), and installs. The installed
+system boots to `multi-user.target`, so each user signs in on the tty1 console
+with the initial password `syncopated` and chooses a new one there; at the end
+of firstboot the splash sets `graphical.target` as default and offers to switch
+to the graphical desktop immediately. Root is locked, `wheel` uses sudo. The
+play hashes the initial password with a fresh random salt on every run, and
+only the SHA-512 hash reaches the ISO.
 
 **Disk.** Volume sizes are computed at generation time from `disk.size_gib`
-(declare the disk in GiB: a 512 GB disk is 476 GiB). A smaller disk aborts the
-install with both sizes on screen; a larger one gives the surplus to `/home`.
-`disk.serial` pins the install to one disk (`lsblk -dno SERIAL`).
-`hardening: none` gets `/`, `/usr`, `/var`, `/home`; any hardening profile gets
-the compliant layout with separate `/var/tmp`, `/var/log` and a
-`nodev,nosuid,noexec` `/var/log/audit` (4 GiB for CIS and PCI-DSS, 10 GiB for
-HIPAA). `nvidia`/`cuda-container` raise `/usr` to 80 GiB.
+(declare the disk in GiB: a 512 GB disk is 476 GiB):
+
+| Condition | Result |
+|---|---|
+| A disk smaller than the declared size | the install aborts with both sizes on screen |
+| A disk larger than declared | the surplus goes to `/home` |
+| `disk.serial` set | the install is pinned to one disk (`lsblk -dno SERIAL`) |
+| `hardening: none` | simple layout: `/`, `/usr`, `/var`, `/home` |
+| Any hardening profile | compliant layout with separate `/var/tmp`, `/var/log` and a `nodev,nosuid,noexec` `/var/log/audit` — 4 GiB for CIS and PCI-DSS, 10 GiB for HIPAA |
+| `nvidia` or `cuda-container` in the build | `/usr` raised to 80 GiB |
 
 **Hardening** (`cis-l2-workstation`, `pci-dss`, `hipaa`; Rocky 10 and
 AlmaLinux 10 — the schema rejects a hardening profile on any other distro)
 applies the stock OpenSCAP profile at build time, tailoring it for a
 standalone workstation with no central log collector:
 
-- auditd rotates within a fixed cap (`max_log_file` × `num_logs` = 32 MB × 16
-  for CIS and PCI-DSS, 64 MB × 32 for HIPAA) and does not halt, suspend or
-  drop to single-user mode: `admin_space_left_action` and `disk_full_action`
-  rotate, `disk_error_action` logs.
-- Below 25 % free on `/var/log/audit`, `syncopated-audit-warn` logs a warning
-  to the journal, writes a motd and Cockpit banner, and shows `wheel` users a
-  GNOME critical notification that returns at each login while the condition
-  holds.
-- CIS and PCI-DSS drop the per-syscall `dac_modification_*` and
-  `file_deletion_events_*` rules, which fire on every file save and rename of
-  a desktop session. CIS also drops the `unsuccessful_file_modification_*`
-  rules, which log every failed read of `/proc/<pid>/*` by htop, top and
-  system monitors. HIPAA keeps every audit rule.
-- `password_min_length` (CIS and PCI-DSS) sets the minimum password length
-  the profile enforces; by default CIS requires 14 characters, PCI-DSS 12.
-- The deviations are unselected in the tailoring, not overridden afterwards.
-  `sudo syncopated-scan` evaluates the host against the stock and the
-  tailored profile and writes HTML and ARF reports to
-  `/var/lib/syncopated/scans/<timestamp>/`; the tailored report lists the
-  deviations as not selected.
+| Profile | `/var/log/audit` | auditd rotation cap (`max_log_file` × `num_logs`) | Rules unselected in the tailoring | Default minimum password length |
+|---|---|---|---|---|
+| `cis-l2-workstation` | 4 GiB | 32 MB × 16 | `dac_modification_*`, `file_deletion_events_*`, `unsuccessful_file_modification_*` | 14 characters |
+| `pci-dss` | 4 GiB | 32 MB × 16 | `dac_modification_*`, `file_deletion_events_*` | 12 characters |
+| `hipaa` | 10 GiB | 64 MB × 32 | none — HIPAA keeps every audit rule | the rule is not selected; the role refuses `password_min_length` with `hipaa` |
+
+The unselected families are the desktop-session noise: the
+`dac_modification_*` and `file_deletion_events_*` rules fire on every file
+save and rename of a desktop session, and CIS's
+`unsuccessful_file_modification_*` rules log every failed read of
+`/proc/<pid>/*` by htop, top and system monitors. When the audit volume
+fills, auditd rotates within the cap and never halts, suspends or drops to
+single-user mode: `admin_space_left_action` and `disk_full_action` rotate,
+`disk_error_action` logs. `password_min_length` (CIS and PCI-DSS) sets the
+minimum password length the profile enforces, overriding the defaults in the
+table.
+
+Below 25 % free on `/var/log/audit`, `syncopated-audit-warn` logs a warning
+to the journal, writes a motd and Cockpit banner, and shows `wheel` users a
+GNOME critical notification that returns at each login while the condition
+holds.
+
+The deviations are unselected in the tailoring, not overridden afterwards.
+`sudo syncopated-scan` evaluates the host against the stock and the
+tailored profile and writes HTML and ARF reports to
+`/var/lib/syncopated/scans/<timestamp>/`; the tailored report lists the
+deviations as not selected. The tailoring pipeline, variable by variable, is
+[`roles/osbuild/README.md` §OpenSCAP Profiles](roles/osbuild/README.md#openscap-profiles).
 
 **Remote logging** is off by default. `remote_logging: {enabled: true, url:
 https://logs:19532, ca_cert, client_cert, client_key}` (PEM text or controller
@@ -346,7 +408,8 @@ intent), `fetch` treats it as a literal artifact prefix.
 
 The intent maps to the remaining role variables (`osbuild_hardening`,
 `osbuild_disk_*`, `osbuild_users`, `osbuild_remote_logging`, ...); see
-`roles/osbuild/tasks/intent.yml` and [`roles/osbuild/README.md`](roles/osbuild/README.md).
+`roles/osbuild/tasks/intent.yml` and
+[`roles/osbuild/README.md` §Role Variables](roles/osbuild/README.md#role-variables).
 
 ### Verifying a Generated Build
 
@@ -372,6 +435,10 @@ bash -c 'image-builder manifest image-installer --distro rocky-10.2 --arch x86_6
 > a hardened login shell (CIS umask `027`) cannot leak `0640` modes into the
 > installer rootfs — `/etc/machine-id` must stay world-readable (`0644`) for
 > dbus-broker to start on the installed system.
+
+Keystroke-level triage when something breaks — including the
+system-`ansible-lint` version quirk — is
+[`docs/just-for-dummies.md` §5](docs/just-for-dummies.md#5-when-something-breaks).
 
 ---
 
@@ -472,10 +539,12 @@ timeout and kills the job. Two role variables tune the wait, set in
 
 Both must resolve to positive integers: the wait clamps a value of `0` up to
 1 second, and the async wrapper abandons the job when the window elapses.
+The canonical variable reference, including these two and the clamping
+rules, is [`roles/osbuild/README.md` §Build mode](roles/osbuild/README.md#build-mode).
 
 ---
 
-## Package Tracker (`scripts/package_tracker.py`)
+## Package Tracker
 
 The component files are the only package data. A *target* is one
 `roles/osbuild/files/<distro>/<major>/<arch>/` directory; the tracker lists,
@@ -495,7 +564,8 @@ order of existing packages stay, and it appends new packages.
 
 Selected components merge with the target's frame; `packages`, `services` and
 `kernel_args` are de-duplicated. Multiple OpenSCAP profiles are supported via
-separate components.
+separate components. How the merge renders into a blueprint is
+[`roles/osbuild/README.md` §Composing a Blueprint from Components](roles/osbuild/README.md#composing-a-blueprint-from-components).
 
 ### CLI
 
@@ -605,6 +675,10 @@ ansible-playbook roles/osbuild/tests/validate_firstboot_injection.yml
 SYNCOPATED_VM_ISO=<iso> python3 -m pytest tests/test_vm_install.py -s
 ```
 
+Keystroke-level triage when something breaks — including the
+system-`ansible-lint` version quirk — is
+[`docs/just-for-dummies.md` §5](docs/just-for-dummies.md#5-when-something-breaks).
+
 ---
 
 ## Architecture Roadmap
@@ -681,10 +755,13 @@ sudo syncopated-scan                             # tailored report: deviations "
 
 ## Documentation
 
+The manual's three parts, plus the annexes:
+
 | Document | What it covers |
 |----------|---------------|
+| [`docs/just-for-dummies.md`](docs/just-for-dummies.md) | The quick start — every `just` recipe with no theory (manual Part 0) |
+| [`roles/osbuild/README.md`](roles/osbuild/README.md) | Role reference: variables, tasks, module, build modes (manual Part 2) |
 | [`AGENTS.md`](AGENTS.md) | Project conventions, commands, testing, gotchas — the agent onboarding file |
-| [`roles/osbuild/README.md`](roles/osbuild/README.md) | Role reference: variables, tasks, module, build modes |
 | [`goals/standalone-workstation-hardening/goal.md`](goals/standalone-workstation-hardening/goal.md) | The hardening goal package: specifications, facts, plan, acceptance criteria |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history |
 
@@ -703,7 +780,9 @@ sudo syncopated-scan                             # tailored report: deviations "
 
 ## License
 
-No root `LICENSE` file yet; licensing is declared per file by SPDX header.
-Ansible content and tooling carry `SPDX-License-Identifier: MIT-0`; the Ruby
-gem `gems/osbuild_progress` is MIT (`spec.license = "MIT"` in
+The repository is licensed under the MIT License — see the root
+[`LICENSE`](LICENSE) file. Per-file SPDX headers remain in force and are at
+least as permissive: Ansible content and tooling carry
+`SPDX-License-Identifier: MIT-0` (MIT without the attribution requirement),
+and the Ruby gem `gems/osbuild_progress` is MIT (`spec.license = "MIT"` in
 [`gems/osbuild_progress/osbuild_progress.gemspec`](gems/osbuild_progress/osbuild_progress.gemspec)).
