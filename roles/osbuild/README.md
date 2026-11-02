@@ -1,6 +1,19 @@
 # OSBuild - Custom Workstation Image Builder
 
-An Ansible role for building custom workstation images using image-builder-cli. Supports Fedora and AlmaLinux. Designed for creating high-performance workstation images with GNOME, Sway, NVIDIA drivers, CUDA, Intel oneAPI, and container tooling.
+An Ansible role for building custom workstation images with
+`image-builder-cli` — Fedora 43/44, AlmaLinux 10, and Rocky 9/10 — including
+images with GNOME 49 and Sway, NVIDIA drivers, CUDA, Intel oneAPI, and
+container tooling. It is the machinery behind the `just` recipes of the root
+`Justfile`.
+
+This file is Part 2 of the manual, the reference layer: complete variables,
+kickstart, firstboot, OpenSCAP tailoring, bootc, and blueprint composition.
+What to type lives in [`docs/just-for-dummies.md`](../../docs/just-for-dummies.md);
+what it means and why lives in the [root README](../../README.md), whose
+[This Manual](../../README.md#this-manual) section defines the vocabulary
+(intent, component, frame, target, blueprint, profile). AI coding agents
+start at the root README's
+[For Coding Agents](../../README.md#for-coding-agents).
 
 ## Table of Contents
 
@@ -10,27 +23,59 @@ An Ansible role for building custom workstation images using image-builder-cli. 
   - [Build Modes: Traditional vs Bootc](#build-modes-traditional-vs-bootc)
 - [Features](#features)
 - [Requirements](#requirements)
+  - [Build Host](#build-host)
+  - [Ansible](#ansible)
 - [Installation](#installation)
-- [Role Variables](#role-variables)
 - [Usage Examples](#usage-examples)
+  - [NVIDIA Workstation](#nvidia-workstation)
+  - [Hardened Workstation with Remote Logging](#hardened-workstation-with-remote-logging)
+  - [Intel oneAPI in Image (Large ISO)](#intel-oneapi-in-image-large-iso)
+  - [Custom Disk Layout](#custom-disk-layout)
+  - [Components Blueprint (non-installer images)](#components-blueprint-non-installer-images)
+  - [Fedora 44 Minimal Headless Vagrant Box (Libvirt)](#fedora-44-minimal-headless-vagrant-box-libvirt)
+  - [Using Static Blueprint](#using-static-blueprint)
+  - [Custom Package List](#custom-package-list)
+- [Role Variables](#role-variables)
+  - [What to build](#what-to-build)
+  - [Build mode](#build-mode)
+  - [Blueprint](#blueprint)
+  - [Installer](#installer)
+  - [Build host variables](#build-host-variables)
+  - [bootc only](#bootc-only)
+- [Build Mechanics](#build-mechanics)
+  - [Composing a Blueprint from Components](#composing-a-blueprint-from-components)
+  - [OpenSCAP Profiles](#openscap-profiles)
+  - [Repositories](#repositories)
+  - [Installer Kickstart](#installer-kickstart)
+    - [Layout](#layout)
+    - [Compliant layout](#compliant-layout)
+    - [When a volume fills up](#when-a-volume-fills-up)
+  - [First-Login Splash (yadm dotfiles)](#first-login-splash-yadm-dotfiles)
+  - [Firstboot Environment Scripts](#firstboot-environment-scripts)
+  - [Flathub Remote](#flathub-remote)
+- [Static Blueprints](#static-blueprints)
+  - [NVIDIA CDI automation](#nvidia-cdi-automation)
+- [bootc Container Images](#bootc-container-images)
 - [Blueprint Customization](#blueprint-customization)
 - [Advanced Configuration](#advanced-configuration)
-- [Troubleshooting](#troubleshooting)
 - [Testing & Validation](#testing--validation)
+- [Troubleshooting](#troubleshooting)
 - [Secure Boot Considerations](#secure-boot-considerations)
 - [License](#license)
+- [References](#references)
+- [Contributing](#contributing)
 
 ## Overview
 
 This role automates the complete workflow for building custom workstation images:
 
-1. **Infrastructure Setup**: Installs and configures image-builder-cli on a Fedora or AlmaLinux build host
+1. **Infrastructure Setup**: Installs and configures image-builder-cli on the build host
 2. **Repository Configuration**: Loads third-party repository sources (RPM Fusion, EPEL, NVIDIA, Intel oneAPI)
 3. **Blueprint Management**: Creates and validates blueprint definitions
 4. **Build Execution**: Compiles the ISO image asynchronously and waits for the job with `ansible.builtin.async_status` (`tasks/build.yml`); the play prints no live progress, so monitor it in another terminal with `just watch`, and the failure report records the build's exit code, duration and progress file
 5. **Image Delivery**: Downloads the final ISO to a specified output directory
 
-The role supports both **static blueprints** (TOML files) and **dynamic templating** (Jinja2) for maximum flexibility.
+The role supports both **static blueprints** (TOML files) and **dynamic templating** (Jinja2).
 
 ## Architecture
 
@@ -68,6 +113,12 @@ Traditional Pattern:              Inverted Pattern (this role):
                                  └──────────────────┘
 ```
 
+Read the two columns as a figure/ground flip: traditional Ansible treats
+configuration as the figure, applied to a finished image after the fact; here
+the image is the figure and configuration its ground, compiled into it at
+build time. At the runtime merge the two `/etc` trees swap foreground and
+background — vendor defaults underneath, local overrides on top.
+
 **Key Principles:**
 
 1. **Build-time Compilation**: Ansible runs INSIDE the Containerfile during image build, not post-deployment
@@ -82,17 +133,19 @@ Traditional Pattern:              Inverted Pattern (this role):
 - `/usr/etc/kernel/cmdline.d/` — Kernel parameter snippets
 - `/etc/` — Local runtime overrides (mutable, persists across upgrades)
 
-**Benefits:**
+**What the inversion buys:**
 
-- ✅ **Immutable Infrastructure**: Configs are baked into the image
-- ✅ **Declarative**: The image IS the desired state
-- ✅ **Testable**: Validate configurations in CI before deployment
-- ✅ **Atomic Upgrades**: bootc switch brings new configs atomically
-- ✅ **No Configuration Drift**: Runtime state cannot diverge from image
+- Immutable infrastructure: configs are baked into the image
+- Declarative: the image IS the desired state
+- Testable: validate configurations in CI before deployment
+- Atomic upgrades: `bootc switch` brings new configs atomically
+- No configuration drift: runtime state cannot diverge from the image
 
 ### Build Modes: Traditional vs Bootc
 
-This role supports two build modes:
+This role supports two build modes. The table below is for choosing between
+them; what each mode produces is compared in
+[bootc vs Traditional ISO](#bootc-vs-traditional-iso).
 
 | Aspect | Traditional (image-builder-cli) | Bootc (Container-based) |
 | -------- | ------------------------------- | ------------------------- |
@@ -117,20 +170,20 @@ This role supports two build modes:
 
 ## Features
 
-✅ **Dual Desktop Environments**: GNOME 49 + Sway window manager
-✅ **NVIDIA Support**: Proprietary drivers, CUDA toolkit, Container Device Interface (CDI)
-✅ **Intel oneAPI**: Configurable image-time or first-boot installation
-✅ **Container Tooling**: Podman, Docker CE, GPU-accelerated containers
-✅ **Development Tools**: GCC, Python, Node.js, rbenv + ruby-build, Rust, C build headers, Ansible collections
-✅ **Virtualization**: libvirt, QEMU/KVM, Vagrant
-✅ **First-Boot Automation**: Embedded Ansible playbook for post-install configuration
-✅ **Comprehensive Error Handling**: Detailed logging, retry logic, helpful diagnostics
+- **Dual desktop environments**: GNOME 49 with the Sway window manager
+- **NVIDIA support**: proprietary drivers, CUDA toolkit, Container Device Interface (CDI)
+- **Intel oneAPI**: configurable image-time or first-boot installation
+- **Container tooling**: Podman, Docker CE, GPU-accelerated containers
+- **Development tools**: GCC, Python, Node.js, rbenv + ruby-build, Rust, C build headers, Ansible collections
+- **Virtualization**: libvirt, QEMU/KVM, Vagrant
+- **First-boot automation**: an embedded first-login script (`files/firstboot/syncopated-firstboot`) configures the installed system, with an optional playbook-armed `ansible-pull` step
+- **Error handling**: detailed logging, retry logic, and diagnostics on failure
 
 ## Requirements
 
 ### Build Host
 
-- **Operating System**: Fedora 43 Workstation (or compatible version)
+- **Operating System**: a Fedora (or EL 10) build host. This repository's builders are the inventory hosts `gir` and `tinybot` (`inventory/hosts.yml`, the `builder` group); `just check-host` verifies ssh, passwordless sudo and `image-builder` on whichever builder the play targets
 - **Disk Space**: Minimum 50GB free in build directory
   - Add ~30GB more if `osbuild_blueprint_components` includes `intel-oneapi`
 - **Memory**: 4GB RAM minimum, 8GB recommended
@@ -145,244 +198,19 @@ This role supports two build modes:
 
 ## Installation
 
-### From Ansible Galaxy (future)
+The role is not published to Ansible Galaxy; no Galaxy package exists. It
+lives at `roles/osbuild/` in this repository and is consumed in place by the
+playbooks:
 
-```bash
-ansible-galaxy install b08x.osbuild
-```
+- `playbooks/build.yml` — the intent-based ISO builder: it validates
+  `profiles/<name>.yml` against `schema/intent.schema.json` and maps the
+  intent onto this role's variables
+- `playbooks/osbuild.yml` — the bootc and VM image builder
 
-### From Source
-
-```bash
-cd /path/to/your/ansible/project
-git clone https://github.com/yourusername/ansible-role-osbuild.git roles/osbuild
-```
-
-## Role Variables
-
-All defaults live in `defaults/main.yml`. A typical playbook sets only the variables in [What to build](#what-to-build) plus a few switches; everything else has a working default. Names that start with `_` (`_osbuild_distro_version`, `_nvidia_sources`, …) are internal helpers derived from other variables: do not set them.
-
-Which groups apply depends on what you build:
-
-| Building | Groups that apply |
-|---|---|
-| ISO installer (`image-installer`, `minimal-installer`) | What to build, Build mode, Blueprint, Repositories, Installer, Build host |
-| VM or container image (`qcow2`, `container`, …) | What to build, Build mode, Blueprint, Repositories, Build host. Set `osbuild_kickstart_enabled`, `osbuild_kickstart_sudoers` and `osbuild_firstboot_enabled` to `false`: image-builder rejects installer settings for these types. Containers also set `osbuild_flathub_enabled: false` |
-| bootc image (`osbuild_build_bootc: true`) | What to build, bootc |
-
-### What to build
-
-| Variable | Default | Description |
-|---|---|---|
-| `osbuild_distro` | `fedora-43` | Target distribution as `image-builder list` names it (`rocky-10.2`, not `rocky-10`) |
-| `osbuild_arch` | `x86_64` | Target architecture |
-| `osbuild_image_type` | `minimal-installer` on a Fedora build host, else `image-installer` | image-builder image type (`image-installer`, `qcow2`, `container`, `generic-vagrant-libvirt`, `generic-vagrant-virtualbox`, …) |
-| `osbuild_blueprint_name` | `custom` | Names the prepared `<name>.toml` and `build-<name>.sh`. Give every variant its own name, or variants overwrite each other's files |
-| `osbuild_output_dir` | `/var/tmp/osbuild-images` | Where the blueprint, build script and image go |
-| `osbuild_output_filename` | `<blueprint>-<distro>.iso` | Final image name. Use `.tar` for container types, `.box` for Vagrant box types |
-| `osbuild_container_tag` | `localhost/<blueprint>:latest` | Container types only: tag the build script applies after `podman load` |
-
-### Build mode
-
-By default the role builds nothing. It prepares `<osbuild_output_dir>/<blueprint>.toml` and writes `<osbuild_output_dir>/build-<blueprint>.sh` next to it. That script runs the same `image-builder build` command (distro, arch, `--extra-repo` list) the role would run, then copies the newest image to `osbuild_output_filename`. Run it on the build host with `bash`.
-
-| Variable | Default | Description |
-|---|---|---|
-| `osbuild_only_generate` | `true` | `true`: write blueprint + build script only. `false`: run image-builder in the play |
-| `osbuild_build_bootc` | `false` | Take the bootc path instead (see [bootc](#bootc-only)); wins over `osbuild_only_generate` |
-
-Passed as `-e` extra vars, both arrive as strings that outrank the role's
-`set_fact` normalization — `-e osbuild_only_generate=false` is the truthy
-string `"false"` until the role casts it with `| bool` at each use site
-(`roles/osbuild/tasks/select_build_mode.yml`).
-
-These apply only with `osbuild_only_generate: false`:
-
-| Variable | Default | Description |
-|---|---|---|
-| `osbuild_progress_interval` | `30` | Seconds between `async_status` retries while the play waits for the build (clamped to at least 1 second and at most `osbuild_build_timeout`, `tasks/build.yml`) |
-| `osbuild_build_timeout` | `14400` | Seconds before the in-play build is abandoned; also the async job window and the basis of the wait task's retry count (`osbuild_build_timeout // poll delay + 10`) |
-| `osbuild_build_retries` | `1` | Extra attempts after a failed build (60 s pause before each) |
-| `osbuild_verbose` | `false` | Print the image-builder command before running it |
-| `osbuild_keep_logs` | `true` | Write image-builder stdout/stderr to `osbuild_log_dir` on failure |
-| `osbuild_log_dir` | `/var/tmp/osbuild-logs` | Failure log directory |
-
-### Blueprint
-
-The blueprint comes from one of two places:
-
-- **Components** (`osbuild_blueprint_components`): the role merges component files with a static frame into one blueprint. The component files in `files/<distro>/<major>/<arch>/components/` are the only package data. See [Composing a Blueprint from Components](#composing-a-blueprint-from-components).
-- **Static file** (`osbuild_static_blueprint_path`): copied as is when `osbuild_blueprint_components` is empty. Package and locale variables below do not apply. bootc builds always need components.
-
-| Variable | Default | Applies to | Description |
-|---|---|---|---|
-| `osbuild_blueprint_components` | `[]` | components, bootc | Component files to merge, in order. The only variable that selects packages |
-| `osbuild_components_dir` | `<distro>/<ver>/<arch>/components` | components | Directory of component files, relative to the role's `files/`. Follows `osbuild_distro` |
-| `osbuild_blueprint_frame_path` | `<distro>/<ver>/<arch>/frames/workstation.toml` | components | Static, non-composable part of the blueprint. `frames/container.toml` serves the CUDA container |
-| `osbuild_static_blueprint_path` | `""` | static | Blueprint to copy, relative to the role's `files/` |
-| `osbuild_target_distribution` | from `osbuild_distro` | components, bootc | Picks the component directory: `fedora-*` → `fedora/`, `rocky-*` → `rocky/`, `almalinux-*` → `almalinux/`; otherwise the build host's distribution |
-| `osbuild_extra_packages` | `[]` | components | Packages added on top of the components |
-| `osbuild_package_pins` | `{}` | components | `{package: version}`; unpinned packages get `*` |
-| `osbuild_blueprint_version` | `1.0.0` | components, bootc | Blueprint / image version label |
-| `osbuild_blueprint_description` | `Custom Workstation` | components | Blueprint description |
-| `osbuild_timezone` | `America/New_York` | installer | Also rendered into the kickstart |
-| `osbuild_locale` | `en_US.UTF-8` | installer | Also rendered into the kickstart |
-| `osbuild_keyboard` | `us` | installer | Also rendered into the kickstart |
-| `osbuild_flathub_enabled` | `true` | both | Ship the Flathub system remote (see [Flathub Remote](#flathub-remote)) |
-
-### Composing a Blueprint from Components
-
-A component is a YAML file in `files/<distro>/<ver>/<arch>/components/<name>.yml`:
-
-```yaml
-label: "NVIDIA proprietary driver, CUDA toolkit and container toolkit"
-repo_urls:                 # become --extra-repo
-  - "https://developer.download.nvidia.com/compute/cuda/repos/rhel10/x86_64"
-services: ["nvidia-cdi-refresh", "nvidia-persistenced"]
-kernel_args: ["rd.driver.blacklist=nouveau", "nvidia-drm.modeset=1"]
-fragment: nvidia.toml      # optional; [[customizations.files]] / [[customizations.repositories]] appended as is
-flatpaks: []               # optional; bootc builds install these from Flathub
-bootc_repos: []            # optional; shell snippets that add repos in bootc builds
-copr_repos: []             # optional; COPR repos enabled in bootc builds
-packages:                  # "@name" is a comps group
-  - "nvidia-driver"
-  - "cuda-toolkit"
-```
-
-`packages`, `services` and `kernel_args` are merged across the selected components and de-duplicated; `osbuild_extra_packages` and `osbuild_package_pins` still apply. `templates/blueprint-components.toml.j2` renders the result after the blueprint header and `[customizations] hostname = osbuild_hostname`, followed by the frame and each fragment. Because `repo_urls` flow into `--extra-repo`, dropping a component drops its repositories. A fragment may contain only array-of-tables (`[[...]]`) entries: the role renders `[customizations.kernel]` and `[customizations.services]` itself.
-
-Five targets ship component files and a `frames/workstation.toml`: `rocky/10`, `rocky/9`, `almalinux/10`, `fedora/43` and `fedora/44` (all `x86_64`). They share these names: `base`, `anaconda`, `gnome-desktop`, `fonts`, `audio`, `multimedia`, `google-chrome`, `vscode`, `intel-graphics`, `development`, `containers-virt`, `cockpit` and `nvidia`. Rocky 10 adds `gui-toolkit`, `intel-oneapi`; `rocky/10` and `almalinux/10` add `syncopated` (the b08x/syncopated COPR), `rocky/10` also has `openscap-cis-l2-workstation`, `openscap-hipaa` and `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)); Fedora 43 adds `sway`; `rocky/10` also has `cuda-container` for `frames/container.toml`. Fedora 44 adds `gui-toolkit`, `toolchain-runtimes`, `syncopated` and `sway`. The schema is documented in `defaults/main.yml`, and `tests/validate_schema.py` checks every component file.
-
-Edit component packages with `scripts/package_tracker.py`:
-
-```bash
-python3 scripts/package_tracker.py list --target rocky/10/x86_64
-python3 scripts/package_tracker.py search nvtop
-python3 scripts/package_tracker.py add --target rocky/10/x86_64 base htop --verify
-python3 scripts/package_tracker.py remove --target rocky/10/x86_64 base htop
-python3 scripts/package_tracker.py tui
-```
-
-`add` appends to the component's `packages:` list and keeps comments and order. A package that another component of the same target already has is refused unless `--force` is given. `remove` refuses to empty a component.
-
-### OpenSCAP Profiles
-
-Rocky 10 ships one component per OpenSCAP profile. Each one adds the profile's packages, services and `audit=1 audit_backlog_limit=8192` kernel arguments, and a fragment with `[customizations.openscap]` (profile ID and the `ssg-rhel10-ds.xml` datastream). image-builder then runs the profile's remediation against the installed-OS tree at build time (`org.osbuild.oscap.remediation` in the `os` pipeline) and adds `scap-security-guide` and `openscap-scanner` itself.
-
-| `osbuild_hardening` (intent `hardening`) | Component | Profile | `/var/log/audit` | auditd cap |
-|---|---|---|---|---|
-| `cis-l2-workstation` | `openscap-cis-l2-workstation` | CIS Red Hat Enterprise Linux 10 Benchmark, Level 2 - Workstation | 4 GiB | 32 MB × 16 = 512 MB |
-| `pci-dss` | `openscap-pci-dss` | PCI-DSS v4.0.1 | 4 GiB | 32 MB × 16 = 512 MB |
-| `hipaa` | `openscap-hipaa` | HIPAA | 10 GiB | 64 MB × 32 = 2 GiB |
-
-An intent sets `hardening`; the role adds the component (`tasks/intent.yml`) and asserts that exactly that `openscap-*` component is selected (`tasks/hardening.yml`), because image-builder accepts one profile per blueprint.
-
-**Workstation tailoring.** A standalone workstation has no central log collector and must never stop because its audit volume filled. The stock profiles demand `max_log_file_action = keep_logs`, a small `max_log_file`, and `single`/`halt`/`suspend`/`email` for the space and disk actions. Each `openscap-*` component lists, in `openscap_unselected`, the rules that check those settings; `tasks/hardening.yml` writes them, with the SSG variable values of `osbuild_openscap_variables`, as a JSON tailoring file (`templates/openscap-tailoring.json.j2`, injected at `osbuild_openscap_tailoring_json`, `/etc/syncopated/openscap-tailoring.json`); the blueprint references it in `[customizations.openscap.json_tailoring]`, image-builder runs `autotailor --json-tailoring` (`org.osbuild.oscap.autotailor`) on it and remediates with the tailored profile `<profile>_syncopated`. The blueprint format's `[customizations.openscap.tailoring]` takes only selected/unselected rules, not variables, so the JSON form is used for every hardened build. `tasks/hardening.yml` then ships the workstation `/etc/audit/auditd.conf` (`templates/auditd.conf.j2`):
-
-- `max_log_file_action = rotate` with the cap above; `admin_space_left_action = rotate` (at 10 % free), `disk_full_action = rotate`, `disk_error_action = syslog`. Nothing halts, suspends or drops to single-user mode.
-- `space_left = 25%` with `space_left_action = exec /usr/local/sbin/syncopated-audit-warn`.
-- CIS and PCI-DSS also unselect the per-syscall `audit_rules_dac_modification_*` and `audit_rules_file_deletion_events_*` rules, which fire on every file save, chmod and rename of a desktop session. CIS also unselects `audit_rules_unsuccessful_file_modification_*`, which log every `open()` that fails with EACCES/EPERM, including htop's reads of `/proc/<pid>/io` at each refresh (PCI-DSS does not select them). HIPAA keeps every audit rule of the stock profile (including its `-f 2` failure mode).
-
-**Password length.** The intent's `password_min_length` sets `var_password_pam_minlen` (pam_pwquality `minlen`) in the tailoring; remediation writes that value and the tailored scan checks it. Without it the profile's value applies: 14 for CIS, 12 for PCI-DSS. HIPAA does not select the rule, so the role refuses `password_min_length` with `hipaa` or `none`.
-
-No setting is overridden in `%post`: a scan with the tailored profile lists the deviations as *not selected*, not as failed.
-
-**Low-space warning.** `syncopated-audit-warn` (run by auditd at `space_left`, and at boot and hourly by `syncopated-audit-check.timer`) below `osbuild_audit_warn_free_percent` (25) free: logs a warning-priority journal entry (`journalctl -t syncopated-audit`), writes `/etc/motd.d/90-syncopated-audit` and the Cockpit login banner (`/etc/cockpit/issue.cockpit`, wired up in `/etc/cockpit/cockpit.conf` when `cockpit` is selected), and shows logged-in `wheel` users a GNOME critical notification. `/etc/xdg/autostart/syncopated-audit-notify.desktop` repeats the notification at every login while the condition holds. Above the threshold the files are removed again.
-
-**Scans.** `sudo syncopated-scan` evaluates the host against the stock profile and the tailored one (`/usr/share/xml/osbuild-openscap-data/tailoring.xml` or `/oscap_data/tailoring.xml` from image-builder; rebuilt with `autotailor --json-tailoring` from the injected JSON file named in `/etc/sysconfig/syncopated-scan` if neither exists) and writes `stock-` and `tailored-` `arf.xml`/`report.html`, the tailoring and a `summary.txt` to `/var/lib/syncopated/scans/<timestamp>/` (mode 0700).
-
-**Remote logging** (`osbuild_remote_logging`, intent `remote_logging`). Off: `systemd-journal-upload` stays disabled (when its package is in the image) and CIS's `service_systemd-journal-upload_enabled` rule is unselected. On (`enabled: true`, `url`, `ca_cert`, `client_cert`, `client_key` as PEM text or controller paths): `systemd-journal-remote` is installed, `systemd-journal-upload` and `systemd-journald-audit.socket` are enabled, `/etc/systemd/journal-upload.conf.d/50-syncopated.conf` points at the URL, and a unit drop-in passes the keys from `/etc/pki/syncopated/journal-upload/` (mode 0600) as credentials and restarts the uploader every 30 s without a start limit. An unreachable log host only produces log lines; journald keeps every entry locally.
-
-The component files record the `oscap xccdf generate fix` command they came from, and `goals/standalone-workstation-hardening/baseline/` keeps the generated blueprints. Known gaps after remediation: `sudo_remove_nopasswd` fails when `osbuild_kickstart_sudoers` is `true`, and the CIS rules for GNOME, USB and Bluetooth can change desktop behaviour. The kickstart `%post` unmasks and enables `cockpit.socket`, because the CIS remediation can mask it; `9090/tcp` is open in the workstation frame.
-
-### Repositories
-
-image-builder resolves packages only from the target distribution's base repositories and the `--extra-repo` URLs. The role builds that list from two inputs:
-
-| Variable | Default | Description |
-|---|---|---|
-| `osbuild_sources` | build host's common list, `[]` across families | Repository *names*, looked up in `vars/<build host distribution>.yml` (`osbuild_repo:`). Names missing there are skipped silently |
-| `osbuild_distro_sources_fedora` / `osbuild_distro_sources_el` | RPM Fusion, VS Code, Chrome, COPR `b08x/syncopated` (Fedora and EL 10), … | The common lists `osbuild_sources` starts from |
-| `osbuild_extra_repo_urls` | `[]` | Repository *URLs* passed through unchanged. The `repo_urls` of each selected component are added |
-
-The names are resolved against the **build host's** distribution, not the target's. The default empties `osbuild_sources` when the target family (Fedora vs EL) differs from the build host's, and intents always empty it: the `repo_urls` of the selected components then supply the target's repositories. A blueprint's `[[customizations.repositories]]` only writes `.repo` files into the image; it does not feed package resolution.
-
-### Installer
-
-ISO image types only. Details in [Installer Kickstart](#installer-kickstart) and [First-Login Splash](#first-login-splash-yadm-dotfiles). An intent (`playbooks/build.yml`, `tasks/intent.yml`) sets the first block; the sizing variables are role defaults an intent never changes.
-
-| Variable | Intent field | Default | Description |
-|---|---|---|---|
-| `osbuild_users` | `users` | `[]` | Users the kickstart creates: `name`, `gecos`, optional `groups`, `uid`, `ssh_pubkey`. Required with the kickstart |
-| `osbuild_disk_size_gib` | `disk.size_gib` | `0` | Declared target disk size; volume sizes are computed from it. Required with the kickstart |
-| `osbuild_disk_encrypt` | `disk.encrypt` | `false` | LUKS on the physical volume; the installer asks for the passphrase |
-| `osbuild_disk_tmp` | `disk.tmp` | `tmpfs` | `/tmp` in the compliant layout: `tmpfs` (fstab line) or `lv` (8 GiB volume) |
-| `osbuild_disk_serial` | `disk.serial` | `""` | Abort unless the selected disk has this serial |
-| `osbuild_hardening` | `hardening` | `none` | `none` → simple layout; a profile → compliant layout + audit policy |
-| `osbuild_remote_logging` | `remote_logging` | `{enabled: false}` | See [OpenSCAP Profiles](#openscap-profiles) |
-| `osbuild_locale`, `osbuild_keyboard`, `osbuild_timezone` | `locale.*` | `en_US.UTF-8`, `us`, `America/New_York` | Kickstart `lang`, `keyboard`, `timezone` |
-| `osbuild_kickstart_mode` | `kickstart_mode` | `text` | Installer display mode: `text` (default), `cmdline` (fully non-interactive), or `graphical` (auto-selected when users or disk layout are omitted) |
-
-| Variable | Default | Description |
-|---|---|---|
-| `osbuild_kickstart_enabled` | `true` | Embed the installer kickstart in the blueprint |
-| `osbuild_kickstart_countdown` | `30` | Seconds the target disk is shown before partitioning; any key aborts |
-| `osbuild_kickstart_sudoers` | `false` | Ship `/etc/sudoers.d/90-wheel-nopasswd` (passwordless sudo for `wheel`). Off by default; the CIS and PCI-DSS profiles flag it |
-| `osbuild_firstboot_enabled` | `true` | First-login yadm dotfiles splash (desktop images) |
-| `osbuild_kickstart_file` | `kickstart/syncopated.ks.j2` | Kickstart template under `templates/`; set only to use your own template |
-| `osbuild_output_owner` | connecting user (`playbooks/build.yml`) | Owner of the generated files |
-| `osbuild_output_mode` | `0644` (`0600` with remote logging) | Mode of the blueprint, build script and image; the credentials file is always 0600. The build process itself resets the umask to `0022` (`templates/image-builder-build.sh.j2`, `library/osbuild_image_build`), so a hardened login shell (CIS umask `027`) cannot leak `0640` modes into the installer rootfs — `/etc/machine-id` must stay world-readable (`0644`) for dbus-broker to start |
-| `osbuild_controller_python` | `ansible_playbook_python` | Must import `passlib` (checked before anything else) |
-| `osbuild_audit_policy`, `osbuild_audit_warn_free_percent`, `osbuild_audit_admin_free_percent` | see defaults | Per-profile auditd cap and audit volume; warning (25) and rotation (10) thresholds |
-
-Volume sizing (see [Layout](#layout)): `osbuild_kickstart_reserve_max_gib` (`64`, both layouts) and
-
-| Simple layout (`hardening: none`) | Default | Description |
-|---|---|---|
-| `osbuild_kickstart_reserve_percent` | `8` | Share of the usable space left unassigned in `vg00` for growing volumes later |
-| `osbuild_kickstart_root_min_gib` / `_root_max_gib` / `_root_weight` | `20` / `64` / `1` | `/` minimum, maximum and share of the shared space |
-| `osbuild_kickstart_usr_min_gib` / `_usr_max_gib` / `_usr_weight` | `30` / `110` / `3` | `/usr` |
-| `osbuild_kickstart_var_min_gib` / `_var_max_gib` / `_var_weight` | `30` / `110` / `3` | `/var` |
-| `osbuild_kickstart_home_min_gib` / `_home_weight` | `20` / `5` | `/home` has no maximum; it is dropped (a directory on `/`) when the minimums do not fit with it |
-
-| Compliant layout (any hardening profile) | Default | Description |
-|---|---|---|
-| `osbuild_kickstart_compliant_root_gib` / `_usr_gib` | `35` / `45` | `/`, `/usr` |
-| `osbuild_kickstart_compliant_tmp_gib` | `8` | `/tmp` (volume or tmpfs limit) |
-| `osbuild_kickstart_compliant_var_tmp_gib` / `_var_log_gib` | `8` / `10` | `/var/tmp`, `/var/log` |
-| `osbuild_kickstart_compliant_var_min_gib` / `_var_max_gib` / `_var_weight` | `40` / `200` / `2` | `/var` minimum, maximum and share |
-| `osbuild_kickstart_compliant_home_min_gib` / `_home_weight` | `10` / `5` | `/home` minimum and share; no maximum |
-| `osbuild_kickstart_compliant_reserve_percent` | `8` | Share of the usable space left unassigned in `vg00` |
-
-`/var/log/audit` comes from `osbuild_audit_policy` (4 GiB CIS/PCI-DSS, 10 GiB HIPAA). Selecting a component in `osbuild_kickstart_cuda_components` (`nvidia`, `cuda-container`) raises `/usr` to `osbuild_kickstart_cuda_usr_gib` (80) in both layouts.
-
-### Build host
-
-| Variable | Default | Description |
-|---|---|---|
-| `osbuild_host_packages` | per distribution | Packages installed on the build host (image-builder, osbuild, …) |
-| `osbuild_work_dir` | `/var/lib/osbuild-composer` | Free space is checked on its parent filesystem |
-| `osbuild_min_disk_space` | `50` | GB that must be free there, or the play fails |
-| `osbuild_gpgkey_cache_dir` | `<work_dir>/gpgkeys` | Cache for repository GPG keys |
-
-### bootc only
-
-Used only with `osbuild_build_bootc: true`. ISO installers create no user at build time (Anaconda asks for one), so the user variables apply here only.
-
-| Variable | Default | Description |
-|---|---|---|
-| `osbuild_bootc_base_image` | `quay.io/fedora/fedora-bootc:43` | Base image for the Containerfile |
-| `osbuild_bootc_image_name` / `osbuild_bootc_image_tag` | `quay.io/syncopated/<blueprint>` / `latest` | Resulting image |
-| `osbuild_bootc_workspace` | `/tmp/bootc-workspace` | Containerfile build context |
-| `osbuild_bootc_build_disk_image` | `false` | Also build a disk image from the container |
-| `osbuild_bootc_image_type` | `qcow2` | Disk image type (`qcow2`, `iso`, `raw`) |
-| `osbuild_bootc_rootfs` | `btrfs` | Root filesystem of the disk image |
-| `osbuild_bootc_output_dir` | `<output_dir>/bootc` | Disk image output |
-| `osbuild_bootc_build_timeout` | `7200` | Seconds |
-| `osbuild_bootc_enable_podman_socket` | `true` | Enable the podman socket on the build host |
-| `osbuild_user_name`, `osbuild_user_description`, `osbuild_user_password`, `osbuild_user_groups`, `osbuild_user_ssh_key` | `osadmin`, …, a hash, `[wheel, libvirt]`, empty | User created in the image (change the password hash) |
-| `osbuild_hostname` | `workstation` | Image hostname |
-| `osbuild_include_fstab`, `osbuild_kernel_cmdline_snippets` | `false`, `[]` | Build-time options for `files/bootc/build.yml` |
+To use the role from another project, clone this repository and point your
+playbook at its `roles/osbuild/` (via `ansible.cfg`'s `roles_path` or a
+symlink); the [Usage Examples](#usage-examples) below show the variable
+patterns either way.
 
 ## Usage Examples
 
@@ -496,12 +324,16 @@ osbuild_kickstart_home_min_gib: 50
 
 ### Using Static Blueprint
 
+The repository ships no static blueprints; this mechanism consumes a
+blueprint you author yourself, placed under the role's `files/` (the path is
+relative to it):
+
 ```yaml
 - hosts: builder
   roles:
     - role: osbuild
       vars:
-        osbuild_static_blueprint_path: "fedora/43/x86_64/workstation/custom.toml"
+        osbuild_static_blueprint_path: "fedora/43/x86_64/my-custom.toml"   # your own file
 ```
 
 ### Custom Package List
@@ -519,507 +351,248 @@ osbuild_kickstart_home_min_gib: 50
           - fd-find
 ```
 
-## Verified Blueprints
+## Role Variables
 
-### Production-Ready: `fedora-43-workstation-nvidia.toml`
+All defaults live in `defaults/main.yml`. A typical playbook sets only the variables in [What to build](#what-to-build) plus a few switches; everything else has a working default. Names that start with `_` (`_osbuild_distro_version`, `_nvidia_sources`, …) are internal helpers derived from other variables: do not set them.
 
-✅ **Context7 Verified** - All syntax validated against official `image-builder-cli` documentation  
-✅ **Production Tested** - Successfully builds bootable ISOs with NVIDIA + CUDA + Sway  
-✅ **Zero Issues** - No invalid commands or deprecated patterns  
+Which groups apply depends on what you build:
 
-**Location**: `files/fedora/43/x86_64/workstation/fedora-43-workstation-nvidia.toml`  
-**Validation Report**: N/A (Validated via Context7)  
+| Building | Groups that apply |
+|---|---|
+| ISO installer (`image-installer`, `minimal-installer`) | What to build, Build mode, Blueprint, Repositories, Installer, Build host |
+| VM or container image (`qcow2`, `container`, …) | What to build, Build mode, Blueprint, Repositories, Build host. Set `osbuild_kickstart_enabled`, `osbuild_kickstart_sudoers` and `osbuild_firstboot_enabled` to `false`: image-builder rejects installer settings for these types. Containers also set `osbuild_flathub_enabled: false` |
+| bootc image (`osbuild_build_bootc: true`) | What to build, bootc |
 
-#### Key Features
+### What to build
 
-- **Dual Desktop**: GNOME 49 + Sway window manager
-- **NVIDIA GPU**: Proprietary drivers and CUDA Toolkit 12.x from the CUDA repo (`cuda-fedora43-x86_64`); RPM Fusion NVIDIA packages are excluded via `/etc/dnf/repos.override.d/90-nvidia-cuda-excludes.repo`
-- **Container GPU**: NVIDIA CDI (Container Device Interface) for Podman GPU acceleration
-- **Development**: GCC, Python, Ruby, Golang, Cargo (Rust)
-- **Container Runtime**: Podman, podman-compose, NVIDIA Container Toolkit
-- **Modern CLI Tools**: fd-find, du-dust, zoxide, micro, gitui, lnav
-- **Automated Setup**: Systemd service for NVIDIA CDI generation on first boot
-
-#### Build Command
-
-```bash
-sudo image-builder build workstation-live-installer \
-    --distro fedora-43 \
-    --blueprint files/fedora/43/x86_64/workstation/fedora-43-workstation-nvidia.toml \
-    --output-directory ./output
-```
-
-**Expected**:
-
-- Output: `output/fedora-43-workstation-live-installer-<timestamp>.iso`
-- Size: ~4-6 GB
-- Build time: 30-90 minutes
-- Use with Ansible role: Set `osbuild_static_blueprint_path` to this file
-
-#### NVIDIA CDI Automation
-
-This blueprint includes a custom systemd service that automatically generates NVIDIA Container Device Interface (CDI) configuration on first boot:
-
-```bash
-# The service waits for NVIDIA device nodes and then generates CDI config
-systemctl status nvidia-cdi-refresh.service
-
-# After first boot, GPU containers work immediately:
-podman run --rm --device nvidia.com/gpu=all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
-```
-
-**Why this matters**: Without CDI, GPU containers require `--device` flags for every NVIDIA device node. CDI enables simple `--device nvidia.com/gpu=all` syntax.
-
-#### Customization Examples
-
-**Add packages**:
-
-```bash
-# Copy blueprint and add packages to the [[packages]] section
-cp files/fedora/43/x86_64/workstation/fedora-43-workstation-nvidia.toml my-custom.toml
-
-# Edit my-custom.toml and add:
-[[packages]]
-name = "neovim"
-version = "*"
-
-[[packages]]
-name = "tmux"
-version = "*"
-
-# Build with custom blueprint
-sudo image-builder build workstation-live-installer \
-    --blueprint my-custom.toml \
-    --distro fedora-43 \
-    --output-directory ./output
-```
-
-**Users**: the blueprints define no `[[customizations.user]]`. Anaconda asks for the user at install time; see [Installer Kickstart](#installer-kickstart). Adding a user table back requires `osbuild_kickstart_enabled: false`.
-
-**Add repositories**:
-
-```toml
-# Add before [[packages]] section
-[[customizations.repositories]]
-id = "my-repo"
-name = "My Custom Repository"
-baseurls = ["https://example.com/repo"]
-gpgcheck = true
-gpgkeys = ["https://example.com/gpgkey"]
-enabled = true
-```
-
-#### Validation Metadata
-
-```json
-{
-  "blueprint": "fedora-43-workstation-nvidia.toml",
-  "verified_date": "2026-05-28",
-  "documentation_sources": ["/osbuild/image-builder-cli", "/osbuild/osbuild"],
-  "validation_tools": ["Context7 MCP"],
-  "status": "production-ready",
-  "issues": 0
-}
-```
-
----
-
-## bootc Container Images (New! 🚀)
-
-The role now supports building **bootc container images** for atomic OS updates, based on the [Universal Blue template](https://github.com/ublue-os/image-template).
-
-### Why bootc?
-
-- **Atomic updates**: Full OS updates that either complete entirely or roll back
-- **Immutable infrastructure**: OS is never modified at runtime; changes go through image rebuilds
-- **Container-native distribution**: Images distributed via OCI registries (Podman, Docker)
-- **Atomic Desktops**: Fedora Silverblue, Kinoite, and Universal Blue images support
-
-### Quick Start: Build bootc Container
-
-```yaml
-- hosts: localhost
-  roles:
-    - role: osbuild
-      vars:
-        osbuild_build_bootc: true
-        osbuild_bootc_base_image: "quay.io/fedora/fedora-bootc:43"
-        osbuild_blueprint_name: "my-workstation"
-        osbuild_blueprint_components: [base, gnome-desktop, sway, nvidia]
-```
-
-**Output**: Container image `quay.io/syncopated/my-workstation:latest`
-
-**Use it**:
-
-```bash
-# On a bootc system (Silverblue, Kinoite, Bazzite, etc.)
-sudo bootc switch quay.io/syncopated/my-workstation:latest
-sudo systemctl reboot
-```
-
-### Build Bootable Disk Image from Container
-
-```yaml
-- hosts: localhost
-  roles:
-    - role: osbuild
-      vars:
-        osbuild_build_bootc: true
-        osbuild_bootc_build_disk_image: true  # ← Enable disk image build
-        osbuild_bootc_image_type: "qcow2"     # or iso, raw
-        osbuild_bootc_rootfs: "btrfs"
-        osbuild_blueprint_name: "my-workstation"
-```
-
-**Output**:
-
-- Container: `quay.io/syncopated/my-workstation:latest`
-- Disk image: `/var/tmp/osbuild-images/bootc/qcow2/disk.qcow2`
-
-### Base Image Options
-
-| Base Image | Description | Desktop | Use Case |
-| ------------ | ------------- | --------- | ---------- |
-| `quay.io/fedora/fedora-bootc:43` | Fedora bootc base | None | Start from scratch, add your own |
-| `ghcr.io/ublue-os/base-main:latest` | Universal Blue base | Minimal | Lightweight custom images |
-| `ghcr.io/ublue-os/bluefin:stable` | Universal Blue Bluefin | GNOME | GNOME users, DX tools |
-| `ghcr.io/ublue-os/aurora:stable` | Universal Blue Aurora | KDE Plasma | KDE users, DX tools |
-| `ghcr.io/ublue-os/bazzite:stable` | Universal Blue Bazzite | GNOME/KDE | Gamers, Steam Deck |
-
-### bootc vs Traditional ISO
-
-| Feature | Traditional ISO | bootc Container |
-| --------- | ---------------- | ----------------- |
-| **Build time** | 30-90 minutes | 10-30 minutes |
-| **Distribution** | ISO file | OCI registry |
-| **Updates** | DNF package updates | Atomic image updates |
-| **Rollback** | Manual snapshot | Built-in (`bootc rollback`) |
-| **Customization** | Blueprint TOML | Containerfile + dnf5 |
-| **Best for** | Physical install media | Atomic Desktop users |
-
-### Package Installation: bootc vs Blueprint
-
-**Traditional blueprint** (ISO):
-
-```toml
-[[packages]]
-name = "nvidia-driver"
-version = "*"
-```
-
-**bootc build.sh** (Container):
-
-```bash
-dnf5 install -y nvidia-driver
-```
-
-The role's `build.sh.j2` template automatically converts your blueprint's packages to `dnf5 install` commands.
-
-### Configuration Variables
-
-```yaml
-# Enable bootc workflow
-osbuild_build_bootc: true
-
-# Container image name (without tag)
-osbuild_bootc_image_name: "quay.io/syncopated/{{ osbuild_blueprint_name }}"
-
-# Container image tag
-osbuild_bootc_image_tag: "latest"
-
-# bootc base image
-osbuild_bootc_base_image: "quay.io/fedora/fedora-bootc:43"
-
-# Build disk image from container (optional)
-osbuild_bootc_build_disk_image: false
-
-# Disk image type (qcow2, iso, raw)
-osbuild_bootc_image_type: "qcow2"
-
-# Root filesystem (btrfs, ext4, xfs)
-osbuild_bootc_rootfs: "btrfs"
-
-# Output directory
-osbuild_bootc_output_dir: "{{ osbuild_output_dir }}/bootc"
-```
-
-### Advanced Example: Custom Silverblue with NVIDIA
-
-```yaml
-- hosts: localhost
-  roles:
-    - role: osbuild
-      vars:
-        # bootc settings
-        osbuild_build_bootc: true
-        osbuild_bootc_base_image: "quay.io/fedora/fedora-silverblue:43"
-        osbuild_bootc_build_disk_image: true
-        osbuild_bootc_image_type: "iso"
-        
-        # Features (reused from verified blueprint)
-        osbuild_blueprint_name: "silverblue-nvidia-custom"
-        osbuild_blueprint_components: [base, gnome-desktop, sway, nvidia, development, containers-virt]
-```
-
-**This creates**:
-
-1. Container image: `quay.io/syncopated/silverblue-nvidia-custom:latest`
-2. Bootable ISO: `/var/tmp/osbuild-images/bootc/bootiso/install.iso`
-
-**Install the ISO**. The installer ISO is self-contained and embeds the bootc container image payload, so the system is fully configured with your container image immediately upon installation without needing any post-install switch command.
-
-### Testing bootc Images
-
-**Test 1: Verify container builds**:
-
-```bash
-podman images | grep my-workstation
-podman run --rm -it quay.io/syncopated/my-workstation:latest bash
-```
-
-**Test 2: Run in VM (QCOW2)**:
-
-```bash
-virt-install \
-    --name bootc-test \
-    --memory 8192 \
-    --vcpus 4 \
-    --disk /var/tmp/osbuild-images/bootc/qcow2/disk.qcow2 \
-    --import \
-    --os-variant fedora43 \
-    --graphics spice
-```
-
-**Test 3: Install from ISO**:
-
-```bash
-# Flash to USB
-sudo dd if=/var/tmp/osbuild-images/bootc/bootiso/install.iso \
-        of=/dev/sdX bs=4M status=progress oflag=sync
-
-# Or boot in VM
-virt-install \
-    --name bootc-installer \
-    --memory 8192 \
-    --vcpus 4 \
-    --disk size=50 \
-    --cdrom /var/tmp/osbuild-images/bootc/bootiso/install.iso \
-    --os-variant fedora43
-```
-
-### Workflow Comparison
-
-**Traditional ISO**:
-
-```
-Blueprint TOML → image-builder-cli → ISO file → Install → DNF updates
-```
-
-**bootc Container**:
-
-```
-Containerfile → Podman build → OCI image → bootc-image-builder → Disk/ISO
-                                    ↓
-                            Push to registry → Deploy via bootc switch
-```
-
----
-
-## Blueprint Customization
-
-### Using Components (Recommended)
-
-`osbuild_blueprint_components` selects component files; the role merges them with the frame into the blueprint (see [Composing a Blueprint from Components](#composing-a-blueprint-from-components)).
-
-**Advantages**:
-
-- Packages live in small reviewable files, one concern per file
-- Each component brings the repositories its packages need
-- `scripts/package_tracker.py` edits them safely
-
-### Using Static Blueprints
-
-For advanced customization, create your own blueprint TOML file:
-
-```bash
-# Create custom blueprint
-cp roles/osbuild/files/fedora/43/x86_64/workstation/fedora-workstation-43-igx.toml \
-   my-custom-blueprint.toml
-
-# Edit as needed
-vi my-custom-blueprint.toml
-```
-
-Then reference it in your playbook:
-
-```yaml
-vars:
-  osbuild_static_blueprint_path: "path/to/my-custom-blueprint.toml"
-```
-
-See [Blueprint Reference](https://osbuild.org/docs/user-guide/blueprint-reference/) for TOML syntax.
-
-## Advanced Configuration
-
-### Multiple Builds in Parallel
-
-Run multiple builders simultaneously:
-
-```yaml
-# inventory
-[builders]
-builder1.example.com
-builder2.example.com
-
-# playbook
-- hosts: builders
-  strategy: free  # Parallel execution
-  roles:
-    - osbuild
-```
-
-### Custom Repository Sources
-
-Repositories reach the build through the URL list the role depsolves
-with, never through per-source TOML files:
-
-- For a package that belongs to a component, add the repository URL to
-  that component's `repo_urls` in
-  `files/<distro>/<major>/<arch>/components/<name>.yml`. Every intent
-  that selects the component depsolves against it.
-- For a repository shared across components or targets, add an entry to
-  the `osbuild_repo` dictionary in `vars/<Distro>.yml` (with `metalink`
-  or `baseurl`) and list its key in `osbuild_sources` in your playbook.
-
-```yaml
-# playbooks/my-playbook.yml
-vars:
-  osbuild_sources:
-    - rpmfusion-free
-    - my-custom-repo
-```
-
-```yaml
-# roles/osbuild/vars/Fedora.yml, osbuild_repo dictionary
-my-custom-repo:
-  baseurl: "https://example.com/repo"
-```
-
-An installed system that should keep using the repository also needs a
-`[[customizations.repositories]]` entry (component fragment or frame),
-which writes the `.repo` file into the image.
-
-### First-Login Splash (yadm dotfiles)
-
-One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first interactive login of each user. The installed system boots to `multi-user.target` — the kickstart `%post` sets it — so the profile hook `/etc/profile.d/syncopated-firstboot.sh` runs the script at the first interactive tty1 console login; a graphical login runs it through the XDG autostart entry instead. It shows a splash, updates the system with `dnf`, sets up language toolchains (rbenv global Ruby, uv-managed Python, pipx, Bun), downloads `yadm` when it is missing, and prints the `yadm clone` and `yadm bootstrap` commands for the dotfiles repository (`https://github.com/b08x/dots.git`). It does not run the clone or bootstrap; the user runs them when ready. The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
-
-`tasks/blueprint.yml` appends the firstboot files to every prepared blueprint, static or composed, inside one `blockinfile` block (`# BEGIN/END syncopated-firstboot`). The blueprints in `files/` and `templates/blueprint-components.toml.j2` do not contain copies. Edit only `files/firstboot/`; the one exception is `/etc/syncopated-user.conf`, which is rendered from the Jinja2 template `templates/syncopated-user.conf.j2` (see [Firstboot Environment Scripts](#firstboot-environment-scripts)).
-
-| Installed path | Mode | Purpose |
+| Variable | Default | Description |
 |---|---|---|
-| `/usr/local/bin/syncopated-firstboot` | 0755 | Splash, system update, toolchain setup, reboot offer, tool report, printed yadm commands |
-| `/usr/local/bin/syncopated-firstboot-launcher` | 0755 | Opens a terminal running the script unless the user's marker exists |
-| `/etc/xdg/autostart/syncopated-firstboot.desktop` | 0644 | Starts the launcher at graphical login |
-| `/etc/profile.d/syncopated-firstboot.sh` | 0644 | Runs the splash on interactive tty1 logins when the user's marker is missing; sources `/etc/profile.d/syncopated-path.sh` first, because `/etc/profile.d` collates `syncopated-firstboot.sh` before `syncopated-path.sh` |
-| `/usr/local/bin/syncopated-toolchains` | 0755 | Sets up rbenv global Ruby, uv-managed Python, pipx and Bun |
-| `/etc/profile.d/syncopated-path.sh` | 0644 | Deterministic 7-entry PATH (no Linuxbrew, oneAPI, or ad-hoc paths); re-applies rbenv shims, because `/etc/profile.d` collates `rbenv.sh` before this script |
-| `/etc/profile.d/rbenv.sh` | 0644 | Initializes rbenv shims for all login shells |
-| `/etc/syncopated-user.conf` | 0644 | Sets `WORKSTATION_USER` for deterministic `local.yml` user resolution |
+| `osbuild_distro` | `fedora-43` | Target distribution as `image-builder list` names it (`rocky-10.2`, not `rocky-10`) |
+| `osbuild_arch` | `x86_64` | Target architecture |
+| `osbuild_image_type` | `minimal-installer` on a Fedora build host, else `image-installer` | image-builder image type (`image-installer`, `qcow2`, `container`, `generic-vagrant-libvirt`, `generic-vagrant-virtualbox`, …) |
+| `osbuild_blueprint_name` | `custom` | Names the prepared `<name>.toml` and `build-<name>.sh`. Give every variant its own name, or variants overwrite each other's files |
+| `osbuild_output_dir` | `/var/tmp/osbuild-images` | Where the blueprint, build script and image go |
+| `osbuild_output_filename` | `<blueprint>-<distro>.iso` | Final image name. Use `.tar` for container types, `.box` for Vagrant box types |
+| `osbuild_container_tag` | `localhost/<blueprint>:latest` | Container types only: tag the build script applies after `podman load` |
 
-The script runs these steps in order:
+### Build mode
 
-1. Waits up to 30 s for the network, then runs `sudo dnf -y upgrade --refresh` in the terminal. A failed update is reported and setup continues; without `dnf` the step is skipped.
-2. Sets up language toolchains by running `/usr/local/bin/syncopated-toolchains`. This installs rbenv global Ruby (4.0.4 by default), uv-managed Python (3.14 by default) with a `python3` symlink in `~/.local/bin`, pipx, and Bun (via `bun.sh`). The step is skipped when `syncopated-toolchains` is not in the image. A failing sub-step makes `syncopated-toolchains` exit non-zero, so the step is marked ✗ (failed); errors are reported but do not stop setup. `ensure_user_path` in both scripts re-adds `~/.local/bin`, `~/.cargo/bin`, `~/go/bin`, `~/.bun/bin`, and the rbenv shims at runtime, so installed tools are usable mid-firstboot without a fresh login.
-3. If `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args` were both set at build time, runs `sudo ansible-pull -U <repo> <args>` right after the update (see [ansible-pull](#ansible-pull)). A failure is reported and setup continues.
-4. If the update installed anything (dnf did not print `Nothing to do.`), offers **Reboot now** or **Continue setup**. **Reboot now** runs `sudo systemctl reboot` and writes no marker, so the splash opens again at the next login; there the update finds nothing to do, no reboot is offered, and setup continues.
-5. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. The installed system initially boots into `multi-user.target` — the kickstart `%post` sets it — so this step raises the default at the end of setup. Apart from the package update, the optional reboot, and the end-of-run switch prompt (step 9), these are the only system changes. The script does not set DNF repo priorities or install flatpaks.
-6. Prints a ready/missing report for `git yadm gum ansible podman zsh flatpak nvidia-smi ruby uv rbenv bun`. Missing tools do not change the exit status.
-7. Prints the dotfiles commands, unstyled and indented by two spaces, without running them:
+By default the role builds nothing. It prepares `<osbuild_output_dir>/<blueprint>.toml` and writes `<osbuild_output_dir>/build-<blueprint>.sh` next to it. That script runs the same `image-builder build` command (distro, arch, `--extra-repo` list) the role would run, then copies the newest image to `osbuild_output_filename`. Run it on the build host with `bash`.
 
-   ```bash
-   yadm clone --no-bootstrap https://github.com/b08x/dots.git
-   yadm bootstrap
-   ```
+| Variable | Default | Description |
+|---|---|---|
+| `osbuild_only_generate` | `true` | `true`: write blueprint + build script only. `false`: run image-builder in the play |
+| `osbuild_build_bootc` | `false` | Take the bootc path instead (see [bootc](#bootc-only)); wins over `osbuild_only_generate` |
 
-   When `yadm` is not on `PATH`, the script downloads it to `~/.local/bin/yadm` (`curl -fsSL`, mode 0755) before printing the commands. If the download fails, the equivalent `mkdir -p ~/.local/bin && curl … && chmod 0755 …` line is printed instead. `SYNCOPATED_DOTFILES_URL` and `SYNCOPATED_YADM_URL` change the clone and download URLs.
-8. Writes the marker.
-9. When a display manager is installed, asks **Default boot target is now graphical.target. Switch to graphical desktop now?** — **Start graphical desktop** runs `sudo systemctl isolate graphical.target`; **Stay in console** keeps the text session. Without a display manager the prompt is skipped.
+Passed as `-e` extra vars, both arrive as strings that outrank the role's
+`set_fact` normalization — `-e osbuild_only_generate=false` is the truthy
+string `"false"` until the role casts it with `| bool` at each use site
+(`roles/osbuild/tasks/select_build_mode.yml`).
 
-Without `gum`, the script uses plain-text prompts and output. The launcher sets `SYNCOPATED_PAUSE_ON_EXIT=1`, so the window waits for Enter and the printed commands stay on screen.
+These apply only with `osbuild_only_generate: false`:
 
-**Splash.** The script first clears the terminal and draws the Syncopated logo as ASCII art, centered and revealed row by row. The mark is violet and the wordmark is ember. It then waits at a pulsing `press enter to begin` prompt. Colors are 24-bit when `COLORTERM` is `truecolor` or `24bit`, and 256-color otherwise. A terminal narrower than the art shows only the mark. When stdin or stdout is not a terminal, the script prints the art uncolored and continues without waiting. `SYNCOPATED_NO_ANIM=1` removes the row-by-row delay. The same palette colors `gum` prompts and borders. Any `GUM_CHOOSE_*` variable already set in the environment overrides it.
+| Variable | Default | Description |
+|---|---|---|
+| `osbuild_progress_interval` | `30` | Seconds between `async_status` retries while the play waits for the build (clamped to at least 1 second and at most `osbuild_build_timeout`, `tasks/build.yml`) |
+| `osbuild_build_timeout` | `14400` | Seconds before the in-play build is abandoned; also the async job window and the basis of the wait task's retry count (`osbuild_build_timeout // poll delay + 10`) |
+| `osbuild_build_retries` | `1` | Extra attempts after a failed build (60 s pause before each) |
+| `osbuild_verbose` | `false` | Print the image-builder command before running it |
+| `osbuild_keep_logs` | `true` | Write image-builder stdout/stderr to `osbuild_log_dir` on failure |
+| `osbuild_log_dir` | `/var/tmp/osbuild-logs` | Failure log directory |
 
-**Marker.** `~/.local/state/syncopated/firstboot.done` (or `$XDG_STATE_HOME/syncopated/firstboot.done`). The script writes it after printing the yadm commands. While it exists, neither the XDG launcher nor the tty1 profile hook does anything at login, for that user only. **Reboot now** leaves no marker, so the splash opens again at the next login.
+This table is the canonical reference for the wait-tuning variables,
+including the clamping rules; the root README's
+[Build Progress](../../README.md#build-progress) section carries an
+operator-facing copy.
 
-**Rerun.** Run `syncopated-firstboot` from any terminal to print the yadm commands again. The marker does not block a manual run. To restore the login splash, delete the marker.
+### Blueprint
 
-**ansible-pull.** Set both variables in the playbook (a string `osbuild_ansible_pull_args` is split on whitespace):
+The blueprint comes from one of two places:
+
+- **Components** (`osbuild_blueprint_components`): the role merges component files with a static frame into one blueprint. The component files in `files/<distro>/<major>/<arch>/components/` are the only package data. See [Composing a Blueprint from Components](#composing-a-blueprint-from-components).
+- **Static file** (`osbuild_static_blueprint_path`): copied as is when `osbuild_blueprint_components` is empty. Package and locale variables below do not apply. bootc builds always need components.
+
+| Variable | Default | Applies to | Description |
+|---|---|---|---|
+| `osbuild_blueprint_components` | `[]` | components, bootc | Component files to merge, in order. The only variable that selects packages |
+| `osbuild_components_dir` | `<distro>/<ver>/<arch>/components` | components | Directory of component files, relative to the role's `files/`. Follows `osbuild_distro` |
+| `osbuild_blueprint_frame_path` | `<distro>/<ver>/<arch>/frames/workstation.toml` | components | Static, non-composable part of the blueprint. `frames/container.toml` serves the CUDA container |
+| `osbuild_static_blueprint_path` | `""` | static | Blueprint to copy, relative to the role's `files/` |
+| `osbuild_target_distribution` | from `osbuild_distro` | components, bootc | Picks the component directory: `fedora-*` → `fedora/`, `rocky-*` → `rocky/`, `almalinux-*` → `almalinux/`; otherwise the build host's distribution |
+| `osbuild_extra_packages` | `[]` | components | Packages added on top of the components |
+| `osbuild_package_pins` | `{}` | components | `{package: version}`; unpinned packages get `*` |
+| `osbuild_blueprint_version` | `1.0.0` | components, bootc | Blueprint / image version label |
+| `osbuild_blueprint_description` | `Custom Workstation` | components | Blueprint description |
+| `osbuild_timezone` | `America/New_York` | installer | Also rendered into the kickstart |
+| `osbuild_locale` | `en_US.UTF-8` | installer | Also rendered into the kickstart |
+| `osbuild_keyboard` | `us` | installer | Also rendered into the kickstart |
+| `osbuild_flathub_enabled` | `true` | both | Ship the Flathub system remote (see [Flathub Remote](#flathub-remote)) |
+
+### Installer
+
+ISO image types only. Details in [Installer Kickstart](#installer-kickstart) and [First-Login Splash](#first-login-splash-yadm-dotfiles). An intent (`playbooks/build.yml`, `tasks/intent.yml`) sets the first block; the sizing variables are role defaults an intent never changes.
+
+| Variable | Intent field | Default | Description |
+|---|---|---|---|
+| `osbuild_users` | `users` | `[]` | Users the kickstart creates: `name`, `gecos`, optional `groups`, `uid`, `ssh_pubkey`. Required with the kickstart |
+| `osbuild_disk_size_gib` | `disk.size_gib` | `0` | Declared target disk size; volume sizes are computed from it. Required with the kickstart |
+| `osbuild_disk_encrypt` | `disk.encrypt` | `false` | LUKS on the physical volume; the installer asks for the passphrase |
+| `osbuild_disk_tmp` | `disk.tmp` | `tmpfs` | `/tmp` in the compliant layout: `tmpfs` (fstab line) or `lv` (8 GiB volume) |
+| `osbuild_disk_serial` | `disk.serial` | `""` | Abort unless the selected disk has this serial |
+| `osbuild_hardening` | `hardening` | `none` | `none` → simple layout; a profile → compliant layout + audit policy |
+| `osbuild_remote_logging` | `remote_logging` | `{enabled: false}` | See [OpenSCAP Profiles](#openscap-profiles) |
+| `osbuild_locale`, `osbuild_keyboard`, `osbuild_timezone` | `locale.*` | `en_US.UTF-8`, `us`, `America/New_York` | Kickstart `lang`, `keyboard`, `timezone` |
+| `osbuild_kickstart_mode` | `kickstart_mode` | `text` | Installer display mode: `text` (default), `cmdline` (fully non-interactive), or `graphical` (auto-selected when users or disk layout are omitted) |
+
+| Variable | Default | Description |
+|---|---|---|
+| `osbuild_kickstart_enabled` | `true` | Embed the installer kickstart in the blueprint |
+| `osbuild_kickstart_countdown` | `30` | Seconds the target disk is shown before partitioning; any key aborts |
+| `osbuild_kickstart_sudoers` | `false` | Ship `/etc/sudoers.d/90-wheel-nopasswd` (passwordless sudo for `wheel`). Off by default; the CIS and PCI-DSS profiles flag it |
+| `osbuild_firstboot_enabled` | `true` | First-login yadm dotfiles splash (desktop images) |
+| `osbuild_kickstart_file` | `kickstart/syncopated.ks.j2` | Kickstart template under `templates/`; set only to use your own template |
+| `osbuild_output_owner` | connecting user (`playbooks/build.yml`) | Owner of the generated files |
+| `osbuild_output_mode` | `0644` (`0600` with remote logging) | Mode of the blueprint, build script and image; the credentials file is always 0600. The build process itself resets the umask to `0022` (`templates/image-builder-build.sh.j2`, `library/osbuild_image_build`), so a hardened login shell (CIS umask `027`) cannot leak `0640` modes into the installer rootfs — `/etc/machine-id` must stay world-readable (`0644`) for dbus-broker to start |
+| `osbuild_controller_python` | `ansible_playbook_python` | Must import `passlib` (checked before anything else) |
+| `osbuild_audit_policy`, `osbuild_audit_warn_free_percent`, `osbuild_audit_admin_free_percent` | see defaults | Per-profile auditd cap and audit volume; warning (25) and rotation (10) thresholds |
+
+Volume sizing (see [Layout](#layout)): `osbuild_kickstart_reserve_max_gib` (`64`, both layouts) and
+
+| Simple layout (`hardening: none`) | Default | Description |
+|---|---|---|
+| `osbuild_kickstart_reserve_percent` | `8` | Share of the usable space left unassigned in `vg00` for growing volumes later |
+| `osbuild_kickstart_root_min_gib` / `_root_max_gib` / `_root_weight` | `20` / `64` / `1` | `/` minimum, maximum and share of the shared space |
+| `osbuild_kickstart_usr_min_gib` / `_usr_max_gib` / `_usr_weight` | `30` / `110` / `3` | `/usr` |
+| `osbuild_kickstart_var_min_gib` / `_var_max_gib` / `_var_weight` | `30` / `110` / `3` | `/var` |
+| `osbuild_kickstart_home_min_gib` / `_home_weight` | `20` / `5` | `/home` has no maximum; it is dropped (a directory on `/`) when the minimums do not fit with it |
+
+| Compliant layout (any hardening profile) | Default | Description |
+|---|---|---|
+| `osbuild_kickstart_compliant_root_gib` / `_usr_gib` | `35` / `60` | `/`, `/usr` |
+| `osbuild_kickstart_compliant_tmp_gib` | `8` | `/tmp` (volume or tmpfs limit) |
+| `osbuild_kickstart_compliant_var_tmp_gib` / `_var_log_gib` | `8` / `10` | `/var/tmp`, `/var/log` |
+| `osbuild_kickstart_compliant_var_min_gib` / `_var_max_gib` / `_var_weight` | `40` / `185` / `2` | `/var` minimum, maximum and share |
+| `osbuild_kickstart_compliant_home_min_gib` / `_home_weight` | `10` / `5` | `/home` minimum and share; no maximum |
+| `osbuild_kickstart_compliant_reserve_percent` | `8` | Share of the usable space left unassigned in `vg00` |
+
+`/var/log/audit` comes from `osbuild_audit_policy` (4 GiB CIS/PCI-DSS, 10 GiB HIPAA). Selecting a component in `osbuild_kickstart_cuda_components` (`nvidia`, `cuda-container`) raises `/usr` to `osbuild_kickstart_cuda_usr_gib` (80) in both layouts.
+
+### Build host variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `osbuild_host_packages` | per distribution | Packages installed on the build host (image-builder, osbuild, …) |
+| `osbuild_work_dir` | `/var/lib/osbuild-composer` | Free space is checked on its parent filesystem |
+| `osbuild_min_disk_space` | `50` | GB that must be free there, or the play fails |
+| `osbuild_gpgkey_cache_dir` | `<work_dir>/gpgkeys` | Cache for repository GPG keys |
+
+### bootc only
+
+Used only with `osbuild_build_bootc: true`. ISO installers create no user at build time (Anaconda asks for one), so the user variables apply here only.
+
+| Variable | Default | Description |
+|---|---|---|
+| `osbuild_bootc_base_image` | `quay.io/fedora/fedora-bootc:43` | Base image for the Containerfile |
+| `osbuild_bootc_image_name` / `osbuild_bootc_image_tag` | `quay.io/syncopated/<blueprint>` / `latest` | Resulting image |
+| `osbuild_bootc_workspace` | `/tmp/bootc-workspace` | Containerfile build context |
+| `osbuild_bootc_build_disk_image` | `false` | Also build a disk image from the container |
+| `osbuild_bootc_image_type` | `qcow2` | Disk image type (`qcow2`, `iso`, `raw`) |
+| `osbuild_bootc_rootfs` | `btrfs` | Root filesystem of the disk image |
+| `osbuild_bootc_output_dir` | `<output_dir>/bootc` | Disk image output |
+| `osbuild_bootc_build_timeout` | `7200` | Seconds |
+| `osbuild_bootc_enable_podman_socket` | `true` | Enable the podman socket on the build host |
+| `osbuild_user_name`, `osbuild_user_description`, `osbuild_user_password`, `osbuild_user_groups`, `osbuild_user_ssh_key` | `osadmin`, …, a hash, `[wheel, libvirt]`, empty | User created in the image (change the password hash) |
+| `osbuild_hostname` | `workstation` | Image hostname |
+| `osbuild_include_fstab`, `osbuild_kernel_cmdline_snippets` | `false`, `[]` | Build-time options for `files/bootc/build.yml` |
+
+## Build Mechanics
+
+### Composing a Blueprint from Components
+
+A component is a YAML file in `files/<distro>/<ver>/<arch>/components/<name>.yml`:
 
 ```yaml
-osbuild_ansible_pull_repo: https://github.com/example/pull.git
-osbuild_ansible_pull_args: ["-C", "main", "-i", "localhost,", "local.yml"]
+label: "NVIDIA proprietary driver, CUDA toolkit and container toolkit"
+repo_urls:                 # become --extra-repo
+  - "https://developer.download.nvidia.com/compute/cuda/repos/rhel10/x86_64"
+services: ["nvidia-cdi-refresh", "nvidia-persistenced"]
+kernel_args: ["rd.driver.blacklist=nouveau", "nvidia-drm.modeset=1"]
+fragment: nvidia.toml      # optional; [[customizations.files]] / [[customizations.repositories]] appended as is
+flatpaks: []               # optional; bootc builds install these from Flathub
+bootc_repos: []            # optional; shell snippets that add repos in bootc builds
+copr_repos: []             # optional; COPR repos enabled in bootc builds
+packages:                  # "@name" is a comps group
+  - "nvidia-driver"
+  - "cuda-toolkit"
 ```
 
-`tasks/blueprint.yml` then appends `/etc/syncopated-ansible-pull.conf` (a sourced shell file with `ANSIBLE_PULL_REPO` and the array `ANSIBLE_PULL_ARGS`) to the blueprint. If either variable is empty, no file is written and the splash has no `ansible_pull` step. The image needs `ansible-core` and `git`; without `ansible-pull` the step is skipped with a warning. The step runs on every login until the marker exists, so the pulled playbook must be idempotent.
+`packages`, `services` and `kernel_args` are merged across the selected components and de-duplicated; the composed blueprint exists in no file on disk — it is the merge of the selected components and the frame, written out only when the role renders it. `osbuild_extra_packages` and `osbuild_package_pins` still apply. `templates/blueprint-components.toml.j2` renders the result after the blueprint header and `[customizations] hostname = osbuild_hostname`, followed by the frame and each fragment. Because `repo_urls` flow into `--extra-repo`, dropping a component drops its repositories. A fragment may contain only array-of-tables (`[[...]]`) entries: the role renders `[customizations.kernel]` and `[customizations.services]` itself.
 
-**Disable.** Set `osbuild_firstboot_enabled: false` to prepare blueprints without these files.
+Five targets ship component files and a `frames/workstation.toml`: `rocky/10`, `rocky/9`, `almalinux/10`, `fedora/43` and `fedora/44` (all `x86_64`):
 
-**Tests.**
+| Target | Shared components | Additions |
+|---|---|---|
+| `rocky/10` | `base`, `anaconda`, `gnome-desktop`, `fonts`, `audio`, `multimedia`, `google-chrome`, `vscode`, `intel-graphics`, `development`, `containers-virt`, `cockpit`, `nvidia` | `gui-toolkit`, `intel-oneapi`, `syncopated` (the b08x/syncopated COPR), `openscap-cis-l2-workstation`, `openscap-hipaa`, `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)), `cuda-container` for `frames/container.toml` |
+| `rocky/9` | the same shared names | — |
+| `almalinux/10` | the same shared names | `gui-toolkit`, `syncopated` (the b08x/syncopated COPR), `openscap-cis-l2-workstation`, `openscap-hipaa`, `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)) |
+| `fedora/43` | the same shared names | `sway`, `cosmic-desktop` |
+| `fedora/44` | the same shared names | `gui-toolkit`, `toolchain-runtimes`, `syncopated`, `sway`, `cosmic-desktop` |
+
+The schema is documented in `defaults/main.yml`, and `tests/validate_schema.py` checks every component file.
+
+Edit component packages with `scripts/package_tracker.py`:
 
 ```bash
-shellcheck -x roles/osbuild/files/firstboot/syncopated-firstboot{,-launcher} roles/osbuild/files/firstboot/syncopated-toolchains roles/osbuild/files/firstboot/syncopated-path.sh roles/osbuild/files/firstboot/rbenv.sh roles/osbuild/files/firstboot/syncopated-firstboot.sh
-bats roles/osbuild/tests/firstboot/                                  # stubbed yadm/gum/sudo/systemctl/dnf; asserts yadm and git are never run; curl runs only to download a missing yadm
-ansible-playbook roles/osbuild/tests/validate_firstboot_injection.yml  # all blueprints, run twice
+python3 scripts/package_tracker.py list --target rocky/10/x86_64
+python3 scripts/package_tracker.py search nvtop
+python3 scripts/package_tracker.py add --target rocky/10/x86_64 base htop --verify
+python3 scripts/package_tracker.py remove --target rocky/10/x86_64 base htop
+python3 scripts/package_tracker.py tui
 ```
 
-### Firstboot Environment Scripts
+`add` appends to the component's `packages:` list and keeps comments and order. A package that another component of the same target already has is refused unless `--force` is given. `remove` refuses to empty a component.
 
-Four additional scripts ship alongside the firstboot splash to provide a deterministic environment on the installed workstation. They are injected by `tasks/blueprint.yml` inside the same `blockinfile` block.
+### OpenSCAP Profiles
 
-**`/etc/profile.d/syncopated-path.sh`** — Sets a deterministic 7-entry `PATH` sourced by `/etc/profile`:
+Rocky 10 and AlmaLinux 10 ship one component per OpenSCAP profile. Each one adds the profile's packages, services and `audit=1 audit_backlog_limit=8192` kernel arguments, and a fragment with `[customizations.openscap]` (profile ID and the target's datastream: `ssg-rhel10-ds.xml` on Rocky 10, `ssg-almalinux10-ds.xml` on AlmaLinux 10). image-builder then runs the profile's remediation against the installed-OS tree at build time (`org.osbuild.oscap.remediation` in the `os` pipeline) and adds `scap-security-guide` and `openscap-scanner` itself.
 
-```
-$HOME/.local/bin : $HOME/.cargo/bin : $HOME/go/bin : $HOME/.bun/bin : /usr/local/bin : /usr/bin : /bin
-```
+| `osbuild_hardening` (intent `hardening`) | Component | Profile | `/var/log/audit` | auditd cap |
+|---|---|---|---|---|
+| `cis-l2-workstation` | `openscap-cis-l2-workstation` | CIS Red Hat Enterprise Linux 10 Benchmark, Level 2 - Workstation | 4 GiB | 32 MB × 16 = 512 MB |
+| `pci-dss` | `openscap-pci-dss` | PCI-DSS v4.0.1 | 4 GiB | 32 MB × 16 = 512 MB |
+| `hipaa` | `openscap-hipaa` | HIPAA | 10 GiB | 64 MB × 32 = 2 GiB |
 
-Linuxbrew (`/home/linuxbrew/.linuxbrew`), Intel oneAPI (`/opt/intel/oneapi`), environment-modules, and ad-hoc user paths (`~/Tools/bin`, `~/Workspace/bin`) are explicitly excluded. `~/.local/bin` is first so uv-managed tools, pipx, and user pip installs take precedence over system packages. Because `/etc/profile.d` collates `rbenv.sh` before this script, the PATH assignment would drop the rbenv shims directory, so the script re-applies the shims after setting the PATH. A build-time assertion in `tasks/blueprint.yml` verifies the PATH assignment is safe and deterministic.
+An intent sets `hardening`; the role adds the component (`tasks/intent.yml`) and asserts that exactly that `openscap-*` component is selected (`tasks/hardening.yml`), because image-builder accepts one profile per blueprint.
 
-**`/etc/profile.d/rbenv.sh`** — Initializes rbenv shims for all login shells. Sets `RBENV_ROOT` to `~/.rbenv` and runs `rbenv init -` when rbenv is available.
+**Workstation tailoring.** A standalone workstation has no central log collector and must never stop because its audit volume filled. The stock profiles demand `max_log_file_action = keep_logs`, a small `max_log_file`, and `single`/`halt`/`suspend`/`email` for the space and disk actions. Each `openscap-*` component lists, in `openscap_unselected`, the rules that check those settings; `tasks/hardening.yml` writes them, with the SSG variable values of `osbuild_openscap_variables`, as a JSON tailoring file (`templates/openscap-tailoring.json.j2`, injected at `osbuild_openscap_tailoring_json`, `/etc/syncopated/openscap-tailoring.json`); the blueprint references it in `[customizations.openscap.json_tailoring]`, image-builder runs `autotailor --json-tailoring` (`org.osbuild.oscap.autotailor`) on it and remediates with the tailored profile `<profile>_syncopated`. The blueprint format's `[customizations.openscap.tailoring]` takes only selected/unselected rules, not variables, so the JSON form is used for every hardened build. `tasks/hardening.yml` then ships the workstation `/etc/audit/auditd.conf` (`templates/auditd.conf.j2`):
 
-**`/usr/local/bin/syncopated-toolchains`** — Sets up language toolchains at first login. Runs as the logged-in user (refuses root). Idempotent: every step checks before acting.
+- `max_log_file_action = rotate` with the cap above; `admin_space_left_action = rotate` (at 10 % free), `disk_full_action = rotate`, `disk_error_action = syslog`. Nothing halts, suspends or drops to single-user mode.
+- `space_left = 25%` with `space_left_action = exec /usr/local/sbin/syncopated-audit-warn`.
+- CIS and PCI-DSS also unselect the per-syscall `audit_rules_dac_modification_*` and `audit_rules_file_deletion_events_*` rules, which fire on every file save, chmod and rename of a desktop session. CIS also unselects `audit_rules_unsuccessful_file_modification_*`, which log every `open()` that fails with EACCES/EPERM, including htop's reads of `/proc/<pid>/io` at each refresh (PCI-DSS does not select them). HIPAA keeps every audit rule of the stock profile (including its `-f 2` failure mode).
 
-- **Ruby**: Installs Ruby 4.0.4 via `rbenv install` (requires `gcc`, `make`, and the C build headers shipped by the `toolchain-runtimes` component), sets it as `rbenv global`, and configures `~/.gemrc` with `--user-install`. `RUBY_BUILD_CURL_OPTS` retries transient download failures (`--retry 5`); a failed install prints an error and makes the script exit non-zero.
-- **Python**: Installs Python 3.14 via `uv python install --managed-python`, symlinks `~/.local/bin/python3` to the uv-managed binary (not `/usr/bin/python3`), and installs `pipx` via `uv tool install`.
-- **Bun**: Installs Bun via `bun.sh` (not in Fedora DNF repos), retrying up to three times on download failure. Lands in `~/.bun/bin`, already on `PATH`.
+**Password length.** The intent's `password_min_length` sets `var_password_pam_minlen` (pam_pwquality `minlen`) in the tailoring; remediation writes that value and the tailored scan checks it. Without it the profile's value applies: 14 for CIS, 12 for PCI-DSS. HIPAA does not select the rule, so the role refuses `password_min_length` with `hipaa` or `none`.
 
-The script is called by `syncopated-firstboot` as the `toolchains` step. It exits non-zero when any sub-step fails, so the splash marks that step ✗ (failed). Environment overrides: `SYNCOPATED_RUBY_VERSION`, `SYNCOPATED_UV_PYTHON_VERSION`, `SYNCOPATED_SKIP_RBENV_INSTALL`. A build-time assertion verifies `syncopated-firstboot` calls `syncopated-toolchains` when the script is injected.
+No setting is overridden in `%post`: a scan with the tailored profile lists the deviations as *not selected*, not as failed.
 
-**`/etc/syncopated-user.conf`** — Sets `WORKSTATION_USER` to the first installer user's name. This file is the one firstboot artifact that is not a static copy from `files/firstboot/`: `templates/firstboot-files.toml.j2` renders `templates/syncopated-user.conf.j2` — whose single data line is `WORKSTATION_USER={{ osbuild_users[0].name }}` — into the blueprint's `[[customizations.files]]` block whenever the intent defines at least one user, so the value is baked in from the intent itself; edit the intent, not the template. `local.yml` reads this file to resolve `workstation_user` without `lookup('env', 'USER')`, making non-interactive `ansible-pull` runs deterministic, and `tasks/intent.yml` asserts the first user has `uid: 1000`.
+**Low-space warning.** `syncopated-audit-warn` (run by auditd at `space_left`, and at boot and hourly by `syncopated-audit-check.timer`) below `osbuild_audit_warn_free_percent` (25) free: logs a warning-priority journal entry (`journalctl -t syncopated-audit`), writes `/etc/motd.d/90-syncopated-audit` and the Cockpit login banner (`/etc/cockpit/issue.cockpit`, wired up in `/etc/cockpit/cockpit.conf` when `cockpit` is selected), and shows logged-in `wheel` users a GNOME critical notification. `/etc/xdg/autostart/syncopated-audit-notify.desktop` repeats the notification at every login while the condition holds. Above the threshold the files are removed again.
 
-A build-time assertion in `tasks/components.yml` rejects any component that includes Linuxbrew or Homebrew packages (`linuxbrew`, `homebrew`, `brew-cask`); the image uses DNF only.
+**Scans.** `sudo syncopated-scan` evaluates the host against the stock profile and the tailored one (`/usr/share/xml/osbuild-openscap-data/tailoring.xml` or `/oscap_data/tailoring.xml` from image-builder; rebuilt with `autotailor --json-tailoring` from the injected JSON file named in `/etc/sysconfig/syncopated-scan` if neither exists) and writes `stock-` and `tailored-` `arf.xml`/`report.html`, the tailoring and a `summary.txt` to `/var/lib/syncopated/scans/<timestamp>/` (mode 0700).
 
-### Flathub Remote
+**Remote logging** (`osbuild_remote_logging`, intent `remote_logging`). Off: `systemd-journal-upload` stays disabled (when its package is in the image) and CIS's `service_systemd-journal-upload_enabled` rule is unselected. On (`enabled: true`, `url`, `ca_cert`, `client_cert`, `client_key` as PEM text or controller paths): `systemd-journal-remote` is installed, `systemd-journal-upload` and `systemd-journald-audit.socket` are enabled, `/etc/systemd/journal-upload.conf.d/50-syncopated.conf` points at the URL, and a unit drop-in passes the keys from `/etc/pki/syncopated/journal-upload/` (mode 0600) as credentials and restarts the uploader every 30 s without a start limit. An unreachable log host only produces log lines; journald keeps every entry locally.
 
-With `osbuild_flathub_enabled: true` (default), `tasks/blueprint.yml` appends `files/flatpak/flathub.flatpakrepo` to every prepared blueprint as `/etc/flatpak/remotes.d/flathub.flatpakrepo` (`# BEGIN/END syncopated-flathub`). flatpak imports every `*.flatpakrepo` in that directory as a system remote (`man flatpak`), so the installed system has the `flathub` remote without network access during installation; it is the image-time equivalent of:
+The component files record the `oscap xccdf generate fix` command they came from, and `goals/standalone-workstation-hardening/baseline/` keeps the generated blueprints. Known gaps after remediation: `sudo_remove_nopasswd` fails when `osbuild_kickstart_sudoers` is `true`, and the CIS rules for GNOME, USB and Bluetooth can change desktop behaviour. The kickstart `%post` unmasks and enables `cockpit.socket`, because the CIS remediation can mask it; `9090/tcp` is open in the workstation frame.
 
-```yaml
-- community.general.flatpak_remote:
-    name: flathub
-    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
-    method: system
-```
+### Repositories
 
-- The `flatpak` package must be in the image. Every static blueprint lists `gnome-software`, which requires it. The block cannot add `[[packages]]` because the static blueprints define `packages` as an inline array.
-- On Fedora the file overrides the filtered Flathub from `fedora-flathub-remote` (`/usr/share/flatpak/remotes.d/flathub.flatpakrepo`): files in `/etc` take precedence.
-- The file embeds Flathub's signing key (fingerprint `6E5C05D979C76DAF93C081354184DD4D907A7CAE`, expires 2027-06-14). Refresh it when Flathub rotates the key:
+image-builder resolves packages only from the target distribution's base repositories and the `--extra-repo` URLs. The role builds that list from two inputs:
 
-  ```bash
-  curl -fsSL https://dl.flathub.org/repo/flathub.flatpakrepo -o roles/osbuild/files/flatpak/flathub.flatpakrepo
-  ```
+| Variable | Default | Description |
+|---|---|---|
+| `osbuild_sources` | build host's common list, `[]` across families | Repository *names*, looked up in `vars/<build host distribution>.yml` (`osbuild_repo:`). Names missing there are skipped silently |
+| `osbuild_distro_sources_fedora` / `osbuild_distro_sources_el` | RPM Fusion, VS Code, Chrome, COPR `b08x/syncopated` (Fedora and EL 10), … | The common lists `osbuild_sources` starts from |
+| `osbuild_extra_repo_urls` | `[]` | Repository *URLs* passed through unchanged. The `repo_urls` of each selected component are added |
 
-- Check on an installed system: `flatpak remotes --system` lists `flathub`.
-- The bootc path does not use this block; its build script runs `flatpak remote-add` itself.
+The names are resolved against the **build host's** distribution, not the target's. The default empties `osbuild_sources` when the target family (Fedora vs EL) differs from the build host's, and intents always empty it: the `repo_urls` of the selected components then supply the target's repositories. A blueprint's `[[customizations.repositories]]` only writes `.repo` files into the image; it does not feed package resolution.
 
 ### Installer Kickstart
 
@@ -1183,59 +756,487 @@ ansible-playbook roles/osbuild/tests/validate_kickstart_injection.yml \
 SYNCOPATED_VM_ISO=<iso> python3 -m pytest tests/test_vm_install.py -s   # unattended install in QEMU/KVM
 ```
 
-## Troubleshooting
+### First-Login Splash (yadm dotfiles)
 
-### Build Fails with Dependency Errors
+One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first interactive login of each user. The installed system boots to `multi-user.target` — the kickstart `%post` sets it — so the profile hook `/etc/profile.d/syncopated-firstboot.sh` runs the script at the first interactive tty1 console login; a graphical login runs it through the XDG autostart entry instead. It shows a splash, updates the system with `dnf`, sets up language toolchains (rbenv global Ruby, uv-managed Python, pipx, Bun), downloads `yadm` when it is missing, and prints the `yadm clone` and `yadm bootstrap` commands for the dotfiles repository (`https://github.com/b08x/dots.git`). It does not run the clone or bootstrap; the user runs them when ready. The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
 
-**Symptom**: Build fails with package resolution errors.
+`tasks/blueprint.yml` appends the firstboot files to every prepared blueprint, static or composed, inside one `blockinfile` block (`# BEGIN/END syncopated-firstboot`). The blueprints in `files/` and `templates/blueprint-components.toml.j2` do not contain copies. Edit only `files/firstboot/`; the one exception is `/etc/syncopated-user.conf`, which is rendered from the Jinja2 template `templates/syncopated-user.conf.j2` (see [Firstboot Environment Scripts](#firstboot-environment-scripts)).
 
-**Solutions**:
+| Installed path | Mode | Purpose |
+|---|---|---|
+| `/usr/local/bin/syncopated-firstboot` | 0755 | Splash, system update, toolchain setup, reboot offer, tool report, printed yadm commands |
+| `/usr/local/bin/syncopated-firstboot-launcher` | 0755 | Opens a terminal running the script unless the user's marker exists |
+| `/etc/xdg/autostart/syncopated-firstboot.desktop` | 0644 | Starts the launcher at graphical login |
+| `/etc/profile.d/syncopated-firstboot.sh` | 0644 | Runs the splash on interactive tty1 logins when the user's marker is missing; sources `/etc/profile.d/syncopated-path.sh` first, because `/etc/profile.d` collates `syncopated-firstboot.sh` before `syncopated-path.sh` |
+| `/usr/local/bin/syncopated-toolchains` | 0755 | Sets up rbenv global Ruby, uv-managed Python, pipx and Bun |
+| `/etc/profile.d/syncopated-path.sh` | 0644 | Deterministic 7-entry PATH (no Linuxbrew, oneAPI, or ad-hoc paths); re-applies rbenv shims, because `/etc/profile.d` collates `rbenv.sh` before this script |
+| `/etc/profile.d/rbenv.sh` | 0644 | Initializes rbenv shims for all login shells |
+| `/etc/syncopated-user.conf` | 0644 | Sets `WORKSTATION_USER` for deterministic `local.yml` user resolution |
 
-1. Verify extra repositories are accessible
-2. Check repository GPG keys and URLs
-3. Review package names for typos in blueprint
-4. Ensure distro version matches repository versions
+The script runs these steps in order:
 
-### NVIDIA Driver Not Loading After Boot
+1. Waits up to 30 s for the network, then runs `sudo dnf -y upgrade --refresh` in the terminal. A failed update is reported and setup continues; without `dnf` the step is skipped.
+2. Sets up language toolchains by running `/usr/local/bin/syncopated-toolchains`. This installs rbenv global Ruby (4.0.4 by default), uv-managed Python (3.14 by default) with a `python3` symlink in `~/.local/bin`, pipx, and Bun (via `bun.sh`). The step is skipped when `syncopated-toolchains` is not in the image. A failing sub-step makes `syncopated-toolchains` exit non-zero, so the step is marked ✗ (failed); errors are reported but do not stop setup. `ensure_user_path` in both scripts re-adds `~/.local/bin`, `~/.cargo/bin`, `~/go/bin`, `~/.bun/bin`, and the rbenv shims at runtime, so installed tools are usable mid-firstboot without a fresh login.
+3. If `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args` were both set at build time, runs `sudo ansible-pull -U <repo> <args>` right after the update (see the **ansible-pull** paragraph below). A failure is reported and setup continues.
+4. If the update installed anything (dnf did not print `Nothing to do.`), offers **Reboot now** or **Continue setup**. **Reboot now** runs `sudo systemctl reboot` and writes no marker, so the splash opens again at the next login; there the update finds nothing to do, no reboot is offered, and setup continues.
+5. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. The installed system initially boots into `multi-user.target` — the kickstart `%post` sets it — so this step raises the default at the end of setup. Apart from the package update, the optional reboot, and the end-of-run switch prompt (step 9), these are the only system changes. The script does not set DNF repo priorities or install flatpaks.
+6. Prints a ready/missing report for `git yadm gum ansible podman zsh flatpak nvidia-smi ruby uv rbenv bun`. Missing tools do not change the exit status.
+7. Prints the dotfiles commands, unstyled and indented by two spaces, without running them:
 
-**Symptom**: `nvidia-smi` shows "No devices found"
+   ```bash
+   yadm clone --no-bootstrap https://github.com/b08x/dots.git
+   yadm bootstrap
+   ```
 
-**Solutions**:
+   When `yadm` is not on `PATH`, the script downloads it to `~/.local/bin/yadm` (`curl -fsSL`, mode 0755) before printing the commands. If the download fails, the equivalent `mkdir -p ~/.local/bin && curl … && chmod 0755 …` line is printed instead. `SYNCOPATED_DOTFILES_URL` and `SYNCOPATED_YADM_URL` change the clone and download URLs.
+8. Writes the marker.
+9. When a display manager is installed, asks **Default boot target is now graphical.target. Switch to graphical desktop now?** — **Start graphical desktop** runs `sudo systemctl isolate graphical.target`; **Stay in console** keeps the text session. Without a display manager the prompt is skipped.
 
-1. Check if nouveau is blacklisted: `lsmod | grep nouveau` (should be empty)
-2. Verify akmod compilation: `sudo akmods --force`
-3. Check logs: `journalctl -xe | grep nvidia`
-4. Ensure kernel-devel matches running kernel
+Without `gum`, the script uses plain-text prompts and output. The launcher sets `SYNCOPATED_PAUSE_ON_EXIT=1`, so the window waits for Enter and the printed commands stay on screen.
 
-### Build Timeout
+**Splash.** The script first clears the terminal and draws the Syncopated logo as ASCII art, centered and revealed row by row. The mark is violet and the wordmark is ember. It then waits at a pulsing `press enter to begin` prompt. Colors are 24-bit when `COLORTERM` is `truecolor` or `24bit`, and 256-color otherwise. A terminal narrower than the art shows only the mark. When stdin or stdout is not a terminal, the script prints the art uncolored and continues without waiting. `SYNCOPATED_NO_ANIM=1` removes the row-by-row delay. The same palette colors `gum` prompts and borders. Any `GUM_CHOOSE_*` variable already set in the environment overrides it.
 
-**Symptom**: Build exceeds `osbuild_build_timeout`
+**Marker.** `~/.local/state/syncopated/firstboot.done` (or `$XDG_STATE_HOME/syncopated/firstboot.done`). The script writes it after printing the yadm commands. While it exists, neither the XDG launcher nor the tty1 profile hook does anything at login, for that user only — the marker is the base case that ends this login loop. **Reboot now** leaves no marker, so the splash opens again at the next login.
 
-**Solutions**:
+**Rerun.** Run `syncopated-firstboot` from any terminal to print the yadm commands again. The marker does not block a manual run. To restore the login splash, delete the marker.
 
-1. Increase timeout: `osbuild_build_timeout: 21600`
-2. Consider removing `intel-oneapi` from `osbuild_blueprint_components` for faster builds
-3. Check network speed for repository downloads
-4. Watch live progress in another terminal with `just watch` (see the repository README's "Watching a Build"), or check the console output
+**ansible-pull.** Set both variables in the playbook (a string `osbuild_ansible_pull_args` is split on whitespace):
 
-### Insufficient Disk Space
+```yaml
+osbuild_ansible_pull_repo: https://github.com/example/pull.git
+osbuild_ansible_pull_args: ["-C", "main", "-i", "localhost,", "local.yml"]
+```
 
-**Symptom**: Build fails with "No space left on device"
+`tasks/blueprint.yml` then appends `/etc/syncopated-ansible-pull.conf` (a sourced shell file with `ANSIBLE_PULL_REPO` and the array `ANSIBLE_PULL_ARGS`) to the blueprint. If either variable is empty, no file is written and the splash has no `ansible_pull` step. The image needs `ansible-core` and `git`; without `ansible-pull` the step is skipped with a warning. The step runs on every login until the marker exists, so the pulled playbook must be idempotent.
 
-**Solutions**:
+**Disable.** Set `osbuild_firstboot_enabled: false` to prepare blueprints without these files.
 
-1. Check free space: `df -h /var/tmp/osbuild-images`
-2. Clean old builds to free up space
-3. Increase disk allocation to build host
+**Tests.**
 
-### Common Error Messages
+```bash
+shellcheck -x roles/osbuild/files/firstboot/syncopated-firstboot{,-launcher} roles/osbuild/files/firstboot/syncopated-toolchains roles/osbuild/files/firstboot/syncopated-path.sh roles/osbuild/files/firstboot/rbenv.sh roles/osbuild/files/firstboot/syncopated-firstboot.sh
+bats roles/osbuild/tests/firstboot/                                  # stubbed yadm/gum/sudo/systemctl/dnf; asserts yadm and git are never run; curl runs only to download a missing yadm
+ansible-playbook roles/osbuild/tests/validate_firstboot_injection.yml  # all blueprints, run twice
+```
 
-| Error | Cause | Solution |
-| ------- | ------- | ---------- |
-| `Failed to load source` | TOML syntax error | Validate TOML with `python3 -c "import tomli; tomli.load(open('file.toml'))"` |
-| `GPG key retrieval failed` | Network/firewall issue | Check `gpgkeys` URL accessibility |
-| `Package not found` | Typo or missing repo | Review package name and enabled sources |
-| `Blueprint already exists` | Duplicate blueprint | Use unique names for your blueprints |
+### Firstboot Environment Scripts
+
+Four additional scripts ship alongside the firstboot splash to provide a deterministic environment on the installed workstation. They are injected by `tasks/blueprint.yml` inside the same `blockinfile` block.
+
+**`/etc/profile.d/syncopated-path.sh`** — Sets a deterministic 7-entry `PATH` sourced by `/etc/profile`:
+
+```
+$HOME/.local/bin : $HOME/.cargo/bin : $HOME/go/bin : $HOME/.bun/bin : /usr/local/bin : /usr/bin : /bin
+```
+
+Linuxbrew (`/home/linuxbrew/.linuxbrew`), Intel oneAPI (`/opt/intel/oneapi`), environment-modules, and ad-hoc user paths (`~/Tools/bin`, `~/Workspace/bin`) are explicitly excluded. `~/.local/bin` is first so uv-managed tools, pipx, and user pip installs take precedence over system packages. Because `/etc/profile.d` collates `rbenv.sh` before this script, the PATH assignment would drop the rbenv shims directory, so the script re-applies the shims after setting the PATH. A build-time assertion in `tasks/blueprint.yml` verifies the PATH assignment is safe and deterministic.
+
+**`/etc/profile.d/rbenv.sh`** — Initializes rbenv shims for all login shells. Sets `RBENV_ROOT` to `~/.rbenv` and runs `rbenv init -` when rbenv is available.
+
+**`/usr/local/bin/syncopated-toolchains`** — Sets up language toolchains at first login. Runs as the logged-in user (refuses root). Idempotent: every step checks before acting.
+
+- **Ruby**: Installs Ruby 4.0.4 via `rbenv install` (requires `gcc`, `make`, and the C build headers shipped by the `toolchain-runtimes` component), sets it as `rbenv global`, and configures `~/.gemrc` with `--user-install`. `RUBY_BUILD_CURL_OPTS` retries transient download failures (`--retry 5`); a failed install prints an error and makes the script exit non-zero.
+- **Python**: Installs Python 3.14 via `uv python install --managed-python`, symlinks `~/.local/bin/python3` to the uv-managed binary (not `/usr/bin/python3`), and installs `pipx` via `uv tool install`.
+- **Bun**: Installs Bun via `bun.sh` (not in Fedora DNF repos), retrying up to three times on download failure. Lands in `~/.bun/bin`, already on `PATH`.
+
+The script is called by `syncopated-firstboot` as the `toolchains` step. It exits non-zero when any sub-step fails, so the splash marks that step ✗ (failed). Environment overrides: `SYNCOPATED_RUBY_VERSION`, `SYNCOPATED_UV_PYTHON_VERSION`, `SYNCOPATED_SKIP_RBENV_INSTALL`. A build-time assertion verifies `syncopated-firstboot` calls `syncopated-toolchains` when the script is injected.
+
+**`/etc/syncopated-user.conf`** — Sets `WORKSTATION_USER` to the first installer user's name. This file is the one firstboot artifact that is not a static copy from `files/firstboot/`: `templates/firstboot-files.toml.j2` renders `templates/syncopated-user.conf.j2` — whose single data line is `WORKSTATION_USER={{ osbuild_users[0].name }}` — into the blueprint's `[[customizations.files]]` block whenever the intent defines at least one user, so the value is baked in from the intent itself; edit the intent, not the template. `local.yml` reads this file to resolve `workstation_user` without `lookup('env', 'USER')`, making non-interactive `ansible-pull` runs deterministic, and `tasks/intent.yml` asserts the first user has `uid: 1000`.
+
+A build-time assertion in `tasks/components.yml` rejects any component that includes Linuxbrew or Homebrew packages (`linuxbrew`, `homebrew`, `brew-cask`); the image uses DNF only.
+
+### Flathub Remote
+
+With `osbuild_flathub_enabled: true` (default), `tasks/blueprint.yml` appends `files/flatpak/flathub.flatpakrepo` to every prepared blueprint as `/etc/flatpak/remotes.d/flathub.flatpakrepo` (`# BEGIN/END syncopated-flathub`). flatpak imports every `*.flatpakrepo` in that directory as a system remote (`man flatpak`), so the installed system has the `flathub` remote without network access during installation; it is the image-time equivalent of:
+
+```yaml
+- community.general.flatpak_remote:
+    name: flathub
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+    method: system
+```
+
+- The `flatpak` package must be in the image. No frame lists packages — the selected components supply them — so it must arrive through a component's `packages:` list (the `gnome-desktop` component lists `gnome-software`, which requires it). The block cannot add `[[packages]]`: in a composed blueprint the package list is an inline array rendered by `templates/blueprint-components.toml.j2`.
+- On Fedora the file overrides the filtered Flathub from `fedora-flathub-remote` (`/usr/share/flatpak/remotes.d/flathub.flatpakrepo`): files in `/etc` take precedence.
+- The file embeds Flathub's signing key (fingerprint `6E5C05D979C76DAF93C081354184DD4D907A7CAE`, expires 2027-06-14). Refresh it when Flathub rotates the key:
+
+  ```bash
+  curl -fsSL https://dl.flathub.org/repo/flathub.flatpakrepo -o roles/osbuild/files/flatpak/flathub.flatpakrepo
+  ```
+
+- Check on an installed system: `flatpak remotes --system` lists `flathub`.
+- The bootc path does not use this block; its build script runs `flatpak remote-add` itself.
+
+## Static Blueprints
+
+This repository ships **no static blueprints**: no blueprint TOMLs live under
+`roles/osbuild/files/` — only component files and frames (plus firstboot,
+flatpak, hardening, bootc, scripts and Rocky repo-file support files) — and [composing a
+blueprint from components](#composing-a-blueprint-from-components) is the
+shipped path. The
+`osbuild_static_blueprint_path` mechanism is fully supported for blueprints
+you author yourself — a hand-written TOML placed under the role's `files/`,
+copied as is when `osbuild_blueprint_components` is empty (package and
+locale variables do not apply; see [Blueprint](#blueprint)).
+
+A hypothetical author-your-own example — `my-workstation.toml`, written by
+you, not shipped by this repository:
+
+```toml
+[[packages]]
+name = "neovim"
+version = "*"
+
+[[packages]]
+name = "tmux"
+version = "*"
+
+[[customizations.repositories]]
+id = "my-repo"
+name = "My Custom Repository"
+baseurls = ["https://example.com/repo"]
+gpgcheck = true
+gpgkeys = ["https://example.com/gpgkey"]
+enabled = true
+```
+
+Consume it through the role:
+
+```yaml
+- hosts: builder
+  roles:
+    - role: osbuild
+      vars:
+        osbuild_static_blueprint_path: "fedora/43/x86_64/my-workstation.toml"  # your file, placed under the role's files/
+```
+
+or call image-builder directly with your blueprint:
+
+```bash
+sudo image-builder build image-installer \
+    --distro fedora-43 \
+    --blueprint my-workstation.toml \
+    --output-directory ./output
+```
+
+**Users**: a static blueprint must not define `[[customizations.user]]` next
+to the kickstart — image-builder rejects it (see [Installer
+Kickstart](#installer-kickstart)). Anaconda asks for the user at install
+time; adding a user table back requires `osbuild_kickstart_enabled: false`.
+
+### NVIDIA CDI automation
+
+The NVIDIA CDI behavior once documented against a static blueprint ships in
+the `nvidia` component: the component enables the `nvidia-cdi-refresh`
+service, and its fragment (`components/nvidia.toml`) writes
+`/usr/local/bin/nvidia-cdi-generate.sh` and the
+`nvidia-cdi-refresh.service` systemd unit, so the installed system
+generates the NVIDIA Container Device Interface (CDI) configuration on first
+boot:
+
+```bash
+# The service waits for NVIDIA device nodes and then generates CDI config
+systemctl status nvidia-cdi-refresh.service
+
+# After first boot, GPU containers work immediately:
+podman run --rm --device nvidia.com/gpu=all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
+```
+
+**Why this matters**: Without CDI, GPU containers require `--device` flags for every NVIDIA device node. CDI enables simple `--device nvidia.com/gpu=all` syntax.
+
+On Fedora 43 and 44 the same fragment excludes the overlapping RPM Fusion
+NVIDIA driver packages via
+`/etc/dnf/repos.override.d/90-nvidia-cuda-excludes.repo`, so DNF resolves
+the proprietary driver stack from the CUDA repo (`cuda-fedora43-x86_64` on
+Fedora 43).
+
+---
+
+## bootc Container Images
+
+The role supports building **bootc container images** for atomic OS updates, based on the [Universal Blue template](https://github.com/ublue-os/image-template).
+
+### Why bootc?
+
+- **Atomic updates**: Full OS updates that either complete entirely or roll back
+- **Immutable infrastructure**: OS is never modified at runtime; changes go through image rebuilds
+- **Container-native distribution**: Images distributed via OCI registries (Podman, Docker)
+- **Atomic Desktops**: Fedora Silverblue, Kinoite, and Universal Blue images support
+
+### Quick Start: Build bootc Container
+
+```yaml
+- hosts: localhost
+  roles:
+    - role: osbuild
+      vars:
+        osbuild_build_bootc: true
+        osbuild_bootc_base_image: "quay.io/fedora/fedora-bootc:43"
+        osbuild_blueprint_name: "my-workstation"
+        osbuild_blueprint_components: [base, gnome-desktop, sway, nvidia]
+```
+
+**Output**: Container image `quay.io/syncopated/my-workstation:latest`
+
+**Use it**:
+
+```bash
+# On a bootc system (Silverblue, Kinoite, Bazzite, etc.)
+sudo bootc switch quay.io/syncopated/my-workstation:latest
+sudo systemctl reboot
+```
+
+### Build Bootable Disk Image from Container
+
+```yaml
+- hosts: localhost
+  roles:
+    - role: osbuild
+      vars:
+        osbuild_build_bootc: true
+        osbuild_bootc_build_disk_image: true  # Enable disk image build
+        osbuild_bootc_image_type: "qcow2"     # or iso, raw
+        osbuild_bootc_rootfs: "btrfs"
+        osbuild_blueprint_name: "my-workstation"
+```
+
+**Output**:
+
+- Container: `quay.io/syncopated/my-workstation:latest`
+- Disk image: `/var/tmp/osbuild-images/bootc/qcow2/disk.qcow2`
+
+### Base Image Options
+
+| Base Image | Description | Desktop | Use Case |
+| ------------ | ------------- | --------- | ---------- |
+| `quay.io/fedora/fedora-bootc:43` | Fedora bootc base | None | Start from scratch, add your own |
+| `ghcr.io/ublue-os/base-main:latest` | Universal Blue base | Minimal | Lightweight custom images |
+| `ghcr.io/ublue-os/bluefin:stable` | Universal Blue Bluefin | GNOME | GNOME users, DX tools |
+| `ghcr.io/ublue-os/aurora:stable` | Universal Blue Aurora | KDE Plasma | KDE users, DX tools |
+| `ghcr.io/ublue-os/bazzite:stable` | Universal Blue Bazzite | GNOME/KDE | Gamers, Steam Deck |
+
+### bootc vs Traditional ISO
+
+What each mode produces:
+
+| Feature | Traditional ISO | bootc Container |
+| --------- | ---------------- | ----------------- |
+| **Build time** | 30-90 minutes | 10-30 minutes |
+| **Distribution** | ISO file | OCI registry |
+| **Updates** | DNF package updates | Atomic image updates |
+| **Rollback** | Manual snapshot | Built-in (`bootc rollback`) |
+| **Customization** | Blueprint TOML | Containerfile + dnf5 |
+| **Best for** | Physical install media | Atomic Desktop users |
+
+### Package Installation: bootc vs Blueprint
+
+**Traditional blueprint** (ISO):
+
+```toml
+[[packages]]
+name = "nvidia-driver"
+version = "*"
+```
+
+**bootc build.sh** (Container):
+
+```bash
+dnf5 install -y nvidia-driver
+```
+
+The role's `build.sh.j2` template automatically converts your blueprint's packages to `dnf5 install` commands.
+
+### Configuration Variables
+
+```yaml
+# Enable bootc workflow
+osbuild_build_bootc: true
+
+# Container image name (without tag)
+osbuild_bootc_image_name: "quay.io/syncopated/{{ osbuild_blueprint_name }}"
+
+# Container image tag
+osbuild_bootc_image_tag: "latest"
+
+# bootc base image
+osbuild_bootc_base_image: "quay.io/fedora/fedora-bootc:43"
+
+# Build disk image from container (optional)
+osbuild_bootc_build_disk_image: false
+
+# Disk image type (qcow2, iso, raw)
+osbuild_bootc_image_type: "qcow2"
+
+# Root filesystem (btrfs, ext4, xfs)
+osbuild_bootc_rootfs: "btrfs"
+
+# Output directory
+osbuild_bootc_output_dir: "{{ osbuild_output_dir }}/bootc"
+```
+
+### Advanced Example: Custom Silverblue with NVIDIA
+
+```yaml
+- hosts: localhost
+  roles:
+    - role: osbuild
+      vars:
+        # bootc settings
+        osbuild_build_bootc: true
+        osbuild_bootc_base_image: "quay.io/fedora/fedora-silverblue:43"
+        osbuild_bootc_build_disk_image: true
+        osbuild_bootc_image_type: "iso"
+
+        # Features (same component set as the NVIDIA workstation builds)
+        osbuild_blueprint_name: "silverblue-nvidia-custom"
+        osbuild_blueprint_components: [base, gnome-desktop, sway, nvidia, development, containers-virt]
+```
+
+**This creates**:
+
+1. Container image: `quay.io/syncopated/silverblue-nvidia-custom:latest`
+2. Bootable ISO: `/var/tmp/osbuild-images/bootc/bootiso/install.iso`
+
+**Install the ISO**. The installer ISO is self-contained and embeds the bootc container image payload, so the system is fully configured with your container image immediately upon installation without needing any post-install switch command.
+
+### Testing bootc Images
+
+**Test 1: Verify container builds**:
+
+```bash
+podman images | grep my-workstation
+podman run --rm -it quay.io/syncopated/my-workstation:latest bash
+```
+
+**Test 2: Run in VM (QCOW2)**:
+
+```bash
+virt-install \
+    --name bootc-test \
+    --memory 8192 \
+    --vcpus 4 \
+    --disk /var/tmp/osbuild-images/bootc/qcow2/disk.qcow2 \
+    --import \
+    --os-variant fedora43 \
+    --graphics spice
+```
+
+**Test 3: Install from ISO**:
+
+```bash
+# Flash to USB
+sudo dd if=/var/tmp/osbuild-images/bootc/bootiso/install.iso \
+        of=/dev/sdX bs=4M status=progress oflag=sync
+
+# Or boot in VM
+virt-install \
+    --name bootc-installer \
+    --memory 8192 \
+    --vcpus 4 \
+    --disk size=50 \
+    --cdrom /var/tmp/osbuild-images/bootc/bootiso/install.iso \
+    --os-variant fedora43
+```
+
+### Workflow Comparison
+
+**Traditional ISO**:
+
+```
+Blueprint TOML → image-builder-cli → ISO file → Install → DNF updates
+```
+
+**bootc Container**:
+
+```
+Containerfile → Podman build → OCI image → bootc-image-builder → Disk/ISO
+                                    ↓
+                            Push to registry → Deploy via bootc switch
+```
+
+---
+
+## Blueprint Customization
+
+### Using Components (Recommended)
+
+`osbuild_blueprint_components` selects component files; the role merges them with the frame into the blueprint (see [Composing a Blueprint from Components](#composing-a-blueprint-from-components)).
+
+**Advantages**:
+
+- Packages live in small reviewable files, one concern per file
+- Each component brings the repositories its packages need
+- `scripts/package_tracker.py` edits them safely
+
+### Using Static Blueprints
+
+For advanced customization, author your own blueprint TOML file — the
+repository ships none (see [Static Blueprints](#static-blueprints)):
+
+```bash
+# Author a custom blueprint from scratch
+vi my-custom-blueprint.toml
+```
+
+Then reference it in your playbook (the path is relative to the role's
+`files/`; place your file there):
+
+```yaml
+vars:
+  osbuild_static_blueprint_path: "fedora/43/x86_64/my-custom-blueprint.toml"
+```
+
+See [Blueprint Reference](https://osbuild.org/docs/user-guide/blueprint-reference/) for TOML syntax.
+
+## Advanced Configuration
+
+### Multiple Builds in Parallel
+
+Run multiple builders simultaneously:
+
+```yaml
+# inventory
+[builders]
+builder1.example.com
+builder2.example.com
+
+# playbook
+- hosts: builders
+  strategy: free  # Parallel execution
+  roles:
+    - osbuild
+```
+
+### Custom Repository Sources
+
+Repositories reach the build through the URL list the role depsolves
+with, never through per-source TOML files:
+
+- For a package that belongs to a component, add the repository URL to
+  that component's `repo_urls` in
+  `files/<distro>/<major>/<arch>/components/<name>.yml`. Every intent
+  that selects the component depsolves against it.
+- For a repository shared across components or targets, add an entry to
+  the `osbuild_repo` dictionary in `vars/<Distro>.yml` (with `metalink`
+  or `baseurl`) and list its key in `osbuild_sources` in your playbook.
+
+```yaml
+# playbooks/my-playbook.yml
+vars:
+  osbuild_sources:
+    - rpmfusion-free
+    - my-custom-repo
+```
+
+```yaml
+# roles/osbuild/vars/Fedora.yml, osbuild_repo dictionary
+my-custom-repo:
+  baseurl: "https://example.com/repo"
+```
+
+An installed system that should keep using the repository also needs a
+`[[customizations.repositories]]` entry (component fragment or frame),
+which writes the `.repo` file into the image.
 
 ## Testing & Validation
 
@@ -1290,6 +1291,60 @@ rpm -qa --dbpath /mnt/iso/var/lib/rpm | grep -i nvidia
 sudo umount /mnt/iso
 ```
 
+## Troubleshooting
+
+### Build Fails with Dependency Errors
+
+**Symptom**: Build fails with package resolution errors.
+
+**Solutions**:
+
+1. Verify extra repositories are accessible
+2. Check repository GPG keys and URLs
+3. Review package names for typos in blueprint
+4. Ensure distro version matches repository versions
+
+### NVIDIA Driver Not Loading After Boot
+
+**Symptom**: `nvidia-smi` shows "No devices found"
+
+**Solutions**:
+
+1. Check if nouveau is blacklisted: `lsmod | grep nouveau` (should be empty)
+2. Verify akmod compilation: `sudo akmods --force`
+3. Check logs: `journalctl -xe | grep nvidia`
+4. Ensure kernel-devel matches running kernel
+
+### Build Timeout
+
+**Symptom**: Build exceeds `osbuild_build_timeout`
+
+**Solutions**:
+
+1. Increase timeout: `osbuild_build_timeout: 21600`
+2. Consider removing `intel-oneapi` from `osbuild_blueprint_components` for faster builds
+3. Check network speed for repository downloads
+4. Watch live progress in another terminal with `just watch` (see the root README's [Watching a Build](../../README.md#watching-a-build)), or check the console output
+
+### Insufficient Disk Space
+
+**Symptom**: Build fails with "No space left on device"
+
+**Solutions**:
+
+1. Check free space: `df -h /var/tmp/osbuild-images`
+2. Clean old builds to free up space
+3. Increase disk allocation to build host
+
+### Common Error Messages
+
+| Error | Cause | Solution |
+| ------- | ------- | ---------- |
+| `Failed to load source` | TOML syntax error | Validate TOML with `python3 -c "import tomli; tomli.load(open('file.toml'))"` |
+| `GPG key retrieval failed` | Network/firewall issue | Check `gpgkeys` URL accessibility |
+| `Package not found` | Typo or missing repo | Review package name and enabled sources |
+| `Blueprint already exists` | Duplicate blueprint | Use unique names for your blueprints |
+
 ## Secure Boot Considerations
 
 ### NVIDIA Driver Compatibility
@@ -1298,21 +1353,21 @@ sudo umount /mnt/iso
 
 **Options**:
 
-1. **Disable Secure Boot** (Easiest)
+1. **Disable Secure Boot** (easiest)
    - Enter BIOS/UEFI and disable Secure Boot
    - No MOK enrollment required
-   - ✅ Simplest for development/testing systems
+   - Simplest for development and testing systems
 
 2. **Enroll MOK (Machine Owner Key)**
    - During first boot, akmod creates a signing key
    - Follow prompts to enroll MOK in UEFI
-   - ⚠️ Requires physical access to console
-   - ⚠️ Different key per machine
+   - Requires physical access to the console
+   - A different key per machine
 
-3. **Pre-signed Drivers** (Future Enhancement)
+3. **Pre-signed Drivers** (future enhancement)
    - Use RPM Fusion's pre-built kmod packages
    - Signed by RPM Fusion's trusted key
-   - ❌ Not currently implemented in this role
+   - Not currently implemented in this role
 
 ### Documentation
 
@@ -1320,9 +1375,11 @@ The role automatically includes instructions in the first-boot Ansible playbook 
 
 ## License
 
-MIT-0 (See LICENSE file)
-
-This role is released into the public domain. You may use, modify, and distribute it freely without attribution.
+There is no root `LICENSE` file; licensing is declared per file by SPDX
+header. This role's Ansible content and tooling carry
+`SPDX-License-Identifier: MIT-0`; the Ruby gem `gems/osbuild_progress` is
+MIT. The full statement, including the gemspec reference, is in the
+[root README's License section](../../README.md#license).
 
 ## References
 
@@ -1336,3 +1393,9 @@ This role is released into the public domain. You may use, modify, and distribut
 ## Contributing
 
 Contributions welcome! Please open issues or pull requests on the project repository.
+
+
+
+
+
+
