@@ -65,3 +65,7 @@ packages:
   - "yq"
   - "linux-firmware"
   - "lld"
+  - "libtree-sitter-devel"
+  - "openssl-devel"
+  - "ruby-build-all"
+  - "ruby-build-rbenv"

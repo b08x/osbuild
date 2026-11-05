@@ -67,3 +67,7 @@ packages:
   - "lld"
   - "python3-passlib"
   - "systemd-devel"
+  - "libtree-sitter-devel"
+  - "openssl-devel"
+  - "ruby-build-all"
+  - "ruby-build-rbenv"

@@ -80,3 +80,6 @@ packages:
   - "zsh"
   - "lld"
   - "python3-passlib"
+  - "libtree-sitter-devel"
+  - "openssl-devel"
+  - "ruby-build-all"
