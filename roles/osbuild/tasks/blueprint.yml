@@ -65,6 +65,29 @@
         quiet: true
       when: _osbuild_ansible_pull_enabled | bool
 
+    # Hardening: the armed pull must actually render its conf. The enabling
+    # condition lives in role defaults (ADR-4), so every firstboot-enabled
+    # profile bakes /etc/syncopated-ansible-pull.conf; this pins the whole
+    # render chain (conf template + injected TOML block) so a broken template
+    # or variable cannot silently disarm stage 1's pull step.
+    - name: Assert the armed ansible-pull conf renders with its full contract
+      ansible.builtin.assert:
+        that:
+          - "'/etc/syncopated-ansible-pull.conf' in _pull_block_render"
+          - "'ANSIBLE_PULL_REPO=' in _pull_conf_render"
+          - "'ANSIBLE_PULL_ARGS=(' in _pull_conf_render"
+          - "osbuild_ansible_pull_repo in _pull_conf_render"
+        fail_msg: >-
+          The armed pull (osbuild_ansible_pull_repo + osbuild_ansible_pull_args)
+          must render /etc/syncopated-ansible-pull.conf with its bash
+          ANSIBLE_PULL_REPO/ANSIBLE_PULL_ARGS contract inside the injected
+          TOML block; the render chain is broken and stage 1 would never arm.
+        quiet: true
+      vars:
+        _pull_block_render: "{{ lookup('ansible.builtin.template', 'firstboot-files.toml.j2') }}"
+        _pull_conf_render: "{{ lookup('ansible.builtin.template', 'ansible-pull.conf.j2') }}"
+      when: _osbuild_ansible_pull_enabled | bool
+
     - name: Append first-login files to blueprint
       ansible.builtin.blockinfile:
         path: "{{ _osbuild_blueprint_file_path }}"
@@ -97,6 +120,63 @@
         _path_script: "{{ lookup('ansible.builtin.file', 'firstboot/syncopated-path.sh', rstrip=false) }}"
         _path_line: "{{ _path_script.split('\n') | select('match', '^PATH=') | first | default('') }}"
       when: "'syncopated-path.sh' in (_osbuild_firstboot_files | map(attribute='src') | list)"
+
+    # Hardening: the firstboot splash must implement the two-stage flow.
+    - name: Assert firstboot splash carries the two-stage contract
+      ansible.builtin.assert:
+        that:
+          - "'firstboot-stage2.done' in _firstboot_script"
+          - "'--stage' in _firstboot_script"
+          - "'yadm clone --bootstrap' in _firstboot_script"
+          - "'SYNCOPATED_FIRSTBOOT_MACHINE_MARKER' in _firstboot_script"
+          - "'.initial-firstboot' in _firstboot_script"
+          - "'/root/.initial-firstboot' not in _firstboot_script"
+        fail_msg: >-
+          syncopated-firstboot must reference the per-user stage-2 marker
+          (firstboot-stage2.done), accept the --stage argument, delegate
+          stage 2 to yadm clone --bootstrap, and read the machine pull
+          marker through the SYNCOPATED_FIRSTBOOT_MACHINE_MARKER seam at
+          its home-based default (~/.initial-firstboot) — never /root, which
+          non-root users cannot stat on stock Fedora (0550 root:root).
+        quiet: true
+      vars:
+        _firstboot_script: "{{ lookup('ansible.builtin.file', 'firstboot/syncopated-firstboot', rstrip=false) }}"
+      when: "'syncopated-firstboot' in (_osbuild_firstboot_files | map(attribute='src') | list)"
+
+    # Hardening: both trigger surfaces pass the stage explicitly (ADR-1) and
+    # gate on their own marker seam — no mode detection on the hot path.
+    - name: Assert the tty1 profile hook carries the stage-1 contract
+      ansible.builtin.assert:
+        that:
+          - "'--stage 1' in _hook_script"
+          - "'SYNCOPATED_FIRSTBOOT_MACHINE_MARKER' in _hook_script"
+          - "'.initial-firstboot' in _hook_script"
+          - "'/root/.initial-firstboot' not in _hook_script"
+        fail_msg: >-
+          syncopated-firstboot.sh must exec the splash with an explicit
+          '--stage 1' and stay silent while the machine pull marker
+          (SYNCOPATED_FIRSTBOOT_MACHINE_MARKER, home-based default
+          ~/.initial-firstboot — never /root, which non-root users cannot
+          stat) exists.
+        quiet: true
+      vars:
+        _hook_script: "{{ lookup('ansible.builtin.file', 'firstboot/syncopated-firstboot.sh', rstrip=false) }}"
+      when: "'syncopated-firstboot.sh' in (_osbuild_firstboot_files | map(attribute='src') | list)"
+
+    # Hardening: the XDG autostart launcher runs stage 2, gated on the
+    # per-user stage-2 marker (legacy firstboot.done honored too).
+    - name: Assert the XDG autostart launcher carries the stage-2 contract
+      ansible.builtin.assert:
+        that:
+          - "'--stage 2' in _launcher_script"
+          - "'firstboot-stage2.done' in _launcher_script"
+        fail_msg: >-
+          syncopated-firstboot-launcher must run the splash with an explicit
+          '--stage 2' and gate on the per-user firstboot-stage2.done marker.
+        quiet: true
+      vars:
+        _launcher_script: "{{ lookup('ansible.builtin.file', 'firstboot/syncopated-firstboot-launcher', rstrip=false) }}"
+      when: "'syncopated-firstboot-launcher' in (_osbuild_firstboot_files | map(attribute='src') | list)"
 
     # Hardening: the firstboot splash must include the toolchains step
     # when syncopated-toolchains is injected.

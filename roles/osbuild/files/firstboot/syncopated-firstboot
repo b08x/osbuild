@@ -1,30 +1,57 @@
 #!/usr/bin/env bash
-# syncopated-firstboot: first-login splash, run as the logged-in user.
-#   System:   update the system with dnf, set up language toolchains
-#             (rbenv global Ruby, uv-managed Python, pipx), run ansible-pull
-#             when the image carries an ansible-pull configuration, offer a
-#             reboot when updates were installed, set the default boot target,
-#             report installed tools.
-#   Dotfiles: download yadm to ~/.local/bin when it is missing, then print the
-#             commands that clone a dotfiles repository and run
-#             `yadm bootstrap`. The script does not run those; the user runs
-#             them when ready.
-# After the commands are printed the marker is written and setup is complete.
+# syncopated-firstboot: two-stage first-login convergence, run as the
+# logged-in user.
+#   Stage 1 (console login, fired by /etc/profile.d/syncopated-firstboot.sh):
+#             wait for network, update the system with dnf, set up language
+#             toolchains (rbenv global Ruby, uv-managed Python, pipx), run
+#             ansible-pull when the image carries an ansible-pull
+#             configuration, verify the machine pull marker, set the default
+#             boot target, offer a reboot when updates were installed, report
+#             installed tools. Stage 1 writes NO stage-2 marker.
+#   Stage 2 (graphical login, fired by the XDG autostart launcher): offers to
+#             run `yadm clone --bootstrap $DOTFILES_URL`. Stage 2 delegates
+#             to yadm's own bootstrap orchestrator (drift preflight, step
+#             registry, retry/skip/abort); it never reimplements the
+#             bootstrap steps. On completion (or an explicit Skip) a per-user
+#             stage-2 marker silences the autostart trigger.
+#   No argument: mode detection — no graphical session and no machine pull
+#             marker means stage 1; a graphical session with stage 2 not
+#             done means stage 2; otherwise a summary splash (status of both
+#             stages + the commands).
 #
-# The autostart launcher (syncopated-firstboot-launcher) stops opening this
-# script once the per-user marker exists. Running it by name always shows the
-# splash, so setup can be repeated at any time.
+# Markers:
+#   ${HOME:-/home/<user>}/.initial-firstboot (SYNCOPATED_FIRSTBOOT_MACHINE_MARKER):
+#             machine-level pull marker, 0644 root:root with an ISO-8601
+#             timestamp, written ONCE by the workstation ansible pull after a
+#             full-tag run. It lives in the primary user's home on purpose:
+#             root's $HOME and /root are not readable by the non-root console
+#             user (stock installs /root is 0550 root:root), so a /root marker
+#             would be unstat-able and stage 1 would re-fire at every console
+#             login on a converged machine. Stage 1 and the profile hook only
+#             test -f it (plain, no sudo).
+#   $STATE_DIR/firstboot-stage2.done (SYNCOPATED_STAGE2_MARKER):
+#             per-user stage-2 completion or declination. Gates only the
+#             XDG autostart trigger, never a by-name run.
+#   $STATE_DIR/firstboot.done:
+#             legacy marker from the single-stage splash. Read-compat only:
+#             its existence counts as stage 2 complete (silent migration).
+#
+# Markers gate only the automatic triggers (profile hook, XDG autostart).
+# Running this script by name always shows the flow for the requested stage.
 #
 # Overrides (used by the bats tests): SYNCOPATED_OS_RELEASE,
 # SYNCOPATED_YADM_URL, SYNCOPATED_DOTFILES_URL, SYNCOPATED_CHECK_TOOLS,
 # SYNCOPATED_ANSIBLE_PULL_CONF (path of the ansible-pull configuration),
-# SYNCOPATED_NO_ANIM=1 (skip the splash reveal delay),
+# SYNCOPATED_FIRSTBOOT_MACHINE_MARKER / SYNCOPATED_STAGE2_MARKER (marker
+# paths), SYNCOPATED_NO_ANIM=1 (skip the splash reveal delay),
 # SYNCOPATED_PAUSE_ON_EXIT=1 (set by the launcher: wait for Enter before
 # exiting).
 
 OS_RELEASE=${SYNCOPATED_OS_RELEASE:-/etc/os-release}
 STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/syncopated
-MARKER=$STATE_DIR/firstboot.done
+LEGACY_MARKER=$STATE_DIR/firstboot.done
+STAGE2_MARKER=${SYNCOPATED_STAGE2_MARKER:-$STATE_DIR/firstboot-stage2.done}
+MACHINE_MARKER=${SYNCOPATED_FIRSTBOOT_MACHINE_MARKER:-${HOME:-/home/$(id -un)}/.initial-firstboot}
 YADM_URL=${SYNCOPATED_YADM_URL:-https://github.com/yadm-dev/yadm/raw/master/yadm}
 DOTFILES_URL=${SYNCOPATED_DOTFILES_URL:-https://github.com/b08x/dots.git}
 # Written into the image when osbuild_ansible_pull_repo and
@@ -38,15 +65,21 @@ RC_OK=0
 RC_FAILED=1
 RC_SKIPPED=2
 
-SYSTEM_STEPS=(update toolchains target)
+SYSTEM_STEPS=(update toolchains verify_pull_marker target)
 ANSIBLE_PULL_ENABLED=0
 if [[ -r $ANSIBLE_PULL_CONF ]]; then
   ANSIBLE_PULL_ENABLED=1
-  SYSTEM_STEPS=(update toolchains ansible_pull target)
+  SYSTEM_STEPS=(update toolchains ansible_pull verify_pull_marker target)
 fi
 # Set by update_system when dnf installed or upgraded at least one package.
 UPDATES_INSTALLED=0
+# Set by run_ansible_pull: a completed (successful) pull run happened.
+PULL_SUCCEEDED=0
 declare -A STEP_STATE=()
+
+# Step list drawn by draw_steps: a section title and the active step names.
+SECTION_TITLE=System
+ACTIVE_STEPS=("${SYSTEM_STEPS[@]}")
 
 # Brand palette, sampled from the Syncopated logo: a violet mark and an ember
 # wordmark, each with a dim tone for the light glyphs. Each entry is
@@ -67,6 +100,7 @@ export GUM_CHOOSE_SELECTED_FOREGROUND=${GUM_CHOOSE_SELECTED_FOREGROUND:-${EMBER[
 # mark; the rest is the wordmark. Glyphs in ART_DIM_GLYPHS take the dim tone.
 ART_SPLIT=42
 ART_DIM_GLYPHS=".'\`,:;^\"!Iil"
+
 mapfile -t ART <<'ART'
                     Il
                  "+(tt)>.
@@ -232,16 +266,16 @@ splash() {
 }
 
 banner() {
-  local label
+  local label title=${1:-First login setup}
   label=$(os_label)
   if have_gum; then
     gum style --border double --border-foreground "${VIOLET[0]}" --foreground "${EMBER[0]}" \
       --align center --width 60 --padding "1 2" \
-      "SYNCOPATED" "$label" "First login setup"
+      "SYNCOPATED" "$label" "$title"
   else
     printf '%s\n' \
       "============================================================" \
-      "  SYNCOPATED  |  $label  |  First login setup" \
+      "  SYNCOPATED  |  $label  |  $title" \
       "============================================================"
   fi
 }
@@ -261,10 +295,10 @@ step_lines() {
   done
 }
 
-# draw_steps : print the system steps.
+# draw_steps : print the active step list (SECTION_TITLE + ACTIVE_STEPS).
 draw_steps() {
-  local LINES=('System')
-  step_lines "${SYSTEM_STEPS[@]}"
+  local LINES=("$SECTION_TITLE")
+  step_lines "${ACTIVE_STEPS[@]}"
   local lines=("${LINES[@]}")
   if have_gum; then
     gum style --border rounded --border-foreground "${VIOLET_DIM[0]}" --padding "0 2" "${lines[@]}"
@@ -300,6 +334,29 @@ choose() {
   done
 }
 
+# --- markers ------------------------------------------------------------------
+
+write_stage2_marker() {
+  mkdir -p "$STATE_DIR" && date -Is >"$STAGE2_MARKER"
+}
+
+write_stage2_declined_marker() {
+  mkdir -p "$STATE_DIR" && printf 'declined %s\n' "$(date -Is)" >"$STAGE2_MARKER"
+}
+
+# stage2_done_content : print the stage-2 (or legacy) marker content, or fail.
+stage2_done_content() {
+  local marker content
+  for marker in "$STAGE2_MARKER" "$LEGACY_MARKER"; do
+    if [[ -f $marker ]]; then
+      content=$(<"$marker")
+      printf '%s\n' "$content"
+      return 0
+    fi
+  done
+  return 1
+}
+
 # --- steps ---------------------------------------------------------------------
 
 acquire_lock() {
@@ -320,10 +377,6 @@ ensure_user_path() {
     esac
   done
   export PATH
-}
-
-write_marker() {
-  mkdir -p "$STATE_DIR" && date -Is >"$MARKER"
 }
 
 wait_for_network() {
@@ -349,15 +402,12 @@ install_yadm() {
   return 1
 }
 
-# Install yadm when missing, then print the commands that install the
-# dotfiles. Only the yadm download is run; the clone and bootstrap commands
-# go to stdout without styling so they can be copied as they are.
-print_dotfiles_commands() {
-  install_yadm
-  info "Dotfiles (yadm): run these commands in a terminal to install your dotfiles."
+# Print the command stage 2 runs for the dotfiles clone. Only this one
+# command: yadm clone --bootstrap delegates to yadm's own orchestrator.
+print_stage2_commands() {
+  info "Dotfiles (yadm): this command clones your dotfiles and runs yadm bootstrap."
   printf '  %s\n' \
-    "yadm clone --no-bootstrap $DOTFILES_URL" \
-    "yadm bootstrap"
+    "yadm clone --bootstrap $DOTFILES_URL"
 }
 
 # Apply every available package update. dnf prints "Nothing to do." when
@@ -428,19 +478,36 @@ run_ansible_pull() {
     err "ansible-pull failed (exit $rc). Run later: sudo ansible-pull -U $ANSIBLE_PULL_REPO ${ANSIBLE_PULL_ARGS[*]}"
     return "$RC_FAILED"
   fi
+  PULL_SUCCEEDED=1
   ok "ansible-pull finished"
   return "$RC_OK"
 }
 
+# After a successful ansible-pull run, assert the machine pull marker
+# ($MACHINE_MARKER, written by the workstation playbook) exists. A missing
+# marker means the pull used a partial tag selection; warn and continue.
+verify_pull_marker() {
+  if ! ((PULL_SUCCEEDED)); then
+    info "No successful ansible-pull run; the pull marker was not verified."
+    return "$RC_SKIPPED"
+  fi
+  if [[ -f $MACHINE_MARKER ]]; then
+    ok "Pull marker present: $MACHINE_MARKER"
+    return "$RC_OK"
+  fi
+  warn "ansible-pull reported success but $MACHINE_MARKER is missing (partial tag run?). A full pull writes it."
+  return "$RC_OK"
+}
+
 # Offer a reboot after installed updates. Returns 0 only when the reboot was
-# started. No marker is written, so the splash opens again at the next login,
-# where the update finds nothing to do and setup continues.
+# started. No marker is written, so the upstream hook stays silent anyway and
+# stage 2 takes over at the first graphical login.
 offer_reboot() {
   local action
-  action=$(choose "Updates were installed. Reboot now? Setup continues at the next login." \
+  action=$(choose "Updates were installed. Reboot now? The graphical stage opens at the next login." \
     "Reboot now" "Continue setup") || action="Continue setup"
   [[ $action == "Reboot now" ]] || return 1
-  info "Rebooting. The splash opens again at the next login."
+  info "Rebooting. Stage 2 (yadm dotfiles) opens at the first graphical login."
   if ! sudo systemctl reboot; then
     warn "Could not reboot (sudo failed). Continuing setup."
     return 1
@@ -514,6 +581,198 @@ report() {
   fi
 }
 
+# --- stage 2: delegated yadm setup ---------------------------------------------
+
+# Clone the dotfiles with yadm and run its bootstrap orchestrator. Stage 2
+# delegates: drift preflight and the bootstrap step registry are yadm's own.
+clone_and_bootstrap() {
+  if ! command -v yadm >/dev/null 2>&1; then
+    err "yadm is not available; stage 2 cannot clone the dotfiles."
+    return "$RC_FAILED"
+  fi
+  info "Running: yadm clone --bootstrap $DOTFILES_URL"
+  if yadm clone --bootstrap "$DOTFILES_URL"; then
+    ok "yadm clone --bootstrap finished"
+    return "$RC_OK"
+  fi
+  local rc=$?
+  err "yadm clone --bootstrap failed (exit $rc)."
+  return "$RC_FAILED"
+}
+
+# Write the stage-2 marker and the completion notice. Registered as the
+# "report" step so the registry shows it.
+stage2_report() {
+  write_stage2_marker
+  ok "Dotfiles setup complete. Stage 2 will not open at login again. Run syncopated-firstboot --stage 2 to show the offer anytime."
+  return "$RC_OK"
+}
+
+# stage2_failure_retry MESSAGE : after a failed step offer Retry / Show
+# commands / Abort (the bootstrap failure-menu shape). Returns 0 to retry,
+# 1 to give up (printing the commands first when requested).
+stage2_failure_retry() {
+  local action
+  if ! action=$(choose "$1" "Retry" "Show commands" "Abort"); then
+    return 1
+  fi
+  case $action in
+    Retry) return 0 ;;
+    "Show commands")
+      print_stage2_commands
+      return 1
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# Run the delegated yadm setup: install yadm, clone+bootstrap, report. A
+# failed step offers Retry / Show commands / Abort.
+stage2_run_setup() {
+  local rc
+  while :; do
+    run_step yadm install_yadm
+    rc=$?
+    if ((rc != 0)); then
+      stage2_failure_retry "yadm install failed" && continue
+      return "$RC_FAILED"
+    fi
+    run_step clone+bootstrap clone_and_bootstrap
+    rc=$?
+    if ((rc != 0)); then
+      stage2_failure_retry "yadm clone --bootstrap failed" && continue
+      return "$RC_FAILED"
+    fi
+    break
+  done
+  run_step report stage2_report
+  return "$RC_OK"
+}
+
+# --- stages ---------------------------------------------------------------------
+
+stage1() {
+  splash
+  banner
+  if [[ -f $MACHINE_MARKER ]]; then
+    info "System convergence completed before ($(<"$MACHINE_MARKER")). Running stage 1 again."
+  fi
+  draw_steps
+
+  # System setup: wait for the network, then run the step registry.
+  wait_for_network
+  run_step update update_system
+  run_step toolchains setup_toolchains
+  ((ANSIBLE_PULL_ENABLED)) && run_step ansible_pull run_ansible_pull
+  run_step verify_pull_marker verify_pull_marker
+  run_step target set_graphical_target
+  if ((UPDATES_INSTALLED)) && offer_reboot; then
+    return 0
+  fi
+  report
+  ok "Stage 1 complete. Stage 2 (yadm dotfiles) opens at the first graphical login, or run: syncopated-firstboot --stage 2"
+  prompt_switch_graphical
+}
+
+stage2() {
+  local action previous
+  SECTION_TITLE='Yadm'
+  ACTIVE_STEPS=(yadm clone+bootstrap report)
+  splash
+  banner "Dotfiles setup"
+  if previous=$(stage2_done_content); then
+    info "Yadm setup was completed before ($previous). Showing the offer again."
+  fi
+  draw_steps
+
+  if ! action=$(choose "Set up your dotfiles with yadm?" \
+    "Run yadm setup now" "Show commands" "Skip for this machine"); then
+    info "No choice made. The offer stays available; run syncopated-firstboot --stage 2 to see it again."
+    return "$RC_SKIPPED"
+  fi
+  case $action in
+    "Run yadm setup now")
+      stage2_run_setup
+      return $?
+      ;;
+    "Show commands")
+      install_yadm
+      print_stage2_commands
+      write_stage2_marker
+      ok "Setup complete. Stage 2 will not open at login again. Run syncopated-firstboot --stage 2 to show the offer anytime."
+      return "$RC_OK"
+      ;;
+    *) # Skip for this machine.
+      write_stage2_declined_marker
+      info "Skipped. Stage 2 will not open at login again. Run syncopated-firstboot --stage 2 to show the offer anytime."
+      return "$RC_SKIPPED"
+      ;;
+  esac
+}
+
+summary() {
+  local previous
+  splash
+  banner
+  if [[ -f $MACHINE_MARKER ]]; then
+    info "Stage 1 (system convergence) completed before ($(<"$MACHINE_MARKER"))."
+  else
+    info "Stage 1 (system convergence) is not done yet. Run: syncopated-firstboot --stage 1"
+  fi
+  if previous=$(stage2_done_content); then
+    info "Stage 2 (dotfiles) completed before ($previous)."
+  else
+    info "Stage 2 (dotfiles) has not run yet. Run: syncopated-firstboot --stage 2"
+  fi
+  print_stage2_commands
+}
+
+# --- argument parsing -----------------------------------------------------------
+
+# stage_arg ARGS... : print the stage from --stage 1|2 / --stage=1|2 / -1 / -2
+# and return 0; print nothing and return 1 when no stage was requested;
+# return 2 (with a message on stderr) for an invalid stage value.
+stage_arg() {
+  local i arg next
+  for ((i = 1; i <= $#; i++)); do
+    arg=${!i}
+    case $arg in
+      -1) printf '1\n'; return 0 ;;
+      -2) printf '2\n'; return 0 ;;
+      --stage=1) printf '1\n'; return 0 ;;
+      --stage=2) printf '2\n'; return 0 ;;
+      --stage)
+        next=$((i + 1))
+        if ((next > $#)); then
+          printf 'syncopated-firstboot: --stage needs a value (1 or 2)\n' >&2
+          return 2
+        fi
+        case ${!next} in
+          1) printf '1\n'; return 0 ;;
+          2) printf '2\n'; return 0 ;;
+          *)
+            printf 'syncopated-firstboot: invalid stage: %s (use 1 or 2)\n' "${!next}" >&2
+            return 2
+            ;;
+        esac
+        ;;
+    esac
+  done
+  return 1
+}
+
+# detect_stage : print 1, 2, or 0 (summary) from the session and markers.
+# The automatic triggers never rely on this; they pass the stage explicitly.
+detect_stage() {
+  if [[ -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} ]] && [[ ! -f $MACHINE_MARKER ]]; then
+    printf '1\n'
+  elif [[ -n ${DISPLAY:-} || -n ${WAYLAND_DISPLAY:-} ]] && ! stage2_done_content >/dev/null; then
+    printf '2\n'
+  else
+    printf '0\n'
+  fi
+}
+
 main() {
   if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
     err "Run syncopated-firstboot as your own user, not as root."
@@ -526,28 +785,21 @@ main() {
   ensure_user_path
   trap restore_terminal EXIT
 
-  splash
-  banner
-  [[ -e $MARKER ]] && info "Setup was completed before ($(<"$MARKER")). Running again."
-  draw_steps
-
-  # System setup: runs on every login until the marker exists.
-  wait_for_network
-  run_step update update_system
-  run_step toolchains setup_toolchains
-  ((ANSIBLE_PULL_ENABLED)) && run_step ansible_pull run_ansible_pull
-  run_step target set_graphical_target
-  if ((UPDATES_INSTALLED)) && offer_reboot; then
-    return 0
+  local stage rc
+  stage=$(stage_arg "$@")
+  rc=$?
+  if ((rc == 2)); then
+    return 1
   fi
-  report
-
-  # Dotfiles: print the yadm commands; the user runs them.
-  print_dotfiles_commands
-  write_marker
-  ok "Setup complete. The splash will not open at login again. Run syncopated-firstboot to show these commands again."
-
-  prompt_switch_graphical
+  if [[ -z $stage ]]; then
+    stage=$(detect_stage)
+  fi
+  case $stage in
+    1) stage1 ;;
+    2) stage2 ;;
+    *) summary ;;
+  esac
+  return $?
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

@@ -1,20 +1,25 @@
 #!/usr/bin/env bash
 # syncopated-firstboot-launcher: XDG autostart entry point. Opens a terminal
-# that runs syncopated-firstboot as the logged-in user, unless that user's
-# marker file exists. The script asks for elevated rights itself only for
-# the one system change it makes.
+# that runs stage 2 of syncopated-firstboot (the yadm dotfiles offer) as the
+# logged-in user, unless that user's stage-2 marker already exists (or the
+# legacy firstboot marker from the single-stage splash counts as done).
+# Elevated commands are not this file's business: system convergence runs in
+# the stage-1 console flow, and stage 2 hands everything to the yadm
+# orchestrator it launches. Keep this file free of any elevated-command call.
 
 set -u
 
-marker=${XDG_STATE_HOME:-$HOME/.local/state}/syncopated/firstboot.done
-script=${SYNCOPATED_FIRSTBOOT:-/usr/local/bin/syncopated-firstboot}
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/syncopated"
+stage2_marker="${SYNCOPATED_STAGE2_MARKER:-$state_dir/firstboot-stage2.done}"
+legacy_marker="$state_dir/firstboot.done"
+script="${SYNCOPATED_FIRSTBOOT:-/usr/local/bin/syncopated-firstboot}"
 
-[[ -e $marker ]] && exit 0
+[[ -f $stage2_marker || -f $legacy_marker ]] && exit 0
 [[ ${EUID:-$(id -u)} -ne 0 ]] || exit 0
 
-# The script waits for Enter before exiting, so the printed yadm commands
+# The script waits for Enter before exiting, so the yadm offer and its output
 # stay on screen.
-cmd="SYNCOPATED_PAUSE_ON_EXIT=1 $(printf '%q' "$script")"
+cmd="SYNCOPATED_PAUSE_ON_EXIT=1 $(printf '%q' "$script") --stage 2"
 
 for term in xdg-terminal-exec ptyxis kgx gnome-terminal kitty foot alacritty xterm; do
     command -v "$term" >/dev/null 2>&1 || continue
@@ -27,5 +32,5 @@ for term in xdg-terminal-exec ptyxis kgx gnome-terminal kitty foot alacritty xte
     esac
 done
 
-echo "syncopated-firstboot-launcher: no terminal emulator found; run $script manually." >&2
+echo "syncopated-firstboot-launcher: no terminal emulator found; run $script --stage 2 manually." >&2
 exit 1

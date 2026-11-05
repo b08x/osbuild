@@ -370,22 +370,30 @@ osbuild_output_dir: "/var/tmp/osbuild-images"
 # First-Login Splash
 # =============================================================================
 
-# Append files/firstboot/ (syncopated-firstboot, its launcher, and the XDG
-# autostart entry) to every prepared blueprint. At first graphical login it
-# clones a dotfiles repository with yadm and runs `yadm bootstrap`.
+# Append files/firstboot/ — the 7-file two-stage first-login suite
+# (syncopated-firstboot, its launcher, the XDG autostart entry, the tty1
+# profile hook, syncopated-path.sh, rbenv.sh, syncopated-toolchains) — to
+# every prepared blueprint. Stage 1 (console login) updates the system, sets
+# up toolchains and runs ansible-pull; stage 2 (graphical login) offers the
+# yadm dotfiles bootstrap.
 osbuild_firstboot_enabled: true
 
-# Run `ansible-pull` in the first-login splash, right after `dnf upgrade`.
-# Active only when osbuild_firstboot_enabled is true and both variables are
-# non-empty. The values are written to /etc/syncopated-ansible-pull.conf and
-# the splash runs `sudo ansible-pull -U <repo> <args>`.
+# Run `ansible-pull` in stage 1 of the first-login splash, right after
+# `dnf upgrade`. Active only when osbuild_firstboot_enabled is true and both
+# variables are non-empty. The values are written to /etc/syncopated-ansible-pull.conf
+# and the splash runs `sudo ansible-pull -U <repo> <args>`; the workstation
+# playbook writes the machine pull marker (~/.initial-firstboot, the primary
+# workstation user's home) after a full-tag run.
 #   osbuild_ansible_pull_repo: URL of the repository to pull (-U).
 #   osbuild_ansible_pull_args: list of arguments, or a string split on
-#     whitespace, e.g. ["-C", "main", "-i", "localhost,", "local.yml"].
+#     whitespace. Defaults arm every firstboot-enabled profile; a profile
+#     loaded via `-e @profiles/<name>.yml` can override either key, and
+#     setting osbuild_ansible_pull_repo: "" in a profile disables the conf
+#     (stage 1 then skips the pull step).
 # The image must contain ansible-core (provides ansible-pull) and git;
 # without ansible-pull the splash skips the step.
-osbuild_ansible_pull_repo: ""
-osbuild_ansible_pull_args: []
+osbuild_ansible_pull_repo: "https://gitlab.com/syncopatedX/workstation.git"
+osbuild_ansible_pull_args: ["-C", "development", "-i", "localhost,", "local.yml"]
 
 # Append files/flatpak/flathub.flatpakrepo to every prepared blueprint as
 # /etc/flatpak/remotes.d/flathub.flatpakrepo. flatpak imports it as the
