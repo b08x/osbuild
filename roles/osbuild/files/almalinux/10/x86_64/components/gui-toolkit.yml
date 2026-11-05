@@ -27,3 +27,4 @@ packages:
   - "qt6-qttools"
   - "qt6ct"
   - "xdg-utils"
+  - "yaru-theme"

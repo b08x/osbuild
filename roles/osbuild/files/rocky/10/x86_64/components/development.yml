@@ -56,3 +56,5 @@ packages:
   - "python3-ipykernel"
   - "python3-nbconvert"
   - "pykickstart"
+  - "rubymine"
+  - "trackboi"
