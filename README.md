@@ -1,6 +1,6 @@
-<div align="center">
+<div align="left">
 
-# OSBuild Image Builder & Package Tracker
+# Ansible Project: OSBuild Image Builder & Package Tracker
 
 An Ansible build repository for composing workstation images — unattended installer
 ISOs, bootc containers, application containers, and Vagrant boxes — for Fedora,
