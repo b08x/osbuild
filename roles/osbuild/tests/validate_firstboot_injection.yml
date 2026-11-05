@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT-0
 ---
-# Validation playbook for the first-login splash injection (tasks/blueprint.yml).
+# Preparation of the first-login splash injection (tasks/blueprint.yml).
 # Prepares every static workstation blueprint plus one component-composed render into a
 # temporary output dir, twice each, then checks that each output is valid TOML
-# and carries the three files/firstboot/ entries exactly once, byte-identical.
+# and carries the seven files/firstboot/ entries exactly once, byte-identical.
 #
 #   ansible-playbook roles/osbuild/tests/validate_firstboot_injection.yml
 - name: Validate first-login splash injection

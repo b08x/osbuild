@@ -31,10 +31,11 @@ HARDENING_PATHS = {
     "/etc/systemd/system/syncopated-audit-check.service", "/etc/systemd/system/syncopated-audit-check.timer",
     "/usr/local/bin/syncopated-scan", "/etc/sysconfig/syncopated-scan", "/etc/cockpit/cockpit.conf",
     "/etc/syncopated/openscap-tailoring.json",
-    # Added to firstboot injection after the baseline was recorded (3e63cd25, 330dfd56).
+    # Added to firstboot injection after the baseline was recorded (3e63cd25, 330dfd56),
+    # plus the ansible-pull conf armed by the two-stage-firstboot defaults change.
     "/etc/profile.d/syncopated-firstboot.sh", "/etc/profile.d/syncopated-path.sh",
     "/etc/profile.d/rbenv.sh", "/usr/local/bin/syncopated-toolchains",
-    "/etc/syncopated-user.conf",
+    "/etc/syncopated-user.conf", "/etc/syncopated-ansible-pull.conf",
 }
 # Component packages added after the baseline was rendered (b66940c, 9b06dc2),
 # plus mpv, user-approved for the new desktop component (EPEL on EL 10).

@@ -10,10 +10,16 @@ import pathlib
 import sys
 import tomllib
 
+# The 7 paths injected from files/firstboot/ by tasks/blueprint.yml
+# (_osbuild_firstboot_files). Keep in sync with that list.
 INJECTED = {
     "/usr/local/bin/syncopated-firstboot": "syncopated-firstboot",
     "/usr/local/bin/syncopated-firstboot-launcher": "syncopated-firstboot-launcher",
     "/etc/xdg/autostart/syncopated-firstboot.desktop": "syncopated-firstboot.desktop",
+    "/etc/profile.d/syncopated-firstboot.sh": "syncopated-firstboot.sh",
+    "/etc/profile.d/syncopated-path.sh": "syncopated-path.sh",
+    "/etc/profile.d/rbenv.sh": "rbenv.sh",
+    "/usr/local/bin/syncopated-toolchains": "syncopated-toolchains",
 }
 
 out_dir, src_dir, expected = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), int(sys.argv[3])

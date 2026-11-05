@@ -7,7 +7,15 @@ repo="$HOME/.local/share/yadm/repo.git"
 case ${1:-} in
   introspect) [[ ${2:-} == repo ]] && echo "$repo" ;;
   clone)
-    [[ ${YADM_CLONE_RC:-0} -eq 0 ]] || exit "$YADM_CLONE_RC"
+    # One exit code per clone call: pop a line from the $YADM_RC_QUEUE file;
+    # with no queue (or once it is empty) fall back to $YADM_CLONE_RC / 0.
+    rc=0
+    if [[ -s ${YADM_RC_QUEUE:-} ]]; then
+      rc=$(stub_pop "$YADM_RC_QUEUE")
+    else
+      rc=${YADM_CLONE_RC:-0}
+    fi
+    [[ $rc -eq 0 ]] || exit "$rc"
     mkdir -p "$repo"
     ;;
   bootstrap) exit "${YADM_BOOTSTRAP_RC:-0}" ;;
