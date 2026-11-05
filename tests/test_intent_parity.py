@@ -10,6 +10,11 @@ removing only the intended changes:
 * systemd-journal-upload disabled and the audit check timer enabled
 * the oneAPI description, which no longer mentions interactive partitioning
 * packages added to the components after the baseline (PACKAGES_ADDED)
+* the desktop component consolidation: google-chrome and vscode were merged
+  into desktop, input-remapper moved into desktop out of syncopated
+  (rocky/almalinux) and gnome-desktop/cosmic-desktop (fedora), and desktop
+  newly enables the input-remapper service (SERVICES_ADDED); blueprint
+  package order is therefore compared as a set, not a sequence
 """
 import copy
 import re
@@ -31,8 +36,11 @@ HARDENING_PATHS = {
     "/etc/profile.d/rbenv.sh", "/usr/local/bin/syncopated-toolchains",
     "/etc/syncopated-user.conf",
 }
-# Component packages added after the baseline was rendered (b66940c, 9b06dc2).
-PACKAGES_ADDED = {"python3-passlib", "pykickstart", "systemd-devel"}
+# Component packages added after the baseline was rendered (b66940c, 9b06dc2),
+# plus mpv, user-approved for the new desktop component (EPEL on EL 10).
+PACKAGES_ADDED = {"python3-passlib", "pykickstart", "systemd-devel", "mpv"}
+# Services the desktop consolidation newly enables.
+SERVICES_ADDED = {"input-remapper"}
 DESCRIPTION_CHANGES = {
     "rocky-10-2-workstation-intel-oneapi-components":
         ("Rocky Linux Workstation 10.2 (Intel oneAPI, components, interactive partitioning)",
@@ -45,6 +53,9 @@ def comparable(doc, name, side):
     cust = doc["customizations"]
     if side == "new":
         doc["packages"] = [p for p in doc["packages"] if p["name"] not in PACKAGES_ADDED]
+    # Components moved packages between lists; blueprint package order is
+    # cosmetic to image-builder, so compare as a set sorted by name.
+    doc["packages"] = sorted(doc["packages"], key=lambda p: p["name"])
     cust["installer"].pop("kickstart", None)
     cust.get("openscap", {}).pop("tailoring", None)
     cust.get("openscap", {}).pop("json_tailoring", None)
@@ -60,6 +71,8 @@ def comparable(doc, name, side):
     services = cust.get("services", {})
     services.pop("disabled", None)
     services["enabled"] = [s for s in services.get("enabled", []) if s != "syncopated-audit-check.timer"]
+    if side == "new":
+        services["enabled"] = [s for s in services.get("enabled", []) if s not in SERVICES_ADDED]
     if side == "baseline" and name in DESCRIPTION_CHANGES:
         old, new = DESCRIPTION_CHANGES[name]
         assert doc["description"] == old

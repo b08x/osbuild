@@ -532,7 +532,7 @@ Five targets ship component files and a `frames/workstation.toml`: `rocky/10`, `
 
 | Target | Shared components | Additions |
 |---|---|---|
-| `rocky/10` | `base`, `anaconda`, `gnome-desktop`, `fonts`, `audio`, `multimedia`, `google-chrome`, `vscode`, `intel-graphics`, `development`, `containers-virt`, `cockpit`, `nvidia` | `gui-toolkit`, `intel-oneapi`, `syncopated` (the b08x/syncopated COPR), `openscap-cis-l2-workstation`, `openscap-hipaa`, `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)), `cuda-container` for `frames/container.toml` |
+| `rocky/10` | `base`, `anaconda`, `gnome-desktop`, `desktop`, `fonts`, `audio`, `multimedia`, `intel-graphics`, `development`, `containers-virt`, `cockpit`, `nvidia` | `gui-toolkit`, `intel-oneapi`, `syncopated` (the b08x/syncopated COPR), `openscap-cis-l2-workstation`, `openscap-hipaa`, `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)), `cuda-container` for `frames/container.toml` |
 | `rocky/9` | the same shared names | — |
 | `almalinux/10` | the same shared names | `gui-toolkit`, `syncopated` (the b08x/syncopated COPR), `openscap-cis-l2-workstation`, `openscap-hipaa`, `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)) |
 | `fedora/43` | the same shared names | `sway`, `cosmic-desktop` |

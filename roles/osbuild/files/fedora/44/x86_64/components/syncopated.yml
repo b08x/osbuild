@@ -16,7 +16,6 @@ kernel_args: []
 fragment: syncopated.toml
 packages:
   - "cpulimit"
-  - "input-remapper"
   - "inxi"
   - "vips-devel"
   - "yadm"

@@ -8,18 +8,7 @@ label: "GNOME desktop on Wayland"
 repo_urls: []
 services:
   - "gdm"
-  - "input-remapper"
 kernel_args: []
-flatpaks:
-  - "md.obsidian.Obsidian"
-  - "io.typora.Typora"
-  - "com.github.tchx84.Flatseal"
-  - "org.gnome.Extensions"
-  - "io.github.vikdevelop.SaveDesktop"
-  - "com.saivert.pwvucontrol"
-  - "com.mattjakeman.ExtensionManager"
-  - "page.tesk.Refine"
-  - "com.discordapp.Discord"
 packages:
   - "NetworkManager-l2tp-gnome"
   - "NetworkManager-libreswan-gnome"
@@ -51,7 +40,6 @@ packages:
   - "deja-dup"
   - "gnome-software-rpm-ostree"
   - "gnome-themes-extra"
-  - "input-remapper"
   - "material-design-dark"
   - "numix-icon-theme"
   - "system-config-printer"

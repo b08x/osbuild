@@ -10,4 +10,3 @@ services: []
 kernel_args: []
 packages:
   - "x265"
-  - "obs-studio"

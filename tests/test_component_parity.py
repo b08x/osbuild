@@ -21,7 +21,7 @@ from render import render
 BASELINE = Path(__file__).resolve().parent.parent / "goals" / "component-files-only-tracker" / "baseline"
 
 BASE_LIST = ["base", "anaconda", "gnome-desktop", "fonts", "audio", "multimedia",
-             "google-chrome", "vscode", "intel-graphics", "development",
+             "desktop", "intel-graphics", "development",
              "containers-virt", "cockpit"]
 
 # (render distro, component list, baseline package-set stem)
@@ -41,13 +41,19 @@ PACKAGE_CASES = {
 #   b66940c  python3-passlib (base) and pykickstart (development) on
 #            almalinux/10 and fedora/43 workstations
 #   9b06dc2  systemd-devel in almalinux/10 and fedora/44 base components
+#   (desktop component)  mpv, user-approved for the new desktop component:
+#   fedora/43+44 from the Fedora repos, rocky/9+10 and almalinux/10 from
+#   EPEL. obs-studio likewise on rocky/9 only (EPEL 9; no EL 10 build).
 ADDED_SINCE_BASELINE = {
-    "almalinux-10.2": {"lld", "jupyterlab", "python3-ipykernel", "python3-jupyter-core",
+    "almalinux-10.2": {"lld", "jupyterlab", "mpv", "python3-ipykernel", "python3-jupyter-core",
                        "python3-jupyter-events", "python3-jupyter-server", "python3-jupyterlab-server",
                        "python3-jupyterlab_pygments", "python3-nbconvert",
                        "python3-passlib", "pykickstart", "systemd-devel"},
-    "rocky-9.8": {"lld"},
-    "fedora-43": {"lld", "python3-passlib", "pykickstart"},
+    "rocky-9.8": {"lld", "mpv", "obs-studio"},
+    "fedora-43": {"lld", "mpv", "python3-passlib", "pykickstart"},
+    # No rocky-10.2 workstation case renders here; rocky/10's mpv (EPEL) is
+    # covered by test_intent_parity's PACKAGES_ADDED on the rocky-10-2
+    # example blueprints.
     "rocky-10.2": set(),
 }
 

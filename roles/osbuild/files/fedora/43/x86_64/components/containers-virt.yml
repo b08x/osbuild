@@ -10,9 +10,6 @@ services: []
 kernel_args: []
 # Supplementary groups for the installer users (tasks/credentials.yml).
 user_groups: ["libvirt"]
-flatpaks:
-  - "io.podman_desktop.PodmanDesktop"
-  - "io.dbeaver.DBeaverCommunity"
 packages:
   - "@container-management"
   - "distrobox"

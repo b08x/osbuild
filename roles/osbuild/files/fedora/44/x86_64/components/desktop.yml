@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Blueprint component "desktop" for Fedora 44 (x86_64).
+# Packages and flatpaks that only run within a desktop environment. Absorbs
+# the retired google-chrome and vscode components; the flatpaks moved here
+# from gnome-desktop, cosmic-desktop, audio and containers-virt, and
+# input-remapper and obs-studio moved here from gnome-desktop, cosmic-desktop
+# and multimedia.
+# google-chrome-stable comes from Google's yum repo (x86_64 only). The repo
+# is a depsolve source through repo_urls only. Do NOT add a
+# [[customizations.repositories]] entry or fragment for it: the RPM's %post
+# writes /etc/yum.repos.d/google-chrome.repo (same URL, gpgcheck=1, same
+# signing key), and osbuild's org.osbuild.yum.repos stage creates its file
+# exclusively after the rpm stage, so a blueprint entry with filename
+# google-chrome.repo fails with FileExistsError.
+# code comes from Microsoft's yum repo. repo_urls makes the repo a depsolve
+# source; fragment vscode.toml writes /etc/yum.repos.d/code.repo into the
+# image so dnf can update the package. The RPM does not register the repo
+# itself (its %post repo block is commented out upstream), so there is no
+# file name conflict as there is for google-chrome.
+# mpv and obs-studio resolve from the Fedora base repos.
+# Versions are never pinned here; use osbuild_package_pins.
+label: "Desktop apps and flatpaks that run within a desktop environment"
+repo_urls:
+  - "http://dl.google.com/linux/chrome/rpm/stable/x86_64"
+  - "https://packages.microsoft.com/yumrepos/vscode"
+services:
+  - "input-remapper"
+kernel_args: []
+fragment: vscode.toml
+flatpaks:
+  - "md.obsidian.Obsidian"
+  - "io.typora.Typora"
+  - "com.github.tchx84.Flatseal"
+  - "org.gnome.Extensions"
+  - "io.github.vikdevelop.SaveDesktop"
+  - "com.saivert.pwvucontrol"
+  - "com.mattjakeman.ExtensionManager"
+  - "page.tesk.Refine"
+  - "com.discordapp.Discord"
+  - "org.audacityteam.Audacity"
+  - "org.freac.freac"
+  - "org.pipewire.Helvum"
+  - "io.gitlab.theevilskeleton.Upscaler"
+  - "io.github.ltiber.Pwall"
+  - "io.github.bhack.mini-eq"
+  - "org.nomacs.ImageLounge"
+  - "io.podman_desktop.PodmanDesktop"
+  - "io.dbeaver.DBeaverCommunity"
+packages:
+  - "google-chrome-stable"
+  - "code"
+  - "input-remapper"
+  - "obs-studio"
+  - "mpv"

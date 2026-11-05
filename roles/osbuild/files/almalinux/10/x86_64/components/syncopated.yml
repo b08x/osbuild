@@ -11,10 +11,8 @@ fragment: syncopated.toml
 packages:
   - "cpulimit"
   - "gitflow"
-  - "input-remapper"
   - "inxi"
   # - "ocenaudio"
   - "vips-devel"
   - "yadm"
-  - "yaru-theme"
   - "ydotool"

@@ -55,7 +55,7 @@ def errors_for(intent):
     (lambda i: i.update(distro="fedora-43"), "distro"),   # hardening needs an EL 10 target
     (lambda i: i.update(distro="rocky-10"), "distro"),
     (lambda i: i.update(hostname="Bad_Host"), "hostname"),
-    (lambda i: i["components"].append("openscap-hipaa"), "components.14"),
+    (lambda i: i["components"].append("openscap-hipaa"), "components.13"),
     (lambda i: i.update(users=[]), "users"),
     (lambda i: i["users"][0].update(name="root"), "users.0.name"),
     (lambda i: i["users"][0].update(uid=10), "users.0.uid"),

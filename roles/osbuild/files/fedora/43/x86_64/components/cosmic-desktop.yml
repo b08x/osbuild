@@ -7,16 +7,7 @@ label: "COSMIC desktop environment on Wayland"
 repo_urls: []
 services:
   - "cosmic-greeter"
-  - "input-remapper"
 kernel_args: []
-flatpaks:
-  - "md.obsidian.Obsidian"
-  - "io.typora.Typora"
-  - "com.github.tchx84.Flatseal"
-  - "io.github.vikdevelop.SaveDesktop"
-  - "com.saivert.pwvucontrol"
-  - "page.tesk.Refine"
-  - "com.discordapp.Discord"
 packages:
   - "@cosmic-desktop"
   - "@cosmic-desktop-apps"
@@ -37,6 +28,5 @@ packages:
   - "xorg-x11-server-Xwayland"
   - "zenity"
   - "blueman"
-  - "input-remapper"
   - "system-config-printer"
   - "xarchiver"

@@ -8,14 +8,6 @@ label: "PipeWire audio stack"
 repo_urls: []
 services: []
 kernel_args: []
-flatpaks:
-  - "org.audacityteam.Audacity"
-  - "org.freac.freac"
-  - "org.pipewire.Helvum"
-  - "io.gitlab.theevilskeleton.Upscaler"
-  - "io.github.ltiber.Pwall"
-  - "io.github.bhack.mini-eq"
-  - "org.nomacs.ImageLounge"
 copr_repos:
   - "@audinux/stable-audio"
 packages:

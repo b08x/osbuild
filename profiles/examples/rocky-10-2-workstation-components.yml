@@ -18,11 +18,10 @@ intent:
     - base
     - anaconda
     - gnome-desktop
+    - desktop
     - fonts
     - audio
     - multimedia
-    - google-chrome
-    - vscode
     - gui-toolkit
     - intel-graphics
     - development

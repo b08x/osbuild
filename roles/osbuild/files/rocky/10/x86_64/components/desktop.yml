@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Blueprint component "desktop" for Rocky Linux 10 (x86_64).
+# Packages that only run within a desktop environment. Absorbs the retired
+# google-chrome and vscode components; input-remapper moved here from the
+# syncopated component.
+# google-chrome-stable comes from Google's yum repo (x86_64 only). The repo
+# is a depsolve source through repo_urls only. Do NOT add a
+# [[customizations.repositories]] entry or fragment for it: the RPM's %post
+# writes /etc/yum.repos.d/google-chrome.repo (same URL, gpgcheck=1, same
+# signing key), and osbuild's org.osbuild.yum.repos stage creates its file
+# exclusively after the rpm stage, so a blueprint entry with filename
+# google-chrome.repo fails with FileExistsError.
+# code comes from Microsoft's yum repo. repo_urls makes the repo a depsolve
+# source; fragment vscode.toml writes /etc/yum.repos.d/code.repo into the
+# image so dnf can update the package. The RPM does not register the repo
+# itself (its %post repo block is commented out upstream), so there is no
+# file name conflict as there is for google-chrome.
+# input-remapper resolves from the syncopated COPR (epel-10 chroot). mpv
+# resolves from EPEL 10, so this component carries the EPEL URL base.yml
+# already uses (the merge de-duplicates repo_urls). obs-studio has no EL 10
+# build (not in EPEL 10 or RPM Fusion Free), so it is not listed here.
+# Versions are never pinned here; use osbuild_package_pins.
+label: "Desktop apps that run within a desktop environment"
+repo_urls:
+  - "http://dl.google.com/linux/chrome/rpm/stable/x86_64"
+  - "https://packages.microsoft.com/yumrepos/vscode"
+  - "https://mirror.us.leaseweb.net/epel/10/Everything/x86_64"
+services:
+  - "input-remapper"
+kernel_args: []
+fragment: vscode.toml
+packages:
+  - "google-chrome-stable"
+  - "code"
+  - "input-remapper"
+  - "mpv"

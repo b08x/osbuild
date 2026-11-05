@@ -56,11 +56,10 @@
         - base
         - anaconda
         - gnome-desktop
+        - desktop
         - fonts
         - audio
         - multimedia
-        - google-chrome
-        - vscode
         - intel-graphics
         - development
         - containers-virt
@@ -71,11 +70,10 @@
         - base
         - anaconda
         - gnome-desktop
+        - desktop
         - fonts
         - audio
         - multimedia
-        - google-chrome
-        - vscode
         - intel-graphics
         - development
         - containers-virt

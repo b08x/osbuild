@@ -12,4 +12,3 @@ packages:
   - "ffmpeg"
   - "x264"
   - "x265"
-  - "obs-studio"

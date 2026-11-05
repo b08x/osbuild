@@ -19,11 +19,10 @@ intent:
     - base
     - anaconda
     - cosmic-desktop
+    - desktop
     - fonts
     - audio
     - multimedia
-    - google-chrome
-    - vscode
     - intel-graphics
     - development
     - containers-virt
