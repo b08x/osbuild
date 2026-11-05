@@ -151,7 +151,8 @@ Traditional:           Inverted Pattern (this role):
 3. **Installation**
    - Boots from ISO, asks only LUKS passphrase when `disk.encrypt: true`
    - Boots to `multi-user.target` (set by kickstart `%post`); each user signs in on tty1 with temporary password `syncopated`, chooses new one there
-   - Firstboot splash ends by setting `graphical.target` as default and offering to switch to it (`systemctl isolate`)
+   - Two-stage firstboot: stage 1 (tty1 login) converges the system — update, toolchains, the default-armed `ansible-pull` — and ends by setting `graphical.target` as default and offering to switch to it (`systemctl isolate`); the machine pull marker `~/.initial-firstboot` (written by that pull) silences the hook
+   - Stage 2 opens at the first graphical login via XDG autostart: the `yadm clone --bootstrap` offer, gated on the per-user `firstboot-stage2.done` marker
    - Root locked, `wheel` uses sudo
 
 ### Bootc Container Image

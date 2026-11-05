@@ -227,32 +227,42 @@ the builder hosts (`gir`, `tinybot` — this repository's `builder` group).
 Converging a running machine belongs to Layer 1. The handoff runs through one
 injected script:
 
-1. `roles/osbuild/tasks/blueprint.yml` injects the first-login splash —
-   `/usr/local/bin/syncopated-firstboot`, its launcher, its XDG autostart
-   entry, and its tty1 profile hook (`/etc/profile.d/syncopated-firstboot.sh`)
-   — into every prepared blueprint, gated by `osbuild_firstboot_enabled`
+1. `roles/osbuild/tasks/blueprint.yml` injects the two-stage first-login
+   suite — `/usr/local/bin/syncopated-firstboot`, its launcher, its XDG
+   autostart entry, its tty1 profile hook (`/etc/profile.d/syncopated-firstboot.sh`),
+   `syncopated-toolchains`, `syncopated-path.sh`, and `rbenv.sh` —
+   into every prepared blueprint, gated by `osbuild_firstboot_enabled`
    (on by default; container builds switch it off).
 2. The installed system boots to `multi-user.target` — the kickstart `%post`
-   sets it — so the splash runs at the first interactive tty1 console login,
-   where the profile hook triggers it; a graphical login runs it through the
-   XDG autostart entry instead. The splash updates the system, sets up the
-   language toolchains, runs `sudo ansible-pull` **only when the image carries
-   `/etc/syncopated-ansible-pull.conf`**, then offers a reboot, sets
-   `graphical.target` as the default boot target, and asks whether to switch
-   to the graphical desktop now.
-3. The playbook writes that file only when both `osbuild_ansible_pull_repo`
-   and `osbuild_ansible_pull_args` are set (role defaults: `""` and `[]`). An
-   intent cannot arm the pull; a playbook can. The skip and run paths are
+   sets it — so the first interactive tty1 console login fires **stage 1**
+   (`syncopated-firstboot --stage 1`, passed explicitly by the profile hook):
+   it waits for the network, updates the system, sets up the language
+   toolchains, runs `sudo ansible-pull` **when the image carries
+   `/etc/syncopated-ansible-pull.conf`** (armed by the role defaults), verifies
+   the machine pull marker `~/.initial-firstboot` (written by that pull after
+   a full-tag run), then sets `graphical.target` as the default boot target
+   and offers a reboot when updates were installed. The marker gates the
+   hook, never a by-name run.
+3. The playbook writes the conf when both `osbuild_ansible_pull_repo` and
+   `osbuild_ansible_pull_args` are non-empty — the role defaults now arm both
+   (`https://gitlab.com/syncopatedX/workstation.git`, `-C development -i
+   localhost, local.yml`), so every firstboot-enabled ISO can converge at
+   stage 1. A profile loaded via `-e @profiles/<name>.yml` overrides either
+   key per image; setting `osbuild_ansible_pull_repo: ""` disables the conf
+   (stage 1 then skips the pull). The skip and run paths are
    covered by `roles/osbuild/tests/firstboot/firstboot.bats`.
-4. The splash then offers the user layer: it downloads yadm to `~/.local/bin`
-   when it is missing and prints the clone and bootstrap commands without
-   running them.
+4. The first graphical login fires **stage 2** through the XDG autostart entry
+   (gated on the per-user `firstboot-stage2.done` marker; the legacy
+   `firstboot.done` counts as done too): it offers to AUTO-RUN
+   `yadm clone --bootstrap` — installing yadm to `~/.local/bin` when it is
+   missing — or to print the commands, or to skip for this machine.
 
 One path is deliberately shared. When Layer 1 runs on an image built here —
-the armed first-login pull — `workstation`'s `common` role deploys its own
-`syncopated-firstboot` to the same path, overwriting the injected splash:
-single ownership, next writer wins. The handoff is recorded in
-`workstation/docs/end-to-end-validation.md`.
+the armed first-login pull — `workstation`'s `user` role re-deploys the same
+7-file suite to the same paths from its `files/firstboot/` copy, kept
+byte-identical to this repository's `roles/osbuild/files/firstboot/` SSOT by
+a parity gate: single ownership, one writer, no variant fork. The handoff is
+recorded in `workstation/docs/end-to-end-validation.md`.
 
 The same handoff at mechanic depth — every installed file, mode and step of
 the splash — is [`roles/osbuild/README.md` §First-Login Splash](roles/osbuild/README.md#first-login-splash-yadm-dotfiles).
@@ -261,9 +271,11 @@ the splash — is [`roles/osbuild/README.md` §First-Login Splash](roles/osbuild
 
 - **It does not converge a running host.** Convergence is Layer 1's job; the
   user layer is Layer 2's.
-- **An intent-built ISO does not converge at first login by default.** Without
-  a playbook arming the pull, the splash updates the system and installs
-  yadm's binary — but `local.yml` never runs, so no host convergence happens.
+- **Default-armed convergence is design, not a validated run.** The role
+  defaults arm the stage-1 pull for every firstboot-enabled ISO, but no
+  single continuous run (install → stage-1 pull → marker → stage-2 offer)
+  has been logged across the repositories yet; the seams alone are tested.
+  A profile may explicitly disable the pull (`osbuild_ansible_pull_repo: ""`).
 - **No single run has yet been validated end to end across both repositories.**
   Each repository proves its own stages; the composition is validated at the
   seams — the ISO, the injected splash, the pull entry point. The full

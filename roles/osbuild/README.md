@@ -176,7 +176,7 @@ them; what each mode produces is compared in
 - **Container tooling**: Podman, Docker CE, GPU-accelerated containers
 - **Development tools**: GCC, Python, Node.js, rbenv + ruby-build, Rust, C build headers, Ansible collections
 - **Virtualization**: libvirt, QEMU/KVM, Vagrant
-- **First-boot automation**: an embedded first-login script (`files/firstboot/syncopated-firstboot`) configures the installed system, with an optional playbook-armed `ansible-pull` step
+- **First-boot automation**: an embedded two-stage first-login script (`files/firstboot/syncopated-firstboot`) runs stage 1 system convergence (update, toolchains, the default-armed `ansible-pull`) and a stage 2 yadm dotfiles offer
 - **Error handling**: detailed logging, retry logic, and diagnostics on failure
 
 ## Requirements
@@ -758,47 +758,56 @@ SYNCOPATED_VM_ISO=<iso> python3 -m pytest tests/test_vm_install.py -s   # unatte
 
 ### First-Login Splash (yadm dotfiles)
 
-One plain bash script, `files/firstboot/syncopated-firstboot`, runs at the first interactive login of each user. The installed system boots to `multi-user.target` — the kickstart `%post` sets it — so the profile hook `/etc/profile.d/syncopated-firstboot.sh` runs the script at the first interactive tty1 console login; a graphical login runs it through the XDG autostart entry instead. It shows a splash, updates the system with `dnf`, sets up language toolchains (rbenv global Ruby, uv-managed Python, pipx, Bun), downloads `yadm` when it is missing, and prints the `yadm clone` and `yadm bootstrap` commands for the dotfiles repository (`https://github.com/b08x/dots.git`). It does not run the clone or bootstrap; the user runs them when ready. The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
+One plain bash script, `files/firstboot/syncopated-firstboot`, runs the two-stage first-login flow. The installed system boots to `multi-user.target` — the kickstart `%post` sets it — so the profile hook `/etc/profile.d/syncopated-firstboot.sh` fires **stage 1** (`syncopated-firstboot --stage 1`) at the first interactive tty1 console login: it updates the system with `dnf`, sets up language toolchains (rbenv global Ruby, uv-managed Python, pipx, Bun), runs the armed `ansible-pull`, verifies the machine pull marker `~/.initial-firstboot`, and raises the default boot target to `graphical.target`. The reboot then lands the user in the graphical greeter, where the XDG autostart entry fires **stage 2** (`syncopated-firstboot --stage 2`): an offer to AUTO-RUN `yadm clone --bootstrap` for the dotfiles repository (`https://github.com/b08x/dots.git`) — delegated to yadm's own bootstrap orchestrator (drift preflight, step registry, retry/skip/abort), never reimplemented — or to print the command, or to skip for this machine. With no argument the script detects the mode (no graphical session and no machine marker → stage 1; graphical session and stage 2 not done → stage 2; otherwise a summary splash). The script contains no build-time substitutions; it reads `NAME` and `VERSION_ID` from `/etc/os-release` when it runs, so the same bytes go into every distro's image.
 
 `tasks/blueprint.yml` appends the firstboot files to every prepared blueprint, static or composed, inside one `blockinfile` block (`# BEGIN/END syncopated-firstboot`). The blueprints in `files/` and `templates/blueprint-components.toml.j2` do not contain copies. Edit only `files/firstboot/`; the one exception is `/etc/syncopated-user.conf`, which is rendered from the Jinja2 template `templates/syncopated-user.conf.j2` (see [Firstboot Environment Scripts](#firstboot-environment-scripts)).
 
 | Installed path | Mode | Purpose |
 |---|---|---|
-| `/usr/local/bin/syncopated-firstboot` | 0755 | Splash, system update, toolchain setup, reboot offer, tool report, printed yadm commands |
-| `/usr/local/bin/syncopated-firstboot-launcher` | 0755 | Opens a terminal running the script unless the user's marker exists |
+| `/usr/local/bin/syncopated-firstboot` | 0755 | Two-stage splash: stage 1 (update, toolchains, armed pull, marker verify, graphical target, reboot offer, tool report) and stage 2 (the yadm dotfiles offer) |
+| `/usr/local/bin/syncopated-firstboot-launcher` | 0755 | Opens a terminal running stage 2 unless the user's stage-2 marker (or legacy `firstboot.done`) exists |
 | `/etc/xdg/autostart/syncopated-firstboot.desktop` | 0644 | Starts the launcher at graphical login |
-| `/etc/profile.d/syncopated-firstboot.sh` | 0644 | Runs the splash on interactive tty1 logins when the user's marker is missing; sources `/etc/profile.d/syncopated-path.sh` first, because `/etc/profile.d` collates `syncopated-firstboot.sh` before `syncopated-path.sh` |
+| `/etc/profile.d/syncopated-firstboot.sh` | 0644 | Runs stage 1 (`--stage 1`) on interactive tty1 logins while the machine pull marker `~/.initial-firstboot` is absent; sources `/etc/profile.d/syncopated-path.sh` first, because `/etc/profile.d` collates `syncopated-firstboot.sh` before `syncopated-path.sh` |
 | `/usr/local/bin/syncopated-toolchains` | 0755 | Sets up rbenv global Ruby, uv-managed Python, pipx and Bun |
 | `/etc/profile.d/syncopated-path.sh` | 0644 | Deterministic 7-entry PATH (no Linuxbrew, oneAPI, or ad-hoc paths); re-applies rbenv shims, because `/etc/profile.d` collates `rbenv.sh` before this script |
 | `/etc/profile.d/rbenv.sh` | 0644 | Initializes rbenv shims for all login shells |
 | `/etc/syncopated-user.conf` | 0644 | Sets `WORKSTATION_USER` for deterministic `local.yml` user resolution |
 
-The script runs these steps in order:
+**Stage 1** runs these steps in order (the profile hook fires it only while
+`~/.initial-firstboot` is absent):
 
 1. Waits up to 30 s for the network, then runs `sudo dnf -y upgrade --refresh` in the terminal. A failed update is reported and setup continues; without `dnf` the step is skipped.
 2. Sets up language toolchains by running `/usr/local/bin/syncopated-toolchains`. This installs rbenv global Ruby (4.0.4 by default), uv-managed Python (3.14 by default) with a `python3` symlink in `~/.local/bin`, pipx, and Bun (via `bun.sh`). The step is skipped when `syncopated-toolchains` is not in the image. A failing sub-step makes `syncopated-toolchains` exit non-zero, so the step is marked ✗ (failed); errors are reported but do not stop setup. `ensure_user_path` in both scripts re-adds `~/.local/bin`, `~/.cargo/bin`, `~/go/bin`, `~/.bun/bin`, and the rbenv shims at runtime, so installed tools are usable mid-firstboot without a fresh login.
-3. If `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args` were both set at build time, runs `sudo ansible-pull -U <repo> <args>` right after the update (see the **ansible-pull** paragraph below). A failure is reported and setup continues.
-4. If the update installed anything (dnf did not print `Nothing to do.`), offers **Reboot now** or **Continue setup**. **Reboot now** runs `sudo systemctl reboot` and writes no marker, so the splash opens again at the next login; there the update finds nothing to do, no reboot is offered, and setup continues.
-5. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. The installed system initially boots into `multi-user.target` — the kickstart `%post` sets it — so this step raises the default at the end of setup. Apart from the package update, the optional reboot, and the end-of-run switch prompt (step 9), these are the only system changes. The script does not set DNF repo priorities or install flatpaks.
-6. Prints a ready/missing report for `git yadm gum ansible podman zsh flatpak nvidia-smi ruby uv rbenv bun`. Missing tools do not change the exit status.
-7. Prints the dotfiles commands, unstyled and indented by two spaces, without running them:
+3. If `/etc/syncopated-ansible-pull.conf` is readable — both `osbuild_ansible_pull_repo` and `osbuild_ansible_pull_args` were non-empty at build time — runs `sudo ansible-pull -U <repo> <args>` right after the update (see the **ansible-pull** paragraph below). A failure is reported and setup continues.
+4. After a successful pull, verifies the machine pull marker `~/.initial-firstboot` exists — that pull is the marker's single writer, on full-tag runs only. A missing marker (partial tag run) is a warning; stage 1 does not write it.
+5. If `gdm`, `lightdm`, or `sddm` is installed and the default target is not `graphical.target`, runs `sudo systemctl set-default graphical.target`. The installed system initially boots into `multi-user.target` — the kickstart `%post` sets it — so this step raises the default at the end of stage 1. Apart from the package update and the optional reboot, these are the only system changes. The script does not set DNF repo priorities or install flatpaks.
+6. If the update installed anything (dnf did not print `Nothing to do.`), offers **Reboot now** or **Continue setup**. **Reboot now** runs `sudo systemctl reboot` and does not end stage 1 — the machine pull marker, not a reboot, is what silences the hook.
+7. Prints a ready/missing report for `git yadm gum ansible podman zsh flatpak nvidia-smi ruby uv rbenv bun`. Missing tools do not change the exit status.
+8. When a display manager is installed, asks **Default boot target is now graphical.target. Switch to graphical desktop now?** — **Start graphical desktop** runs `sudo systemctl isolate graphical.target`; **Stay in console** keeps the text session. Without a display manager the prompt is skipped.
 
-   ```bash
-   yadm clone --no-bootstrap https://github.com/b08x/dots.git
-   yadm bootstrap
-   ```
+**Stage 2** (graphical autostart, gated on the per-user
+`~/.local/state/syncopated/firstboot-stage2.done` marker — the legacy
+`firstboot.done` also counts as done) shows the step registry
+`yadm → clone+bootstrap → report` and offers **Run yadm setup now** /
+**Show commands** / **Skip for this machine**:
 
-   When `yadm` is not on `PATH`, the script downloads it to `~/.local/bin/yadm` (`curl -fsSL`, mode 0755) before printing the commands. If the download fails, the equivalent `mkdir -p ~/.local/bin && curl … && chmod 0755 …` line is printed instead. `SYNCOPATED_DOTFILES_URL` and `SYNCOPATED_YADM_URL` change the clone and download URLs.
-8. Writes the marker.
-9. When a display manager is installed, asks **Default boot target is now graphical.target. Switch to graphical desktop now?** — **Start graphical desktop** runs `sudo systemctl isolate graphical.target`; **Stay in console** keeps the text session. Without a display manager the prompt is skipped.
+- **Run yadm setup now** downloads `yadm` to `~/.local/bin/yadm` (`curl -fsSL`, mode 0755) when it is missing, then executes exactly
+
+  ```bash
+  yadm clone --bootstrap https://github.com/b08x/dots.git
+  ```
+
+  delegating drift preflight, the bootstrap step registry, and retry/skip/abort to the yadm bootstrap orchestrator; per-step failures offer Retry / Show commands / Abort. On completion it writes the stage-2 marker.
+- **Show commands** prints the command above (and installs yadm when it is missing; on download failure the equivalent `mkdir -p ~/.local/bin && curl … && chmod 0755 …` line is printed instead). `SYNCOPATED_DOTFILES_URL` and `SYNCOPATED_YADM_URL` change the clone and download URLs.
+- **Skip for this machine** writes the stage-2 marker with a `declined` note and exits `RC_SKIPPED` (2); the offer never nags again but stays runnable by name.
 
 Without `gum`, the script uses plain-text prompts and output. The launcher sets `SYNCOPATED_PAUSE_ON_EXIT=1`, so the window waits for Enter and the printed commands stay on screen.
 
 **Splash.** The script first clears the terminal and draws the Syncopated logo as ASCII art, centered and revealed row by row. The mark is violet and the wordmark is ember. It then waits at a pulsing `press enter to begin` prompt. Colors are 24-bit when `COLORTERM` is `truecolor` or `24bit`, and 256-color otherwise. A terminal narrower than the art shows only the mark. When stdin or stdout is not a terminal, the script prints the art uncolored and continues without waiting. `SYNCOPATED_NO_ANIM=1` removes the row-by-row delay. The same palette colors `gum` prompts and borders. Any `GUM_CHOOSE_*` variable already set in the environment overrides it.
 
-**Marker.** `~/.local/state/syncopated/firstboot.done` (or `$XDG_STATE_HOME/syncopated/firstboot.done`). The script writes it after printing the yadm commands. While it exists, neither the XDG launcher nor the tty1 profile hook does anything at login, for that user only — the marker is the base case that ends this login loop. **Reboot now** leaves no marker, so the splash opens again at the next login.
+**Markers.** Two markers gate the automatic triggers, never a by-name run. The machine pull marker `~/.initial-firstboot` (the primary workstation user's home, `root:root 0644`, one ISO-8601 timestamp) is written ONCE by the workstation ansible pull after a full-tag run — this script and the tty1 hook only `test -f` it; while it is absent the hook re-fires stage 1 at each console login. The per-user stage-2 marker `~/.local/state/syncopated/firstboot-stage2.done` (or `$XDG_STATE_HOME/syncopated/firstboot-stage2.done`) is written by stage 2 on completion, or on Skip with a `declined` note; while it exists the XDG launcher does nothing at login, for that user only. The legacy single-stage marker `firstboot.done` is read-compat only: its existence counts stage 2 as done — so machines already onboarded by the previous splash are never nagged — and it is never written again.
 
-**Rerun.** Run `syncopated-firstboot` from any terminal to print the yadm commands again. The marker does not block a manual run. To restore the login splash, delete the marker.
+**Rerun.** Run `syncopated-firstboot --stage 1` (or `--stage 2`) from any terminal to see that stage's flow and report regardless of markers, or invoke the script by name for the mode-detected stage. The markers gate only the automatic triggers. To restore the stage-2 offer at login, delete `firstboot-stage2.done`; to restore stage 1 at the console, remove `~/.initial-firstboot`.
 
 **ansible-pull.** Set both variables in the playbook (a string `osbuild_ansible_pull_args` is split on whitespace):
 
@@ -807,7 +816,7 @@ osbuild_ansible_pull_repo: https://github.com/example/pull.git
 osbuild_ansible_pull_args: ["-C", "main", "-i", "localhost,", "local.yml"]
 ```
 
-`tasks/blueprint.yml` then appends `/etc/syncopated-ansible-pull.conf` (a sourced shell file with `ANSIBLE_PULL_REPO` and the array `ANSIBLE_PULL_ARGS`) to the blueprint. If either variable is empty, no file is written and the splash has no `ansible_pull` step. The image needs `ansible-core` and `git`; without `ansible-pull` the step is skipped with a warning. The step runs on every login until the marker exists, so the pulled playbook must be idempotent.
+`tasks/blueprint.yml` then appends `/etc/syncopated-ansible-pull.conf` (a sourced shell file with `ANSIBLE_PULL_REPO` and the array `ANSIBLE_PULL_ARGS`) to the blueprint. If either variable is empty, no file is written and stage 1 has no `ansible_pull` step. The role defaults arm both variables (`https://gitlab.com/syncopatedX/workstation.git` / `-C development -i localhost, local.yml`), so every firstboot-enabled ISO bakes the conf; a profile loaded via `-e @profiles/<name>.yml` overrides either key per image, and `osbuild_ansible_pull_repo: ""` disables the pull explicitly. The image needs `ansible-core` and `git`; without `ansible-pull` the step is skipped with a warning. Stage 1 re-fires at every console login until the machine marker exists, so the pulled playbook must be idempotent (its second run reports zero changes and writes no new marker — partial-tag runs deliberately write no marker).
 
 **Disable.** Set `osbuild_firstboot_enabled: false` to prepare blueprints without these files.
 
