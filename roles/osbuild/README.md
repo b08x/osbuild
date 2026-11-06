@@ -953,11 +953,10 @@ podman run --rm --device nvidia.com/gpu=all nvidia/cuda:12.4.1-base-ubuntu22.04 
 
 **Why this matters**: Without CDI, GPU containers require `--device` flags for every NVIDIA device node. CDI enables simple `--device nvidia.com/gpu=all` syntax.
 
-On Fedora 43 and 44 the same fragment excludes the overlapping RPM Fusion
-NVIDIA driver packages via
-`/etc/dnf/repos.override.d/90-nvidia-cuda-excludes.repo`, so DNF resolves
-the proprietary driver stack from the CUDA repo (`cuda-fedora43-x86_64` on
-Fedora 43).
+On Fedora and Enterprise Linux targets, the NVIDIA fragment configures Negativo 17
+repository priority and excludes conflicting packages from RPM Fusion via
+`/etc/dnf/repos.override.d/90-negativo17-overrides.repo`, so DNF resolves
+the proprietary driver and multimedia stacks cleanly from Negativo 17.
 
 ---
 

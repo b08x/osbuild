@@ -481,9 +481,10 @@ def test_injected_files_have_existing_parent_directories(generated, example):
 def test_fedora_nvidia_excludes_rpmfusion_driver_packages(generated, example):
     g = generated[example]
     assert_file_parents_exist(g)
-    override = g.file("/etc/dnf/repos.override.d/90-nvidia-cuda-excludes.repo")
+    override = g.file("/etc/dnf/repos.override.d/90-negativo17-overrides.repo")
     assert override is not None and override["mode"] == "0644"
-    assert "[rpmfusion-nonfree*]" in override["data"]
+    assert "[fedora-nvidia]" in override["data"]
+    assert "[rpmfusion*]" in override["data"]
     assert "excludepkgs=nvidia-* akmod-nvidia xorg-x11-drv-nvidia*" in override["data"]
 
 
