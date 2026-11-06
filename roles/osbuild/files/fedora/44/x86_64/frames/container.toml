@@ -1,0 +1,10 @@
+# Static, non-composable part of the Fedora 44 container blueprint (image-builder type "container").
+# name/description/version/distro and packages are rendered by templates/blueprint-components.toml.j2
+# from the selected components; do not define them here.
+
+[customizations.timezone]
+timezone = "America/New_York"
+
+[customizations.locale]
+languages = ["en_US.UTF-8"]
+keyboard = "us"

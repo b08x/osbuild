@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Prepare a Fedora 44 COSMIC minimal core desktop container.
+#
+# Generates the blueprint and build script:
+#   ansible-playbook playbooks/osbuild-fedora44-cosmic-container.yml
+#
+# Output is an OCI container archive (.tar) built by image-builder's "container"
+# image type, loaded into podman as osbuild_container_tag.
+
+- name: Prepare Fedora 44 COSMIC minimal core desktop container
+  hosts: builder
+  become: true
+  gather_facts: false
+  vars:
+    osbuild_distro: "fedora-44"
+    osbuild_arch: "x86_64"
+    osbuild_image_type: generic-container
+
+    osbuild_blueprint_name: "fedora-44-cosmic-container"
+    osbuild_blueprint_components:
+      - base
+      - cosmic-core
+    osbuild_blueprint_frame_path: "fedora/44/x86_64/frames/container.toml"
+    osbuild_build_bootc: false
+
+    osbuild_kickstart_enabled: false
+    osbuild_kickstart_sudoers: false
+    osbuild_firstboot_enabled: false
+    osbuild_flathub_enabled: false
+
+    osbuild_sources: []
+
+    osbuild_output_dir: "/var/tmp/osbuild-images"
+    osbuild_output_filename: "fedora-44-cosmic-container-{{ _git_commit }}.tar"
+    osbuild_container_tag: "localhost/fedora-44-cosmic-container:{{ _git_commit }}"
+
+    osbuild_build_retries: 1
+
+  pre_tasks:
+    - name: Gather facts as unprivileged connection user
+      ansible.builtin.setup:
+      become: false
+      tags: ["always"]
+
+    - name: Set image name commit
+      ansible.builtin.set_fact:
+        _git_commit: >-
+          {{ lookup('ansible.builtin.pipe',
+             'git -C ' ~ (playbook_dir | quote) ~ ' describe --always --abbrev=7 --dirty --exclude "*"') }}
+      tags: ["always"]
+
+    - name: List image types known to the installed image-builder
+      ansible.builtin.command: image-builder list
+      register: _image_builder_list
+      changed_when: false
+      tags: ["always"]
+
+    - name: Verify image-builder can build the requested distro and image type
+      ansible.builtin.assert:
+        that:
+          - _wanted in _image_builder_list.stdout_lines
+        fail_msg: >-
+          '{{ _wanted }}' is not in `image-builder list` on {{ inventory_hostname }}.
+          Upgrade image-builder or change osbuild_distro.
+        success_msg: "image-builder supports '{{ _wanted }}'."
+      vars:
+        _wanted: "{{ osbuild_distro }} type:{{ osbuild_image_type }} arch:{{ osbuild_arch }}"
+      tags: ["always"]
+
+  roles:
+    - role: osbuild

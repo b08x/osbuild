@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Blueprint component "cosmic-core" for Fedora 44 (x86_64).
+label: "COSMIC desktop environment minimal core without extra applications"
+repo_urls: []
+services: []
+kernel_args: []
+packages:
+  - "@cosmic-desktop"
+  - "cutecosmic-qt6"
+  - "xdg-desktop-portal-cosmic"
+  - "kitty"
+  - "wl-clipboard"
+  - "xorg-x11-server-Xwayland"
