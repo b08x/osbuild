@@ -36,6 +36,7 @@ output/
 !/profiles/b08x-cosmic-path-fix-f44.yml
 !/profiles/b08x-cosmic-path-fix-f44-interactive.yml
 !/profiles/b08x-cosmic-f44-interactive.yml
+!/profiles/almalinux-9-nas.yml
 
 # oh-my-mermaid architecture docs
 .omm/

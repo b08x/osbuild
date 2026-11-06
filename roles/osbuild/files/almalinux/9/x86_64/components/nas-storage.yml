@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Blueprint component "nas-storage" for AlmaLinux 9 (x86_64).
+label: "Network Attached Storage (NAS) array host services and storage tooling"
+repo_urls:
+  - "https://mirror.us.leaseweb.net/epel/9/Everything/x86_64"
+services:
+  - "smb"
+  - "nmb"
+  - "nfs-server"
+  - "smartd"
+kernel_args: []
+packages:
+  - "samba"
+  - "samba-common-tools"
+  - "nfs-utils"
+  - "rpcbind"
+  - "cockpit-storaged"
+  - "btrfs-progs"
+  - "smartmontools"
+  - "mdadm"
+  - "lvm2"
+  - "xfsprogs"
+  - "e2fsprogs"
+  - "parted"
+  - "hdparm"
+  - "targetcli"
+  - "sos"

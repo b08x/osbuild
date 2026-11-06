@@ -283,6 +283,11 @@ BASE_REPOS: Dict[str, List[Tuple[str, str]]] = {
         ("almalinux-crb", "https://repo.almalinux.org/almalinux/10/CRB/x86_64/os/"),
         ("copr-syncopated", "https://download.copr.fedorainfracloud.org/results/b08x/syncopated/epel-10-x86_64/"),
     ],
+    "almalinux/9": [
+        ("almalinux-baseos", "https://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os/"),
+        ("almalinux-appstream", "https://repo.almalinux.org/almalinux/9/AppStream/x86_64/os/"),
+        ("almalinux-crb", "https://repo.almalinux.org/almalinux/9/CRB/x86_64/os/"),
+    ],
     "fedora/43": [
         ("fedora", "https://dl.fedoraproject.org/pub/fedora/linux/releases/43/Everything/x86_64/os/"),
         ("fedora-updates", "https://dl.fedoraproject.org/pub/fedora/linux/updates/43/Everything/x86_64/"),

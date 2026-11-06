@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT-0
+---
+# AlmaLinux 9 Pure Network Attached Storage (NAS) array host.
+#
+#   ansible-playbook playbooks/build.yml -e @profiles/almalinux-9-nas.yml
+#
+intent:
+  version: 1
+  name: almalinux-9-nas
+  description: AlmaLinux 9 Pure Network Attached Storage Host
+  distro: almalinux-9.8
+  arch: x86_64
+  hostname: nas-storage
+  components:
+    - base
+    - anaconda
+    - cockpit
+    - nas-storage
+  hardening: none
+  users:
+    - name: b08x
+      gecos: Robert Pannick
+      groups:
+        - wheel
+  locale:
+    language: en_US.UTF-8
+    keyboard: us
+    timezone: America/New_York
+  remote_logging:
+    enabled: false
