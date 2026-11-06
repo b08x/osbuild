@@ -23,12 +23,21 @@ intent:
     - development
     - containers-virt
     - cockpit
+    - syncopated
+    - nvidia
+    - gui-toolkit
+    - toolchain-runtimes
   hardening: none
+  kickstart_mode: graphical
   users:
     - name: b08x
       gecos: Robert Pannick
       groups:
         - wheel
+        - input
+        - audio
+        - video
+        - render
   locale:
     language: en_US.UTF-8
     keyboard: us
