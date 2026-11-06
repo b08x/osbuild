@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT-0
+---
+# Fedora 44 streamlined with COSMIC desktop and RubyMine.
+#
+#   ansible-playbook playbooks/build.yml -e @profiles/fedora-44-cosmic-rubymine.yml
+#
+intent:
+  version: 1
+  name: fedora-44-cosmic-rubymine
+  description: Streamlined Fedora 44 with COSMIC desktop and RubyMine
+  distro: fedora-44
+  arch: x86_64
+  hostname: studio-cosmic
+  components:
+    - base
+    - anaconda
+    - cosmic-desktop
+    - syncopated
+    - fonts
+    - audio
+    - multimedia
+    - intel-graphics
+    - development
+    - containers-virt
+    - cockpit
+  hardening: none
+  users:
+    - name: b08x
+      gecos: Robert Pannick
+      groups:
+        - wheel
+  locale:
+    language: en_US.UTF-8
+    keyboard: us
+    timezone: America/New_York
+  remote_logging:
+    enabled: false
