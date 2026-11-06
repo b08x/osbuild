@@ -68,25 +68,27 @@ gpgcheck = true
 gpgkeys = ["https://nvidia.github.io/libnvidia-container/gpgkey"]
 enabled = true
 
-# CUDA toolkit and driver packages for Fedora 44
+# Negativo 17 NVIDIA driver and CUDA packages for Fedora 44
 [[customizations.repositories]]
-id = "cuda-fedora44-x86_64"
-name = "CUDA for Fedora 44"
+id = "fedora-nvidia"
+name = "negativo17 - Nvidia"
 baseurls = [
-    "https://developer.download.nvidia.com/compute/cuda/repos/fedora44/x86_64",
+    "https://negativo17.org/repos/nvidia/fedora-44/x86_64/",
 ]
 gpgcheck = true
 gpgkeys = [
-    "https://developer.download.nvidia.com/compute/cuda/repos/fedora44/x86_64/73CD9B30.pub",
+    "https://negativo17.org/repos/RPM-GPG-KEY-slaanesh",
 ]
 enabled = true
 
-# Exclude overlapping NVIDIA driver packages from RPM Fusion Nonfree so DNF
-# resolves the proprietary driver stack exclusively from cuda-fedora44-x86_64.
+# Set Negativo 17 repository priority and exclude conflicting packages from RPM Fusion
 [[customizations.files]]
-path = "/etc/dnf/repos.override.d/90-nvidia-cuda-excludes.repo"
+path = "/etc/dnf/repos.override.d/90-negativo17-overrides.repo"
 mode = "0644"
 data = """
-[rpmfusion-nonfree*]
-excludepkgs=nvidia-* akmod-nvidia xorg-x11-drv-nvidia*
+[fedora-nvidia]
+priority=90
+
+[rpmfusion*]
+excludepkgs=nvidia-* akmod-nvidia xorg-x11-drv-nvidia* ffmpeg* mpv* libdvdcss* gstreamer1-plugin*
 """

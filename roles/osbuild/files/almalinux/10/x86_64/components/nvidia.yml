@@ -4,9 +4,9 @@
 # Split from workstation/almalinux-10-2-workstation-nvidia.toml and workstation/almalinux-10-2-workstation.toml.
 # Entries starting with @ are comps groups. Versions are never pinned here;
 # use osbuild_package_pins.
-label: "NVIDIA proprietary driver, CUDA toolkit and container toolkit"
+label: "NVIDIA proprietary driver, CUDA toolkit and container toolkit (negativo17)"
 repo_urls:
-  - "https://developer.download.nvidia.com/compute/cuda/repos/rhel10/x86_64"
+  - "https://negativo17.org/repos/nvidia/epel-10/x86_64/"
   - "https://nvidia.github.io/libnvidia-container/stable/rpm/x86_64"
 services:
   - "nvidia-cdi-refresh"
@@ -19,13 +19,15 @@ kernel_args:
 fragment: nvidia.toml
 bootc_repos:
   - |
-    cat > /etc/yum.repos.d/nvidia-cuda.repo << 'REPOEOF'
-    [cuda-el10-x86_64]
-    name=CUDA for EL 10
-    baseurl=https://developer.download.nvidia.com/compute/cuda/repos/rhel10/x86_64/
+    cat > /etc/yum.repos.d/epel-nvidia.repo << 'REPOEOF'
+    [epel-nvidia]
+    name=negativo17 - Nvidia
+    baseurl=https://negativo17.org/repos/nvidia/epel-10/x86_64/
     enabled=1
+    skip_if_unavailable=1
     gpgcheck=1
-    gpgkey=https://developer.download.nvidia.com/compute/cuda/repos/rhel10/x86_64/CDF6BA43.pub
+    gpgkey=https://negativo17.org/repos/RPM-GPG-KEY-slaanesh
+    priority=90
     REPOEOF
   - |
     cat > /etc/yum.repos.d/nvidia-container-toolkit.repo << 'REPOEOF'
@@ -37,6 +39,10 @@ bootc_repos:
     gpgkey=https://nvidia.github.io/libnvidia-container/gpgkey
     REPOEOF
 packages:
+  - "akmod-nvidia"
+  - "cuda"
+  - "cuda-devel"
+  - "nvidia-container-toolkit"
   - "nvidia-driver"
   - "nvidia-driver-cuda"
   - "nvidia-driver-cuda-libs"
@@ -45,5 +51,3 @@ packages:
   - "nvidia-persistenced"
   - "nvidia-settings"
   - "nvtop"
-  - "cuda-toolkit"
-  - "nvidia-container-toolkit"

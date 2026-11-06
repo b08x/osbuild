@@ -1,16 +1,28 @@
 # SPDX-License-Identifier: MIT-0
 ---
 # Blueprint component "multimedia" for Rocky Linux 10 (x86_64).
-# Split from workstation/rocky-10-2-workstation-nvidia.toml; every name
-# was verified against live repodata there (2026-10-01). Entries starting
-# with @ are comps groups. Versions are never pinned here; use
-# osbuild_package_pins.
-label: "ffmpeg and codecs (RPM Fusion Free)"
+# Split from workstation/rocky-10-2-workstation-nvidia.toml and workstation/rocky-10-2-workstation.toml.
+# Entries starting with @ are comps groups. Versions are never pinned here;
+# use osbuild_package_pins.
+label: "ffmpeg and codecs (negativo17 Multimedia)"
 repo_urls:
-  - "http://download1.rpmfusion.org/free/el/updates/10/x86_64"
+  - "https://negativo17.org/repos/multimedia/epel-10/x86_64/"
 services: []
 kernel_args: []
+bootc_repos:
+  - |
+    cat > /etc/yum.repos.d/epel-multimedia.repo << 'REPOEOF'
+    [epel-multimedia]
+    name=negativo17 - Multimedia
+    baseurl=https://negativo17.org/repos/multimedia/epel-10/x86_64/
+    enabled=1
+    skip_if_unavailable=1
+    gpgcheck=1
+    gpgkey=https://negativo17.org/repos/RPM-GPG-KEY-slaanesh
+    priority=90
+    REPOEOF
 packages:
   - "ffmpeg"
+  - "mpv"
   - "x264"
   - "x265"

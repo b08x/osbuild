@@ -393,7 +393,8 @@ osbuild_firstboot_enabled: true
 # The image must contain ansible-core (provides ansible-pull) and git;
 # without ansible-pull the splash skips the step.
 osbuild_ansible_pull_repo: "https://gitlab.com/syncopatedX/workstation.git"
-osbuild_ansible_pull_args: ["-C", "development", "-i", "localhost,", "local.yml"]
+osbuild_ansible_pull_args: ["-C", "development", "-i", "localhost,", "local
+.yml", "-e", "desktop_ui_environment=none"]
 
 # Append files/flatpak/flathub.flatpakrepo to every prepared blueprint as
 # /etc/flatpak/remotes.d/flathub.flatpakrepo. flatpak imports it as the

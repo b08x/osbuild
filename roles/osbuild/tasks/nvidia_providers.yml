@@ -24,9 +24,9 @@
       {%-   set provider = none -%}
       {%-   if url is search('developer\.download\.nvidia\.com/compute/cuda') -%}
       {%-     set provider = 'cuda' -%}
-      {%-   elif url is search('fedora-nvidia-lts') -%}
+      {%-   elif url is search('(?:fedora|epel)-nvidia-lts') -%}
       {%-     set provider = 'negativo17-lts' -%}
-      {%-   elif url is search('negativo17\.org/.*fedora-nvidia(?!-lts)') -%}
+      {%-   elif url is search('negativo17\.org/.*(nvidia|multimedia)(?!-lts)') -%}
       {%-     set provider = 'negativo17' -%}
       {%-   elif url is search('rpmfusion\.org/nonfree/.*/nvidia-driver') -%}
       {%-     set provider = 'rpmfusion-nvidia' -%}

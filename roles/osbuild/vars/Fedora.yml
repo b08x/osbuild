@@ -45,6 +45,14 @@ osbuild_repo:
     baseurl: "http://download1.rpmfusion.org/nonfree/fedora/nvidia-driver/{{ _osbuild_distro_major_version }}/x86_64/"
     gpgkey_url: "file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-2020"
     check_gpg: true
+  negativo17-nvidia:
+    baseurl: "https://negativo17.org/repos/nvidia/fedora-{{ _osbuild_distro_major_version }}/x86_64/"
+    gpgkey_url: "https://negativo17.org/repos/RPM-GPG-KEY-slaanesh"
+    check_gpg: true
+  negativo17-multimedia:
+    baseurl: "https://negativo17.org/repos/multimedia/fedora-{{ _osbuild_distro_major_version }}/x86_64/"
+    gpgkey_url: "https://negativo17.org/repos/RPM-GPG-KEY-slaanesh"
+    check_gpg: true
   intel_oneAPI:
     baseurl: "https://yum.repos.intel.com/oneapi/"
     gpgkey_url: "https://yum.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB"

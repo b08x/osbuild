@@ -4,9 +4,25 @@
 # Split from workstation/fedora-workstation-43-nvidia.toml and workstation/fedora-workstation-43.toml.
 # Entries starting with @ are comps groups. Versions are never pinned here;
 # use osbuild_package_pins.
-label: "ffmpeg and codecs (RPM Fusion Free)"
-repo_urls: []
+label: "ffmpeg and codecs (negativo17 Multimedia)"
+repo_urls:
+  - "https://negativo17.org/repos/multimedia/fedora-44/x86_64/"
 services: []
 kernel_args: []
+bootc_repos:
+  - |
+    cat > /etc/yum.repos.d/fedora-multimedia.repo << 'REPOEOF'
+    [fedora-multimedia]
+    name=negativo17 - Multimedia
+    baseurl=https://negativo17.org/repos/multimedia/fedora-44/x86_64/
+    enabled=1
+    skip_if_unavailable=1
+    gpgcheck=1
+    gpgkey=https://negativo17.org/repos/RPM-GPG-KEY-slaanesh
+    priority=90
+    REPOEOF
 packages:
+  - "ffmpeg"
+  - "mpv"
+  - "x264"
   - "x265"

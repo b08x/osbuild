@@ -24,6 +24,9 @@
   hosts: builder
   become: true
   gather_facts: false
+  vars:
+    osbuild_ansible_pull_repo: "https://gitlab.com/syncopatedX/workstation.git"
+    osbuild_ansible_pull_args: ["-C", "development", "-i", "localhost,", "local.yml", "-e", "desktop_ui_environment=cosmic"]
 
   pre_tasks:
     - name: Validate the intent and map it to role variables

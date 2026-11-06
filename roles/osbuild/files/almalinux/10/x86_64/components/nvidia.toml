@@ -68,15 +68,27 @@ gpgcheck = true
 gpgkeys = ["https://nvidia.github.io/libnvidia-container/gpgkey"]
 enabled = true
 
-# CUDA toolkit and driver packages for EL 10
+# Negativo 17 NVIDIA driver and CUDA packages for EL 10
 [[customizations.repositories]]
-id = "cuda-el10-x86_64"
-name = "CUDA for EL 10"
+id = "epel-nvidia"
+name = "negativo17 - Nvidia"
 baseurls = [
-    "https://developer.download.nvidia.com/compute/cuda/repos/rhel10/x86_64",
+    "https://negativo17.org/repos/nvidia/epel-10/x86_64/",
 ]
 gpgcheck = true
 gpgkeys = [
-    "https://developer.download.nvidia.com/compute/cuda/repos/rhel10/x86_64/CDF6BA43.pub",
+    "https://negativo17.org/repos/RPM-GPG-KEY-slaanesh",
 ]
 enabled = true
+
+# Set Negativo 17 repository priority and exclude conflicting packages from RPM Fusion
+[[customizations.files]]
+path = "/etc/dnf/repos.override.d/90-negativo17-overrides.repo"
+mode = "0644"
+data = """
+[epel-nvidia]
+priority=90
+
+[rpmfusion*]
+excludepkgs=nvidia-* akmod-nvidia xorg-x11-drv-nvidia* ffmpeg* mpv* libdvdcss* gstreamer1-plugin*
+"""

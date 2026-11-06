@@ -45,6 +45,14 @@ osbuild_repo:
     baseurl: "http://download1.rpmfusion.org/nonfree/el/updates/{{ _osbuild_distro_major_version }}/{{ osbuild_arch }}/"
     gpgkey_url: "file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-el-{{ _osbuild_distro_major_version }}"
     check_gpg: true
+  negativo17-nvidia:
+    baseurl: "https://negativo17.org/repos/nvidia/epel-{{ _osbuild_distro_major_version }}/{{ osbuild_arch }}/"
+    gpgkey_url: "https://negativo17.org/repos/RPM-GPG-KEY-slaanesh"
+    check_gpg: true
+  negativo17-multimedia:
+    baseurl: "https://negativo17.org/repos/multimedia/epel-{{ _osbuild_distro_major_version }}/{{ osbuild_arch }}/"
+    gpgkey_url: "https://negativo17.org/repos/RPM-GPG-KEY-slaanesh"
+    check_gpg: true
   cuda-el10-x86_64:
     baseurl: "https://developer.download.nvidia.com/compute/cuda/repos/rhel{{ _osbuild_distro_major_version }}/{{ osbuild_arch }}"
     gpgkey_url: "https://developer.download.nvidia.com/compute/cuda/repos/rhel{{ _osbuild_distro_major_version }}/{{ osbuild_arch }}/CDF6BA43.pub"
