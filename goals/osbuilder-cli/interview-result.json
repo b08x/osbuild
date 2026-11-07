@@ -1,0 +1,22 @@
+{
+  "stage": "interview",
+  "title": "OSBuilder CLI Agentic Pipeline Manager",
+  "goalSlug": "osbuilder-cli",
+  "answers": {
+    "repo-boundary": "standalone",
+    "interface-lifecycle": "thor-repl-ratatui-inline",
+    "decision-model-gating": "two-phase-gating",
+    "retrieval-fusion": "multi-source-rrf-rerank",
+    "persistence-telemetry": "dual-layer-sqlite-journald",
+    "workstation-absorption": "decoupled-wrapper",
+    "llm-provider-balance": "cloud-first",
+    "mcp-management": "declarative-config",
+    "agentic-structure": "linear-pipeline-stages",
+    "roda-role": "phase-2-expansion",
+    "mvp-scope": "comprehensive-mvp-with-voice"
+  },
+  "notes": {
+    "roda-role": "Phase 2 expansion. OpenGAP standard: git-native AI agents (opengap -h). Mistral Vibe (vibe -h) migration target.",
+    "mvp-scope": "Comprehensive MVP; include voice input -> transcription (local transcribe.cpp or whisper.cpp Ruby bindings; cloud Groq Whisper, Mistral voxtral-mini-transcribe-realtime) paired with TTS (cloud voxtral-mini or local supertonic-3)."
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "stage": "interview",
+  "title": "OSBuilder CLI Agentic Pipeline Manager",
+  "goalSlug": "osbuilder-cli",
+  "questions": [
+    {
+      "id": "repo-boundary",
+      "prompt": "Where should the osbuilder-cli application codebase physically live during its development and initial delivery?",
+      "description": "Determines workspace isolation and packaging boundary.",
+      "answerMode": "single",
+      "recommendedAnswer": "A dedicated standalone repository (e.g., ~/WorkspaceV3/Syncopated/osbuilder-cli) that coordinates osbuild, workstation, and rpmbuild as decoupled subsystems before absorbing them.",
+      "recommendedOptionIds": ["standalone"],
+      "options": [
+        { "id": "standalone", "label": "Dedicated standalone repository" },
+        { "id": "internal-gem", "label": "Internal gem within osbuild repo" },
+        { "id": "monorepo", "label": "Monorepo merger from day one" }
+      ],
+      "required": true
+    },
+    {
+      "id": "interface-lifecycle",
+      "prompt": "How should ratatui_ruby and thor-interactive divide responsibility for the interface and interaction lifecycle?",
+      "description": "Defines CLI and TUI UX interaction model.",
+      "answerMode": "single",
+      "recommendedAnswer": "Thor REPL with inline Ratatui viewports: thor-interactive manages session state, command routing, and auto-completion, while ratatui_ruby renders inline widgets without hijacking scrollback.",
+      "recommendedOptionIds": ["thor-repl-ratatui-inline"],
+      "options": [
+        { "id": "thor-repl-ratatui-inline", "label": "Thor REPL with inline Ratatui viewports" },
+        { "id": "fullscreen-tui", "label": "Full-screen Ratatui TUI application" },
+        { "id": "dual-mode", "label": "Dual-mode decoupled interface" }
+      ],
+      "required": true
+    },
+    {
+      "id": "decision-model-gating",
+      "prompt": "How should ruby_decision_model gate and orchestrate the transition from deterministic parameters to language model generation?",
+      "description": "Role of decision models in the agent pipeline.",
+      "answerMode": "single",
+      "recommendedAnswer": "Two-phase gating: Pre-dispatch routing (classifies intent, selects pipeline/model, evaluates confidence) + Post-generation validation (scores generated blueprint/kickstart against policy, disk math, and hardening constraints before applying).",
+      "recommendedOptionIds": ["two-phase-gating"],
+      "options": [
+        { "id": "two-phase-gating", "label": "Two-phase gating (pre-dispatch routing + post-generation validation)" },
+        { "id": "pre-dispatch-only", "label": "Pre-dispatch router only" },
+        { "id": "step-by-step-loop", "label": "Step-by-step evaluator in an agent loop" }
+      ],
+      "required": true
+    },
+    {
+      "id": "retrieval-fusion",
+      "prompt": "How should the contextual retrieval engine structure the fusion between local indexes (Lance, FTS5) and external MCP tools (Context7, DeepWiki)?",
+      "description": "Architecture of the RRF retrieval and reranking engine.",
+      "answerMode": "single",
+      "recommendedAnswer": "Multi-source hybrid pipeline: Parallel retrieval (local Lance vector via lancelot + lexical FTS5/phrasekit + external MCP tools via ruby-mcp-client) -> Reciprocal Rank Fusion (rrf) -> Local cross-encoder re-ranking (red-candle) into prompt context.",
+      "recommendedOptionIds": ["multi-source-rrf-rerank"],
+      "options": [
+        { "id": "multi-source-rrf-rerank", "label": "Multi-source hybrid pipeline (Parallel retrieval -> RRF -> local reranking)" },
+        { "id": "tiered-fallback", "label": "Tiered fallback pipeline" },
+        { "id": "agent-tool-calling", "label": "Agent dynamic tool-calling" }
+      ],
+      "required": true
+    },
+    {
+      "id": "persistence-telemetry",
+      "prompt": "How should osbuilder-cli persist pipeline runs, agent decision traces, and system telemetry?",
+      "description": "Persistence and logging layers.",
+      "answerMode": "single",
+      "recommendedAnswer": "Dual-layer: Persistent SQLite database (via ROM/Sequel) for build metadata, decision traces, and RAG sessions + Native systemd-journald for system event streams and live telemetry.",
+      "recommendedOptionIds": ["dual-layer-sqlite-journald"],
+      "options": [
+        { "id": "dual-layer-sqlite-journald", "label": "Dual-layer: SQLite (ROM/Sequel) + Native systemd-journald" },
+        { "id": "journald-centric", "label": "Journald-centric event streaming" },
+        { "id": "flat-file", "label": "Flat-file run manifests" }
+      ],
+      "required": true
+    },
+    {
+      "id": "workstation-absorption",
+      "prompt": "What is the preferred roadmap for osbuilder-cli absorbing the workstation project?",
+      "description": "Relationship with workstation repo.",
+      "answerMode": "single",
+      "recommendedAnswer": "Decoupled wrapper indefinitely: Keep workstation as an independent sibling repository, with osbuilder-cli acting strictly as an agentic controller and query engine over it without merging codebases.",
+      "recommendedOptionIds": ["decoupled-wrapper"],
+      "options": [
+        { "id": "decoupled-wrapper", "label": "Decoupled wrapper indefinitely" },
+        { "id": "phased-absorption", "label": "Phased absorption" },
+        { "id": "immediate-merger", "label": "Immediate codebase merger" }
+      ],
+      "required": true
+    },
+    {
+      "id": "llm-provider-balance",
+      "prompt": "How should osbuilder-cli balance local offline inference (red-candle, Ollama) against cloud LLMs (OpenRouter, Codex, Gemini)?",
+      "description": "Model provider strategy.",
+      "answerMode": "single",
+      "recommendedAnswer": "Cloud-first: Primary reliance on OpenRouter / Anthropic / Gemini / Codex for reasoning and decisions, using local models only for lightweight caching or offline fallback.",
+      "recommendedOptionIds": ["cloud-first"],
+      "options": [
+        { "id": "cloud-first", "label": "Cloud-first (OpenRouter / Codex / Gemini / Anthropic) with local fallback" },
+        { "id": "hybrid-local-first", "label": "Hybrid local-first" },
+        { "id": "air-gapped", "label": "Strictly offline / air-gapped" }
+      ],
+      "required": true
+    },
+    {
+      "id": "mcp-management",
+      "prompt": "How should osbuilder-cli configure and manage connections to MCP servers (Context7, DeepWiki, Ansible, Codebase Memory)?",
+      "description": "MCP server lifecycle and configuration.",
+      "answerMode": "single",
+      "recommendedAnswer": "Declarative config file (~/.config/osbuilder/mcp.json or .mcp.json): Managed by ruby-mcp-client supporting both stdio and SSE transports, with built-in presets for Context7, DeepWiki, Ansible, and Codebase Memory.",
+      "recommendedOptionIds": ["declarative-config"],
+      "options": [
+        { "id": "declarative-config", "label": "Declarative config file (~/.config/osbuilder/mcp.json or .mcp.json)" },
+        { "id": "integrated-process-manager", "label": "Integrated process manager" },
+        { "id": "env-variables", "label": "Environment-variable connection strings" }
+      ],
+      "required": true
+    },
+    {
+      "id": "agentic-structure",
+      "prompt": "How should the agentic reasoning and task execution be structured using ruby_llm-team?",
+      "description": "Agent coordination pattern.",
+      "answerMode": "single",
+      "recommendedAnswer": "Linear Pipeline Stages: A rigid sequence of single-purpose agents (IntentParser -> Validator -> Generator -> Monitor) passing structured state without dynamic peer delegation.",
+      "recommendedOptionIds": ["linear-pipeline-stages"],
+      "options": [
+        { "id": "linear-pipeline-stages", "label": "Linear Pipeline Stages (IntentParser -> Validator -> Generator -> Monitor)" },
+        { "id": "specialized-coworkers", "label": "Specialized Coworker Team" },
+        { "id": "generalist-agent", "label": "Unified Generalist Agent" }
+      ],
+      "required": true
+    },
+    {
+      "id": "roda-role",
+      "prompt": "What role should Roda play within the osbuilder-cli architecture?",
+      "description": "Web and API boundary.",
+      "answerMode": "single",
+      "recommendedAnswer": "Phase 2 daemon expansion: Keep Phase 1 strictly focused on the Thor/Ratatui CLI/TUI, leaving Roda in the gemset for later development of a background service/API.",
+      "recommendedOptionIds": ["phase-2-expansion"],
+      "options": [
+        { "id": "phase-2-expansion", "label": "Phase 2 daemon expansion (Phase 1 CLI/TUI only)" },
+        { "id": "webhook-receiver", "label": "Webhook & Git-agent callback receiver" },
+        { "id": "full-rest-api", "label": "Full REST API server" }
+      ],
+      "required": true
+    },
+    {
+      "id": "mvp-scope",
+      "prompt": "For the Phase 1 MVP of osbuilder-cli, what is the primary end-to-end workflow to validate?",
+      "description": "MVP scope boundary.",
+      "answerMode": "single",
+      "recommendedAnswer": "Comprehensive MVP: Intent Authoring/Build execution + Diagnostic Troubleshooting + Voice Agent (local transcribe.cpp / whisper.cpp and cloud Groq / Mistral Voxtral).",
+      "recommendedOptionIds": ["comprehensive-mvp-with-voice"],
+      "options": [
+        { "id": "comprehensive-mvp-with-voice", "label": "Comprehensive MVP: Intent Authoring/Build + Diagnostics + Voice Agent" },
+        { "id": "intent-authoring-only", "label": "Intent Authoring & Build Execution only" },
+        { "id": "diagnostic-query-only", "label": "Diagnostic & Knowledge Query CLI only" }
+      ],
+      "required": true
+    }
+  ]
+}
