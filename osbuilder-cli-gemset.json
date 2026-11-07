@@ -1,0 +1,1549 @@
+[
+  {
+    "name": "csvreader",
+    "classification": {
+      "primary": "document_parsing",
+      "secondary": null,
+      "sub_categories": [
+        "csv_tabular_formats",
+        "json_yaml_serialization"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "csvreader - read tabular data in the comma-separated values (csv) format the right way (uses best practices out-of-the-box with zero-configuration)",
+      "agent_description": "The `csvreader` gem is a zero-configuration CSV parser that follows best practices for reading tabular data. Use it when you need reliable, out-of-the-box CSV parsing without manual setup. It integrates seamlessly with tools like `csvjson` and `csvyaml` for format conversion, and pairs well with libraries like `tabreader` for advanced table processing. Ideal for data ingestion pipelines, ETL workflows, or any task requiring robust CSV handling.",
+      "attaches_to": "document"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 2,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [
+      "csvjson",
+      "csvyaml",
+      "tabreader"
+    ],
+    "description": "csvreader - read tabular data in the comma-separated values (csv) format the right way (uses best practices out-of-the-box with zero-configuration)",
+    "homepage": "https://github.com/csvreader/csvreader",
+    "source_code_uri": "https://github.com/csvreader/csvreader",
+    "context7_id": "/csvreader/csvreader",
+    "preferred": true,
+    "genai_uses": "csvreader serves as a reliable ETL/preprocessing utility for ingesting and normalizing tabular data (e.g., CSV exports from documents, logs, or knowledge bases) into structured formats, enabling downstream GenAI pipelines like RAG chunking, prompt context assembly, and agent memory ingestion."
+  },
+  {
+    "name": "dotenv",
+    "classification": {
+      "primary": "core_extensions",
+      "secondary": null,
+      "sub_categories": [
+        "environment_system_utilities"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Loads environment variables from `.env`.",
+      "agent_description": "dotenv is a lightweight utility gem that loads environment variables from a `.env` file into `ENV` at runtime. Use it during development to manage configuration secrets (API keys, DB credentials) without hardcoding them. It pairs naturally with web frameworks (Rails, Sinatra) for local config, testing tools (RSpec) for test environment setup, and deployment tools (Capistrano) for environment-specific variables. Avoid in production where secrets should use dedicated vaults (e.g., AWS Secrets Manager).",
+      "attaches_to": "core"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "Loads environment variables from `.env`.",
+    "homepage": "https://github.com/bkeepers/dotenv",
+    "source_code_uri": "https://github.com/bkeepers/dotenv",
+    "context7_id": "/bkeepers/dotenv",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "dry-struct",
+    "classification": {
+      "primary": "runtime_validation",
+      "secondary": null,
+      "sub_categories": [
+        "type_containers_structs"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Typed structs and value objects",
+      "agent_description": "dry-struct provides typed structs and value objects for runtime schema validation in Ruby. Use it to define immutable data structures with strict type constraints (via dry-types) for safer data handling in applications, APIs, or domain models. Integrates seamlessly with dry-types for validation and dry-core for dependency injection. Ideal for replacing plain hashes with validated objects in business logic, form objects, or API contracts. Combine with dry-schema for input validation or Rails models for attribute safety.",
+      "attaches_to": "runtime"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 2,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "dry-core",
+      "dry-types",
+      "ice_nine",
+      "zeitwerk"
+    ],
+    "description": "Typed structs and value objects",
+    "homepage": "https://dry-rb.org/gems/dry-struct",
+    "source_code_uri": "https://github.com/dry-rb/dry-struct",
+    "context7_id": "/dry-rb/dry-struct",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "facets",
+    "classification": {
+      "primary": "core_extensions",
+      "secondary": null,
+      "sub_categories": [
+        "language_core_extensions"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Facets is the premier collection of extension methods for the Ruby programming language. Facets extensions are unique by virtue of their atomicity. They are stored in individual files allowing for highly granular control of requirements. In addition, Facets includes a few additional classes and mixins suitable to a wide variety of applications.",
+      "agent_description": "Facets is a Ruby gem providing atomic, granular extension methods and utility classes to enhance Ruby's core functionality. Use it when you need lightweight, modular additions to Ruby's standard library (e.g., String#camelcase, Array#each_slice) without heavy dependencies. It pairs well with frameworks like Rails (for ActiveSupport alternatives) or CLI tools (for string/array utilities), and is ideal for projects requiring fine-grained control over extensions.",
+      "attaches_to": "core"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "Facets is the premier collection of extension methods for the Ruby programming language. Facets extensions are unique by virtue of their atomicity. They are stored in individual files allowing for highly granular control of requirements. In addition, Facets includes a few additional classes and mixins suitable to a wide variety of applications.",
+    "homepage": "https://rubyworks.github.io/facets",
+    "source_code_uri": "https://github.com/rubyworks/facets",
+    "context7_id": "/rubyworks/facets",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "journald-logger",
+    "classification": {
+      "primary": "developer_tools",
+      "secondary": null,
+      "sub_categories": [
+        "logging_telemetry"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "systemd-journal native logger",
+      "agent_description": "journald-logger is a Ruby gem that provides native integration with systemd's journald logging system, enabling structured, high-performance logging directly to the systemd journal. Use this when deploying Ruby applications on Linux systems with systemd to centralize logs in journald (e.g., for Kubernetes, Docker, or systemd-based servers). It combines well with log aggregation tools (Fluentd, Loki) and monitoring systems (Prometheus) that consume journald logs. Alternative to syslog or file-based logging in systemd environments.",
+      "attaches_to": "developer"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "journald-native"
+    ],
+    "description": "systemd-journal native logger",
+    "homepage": "https://github.com/theforeman/journald-logger",
+    "source_code_uri": "https://github.com/theforeman/journald-logger",
+    "context7_id": "/theforeman/journald-logger",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "net-ssh",
+    "classification": {
+      "primary": "http_networking",
+      "secondary": null,
+      "sub_categories": [
+        "networking_protocols"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Net::SSH: a pure-Ruby implementation of the SSH2 client protocol. It allows you to write programs that invoke and interact with processes on remote servers, via SSH2.",
+      "agent_description": "Net::SSH is a pure-Ruby implementation of the SSH2 client protocol, enabling programs to invoke and interact with processes on remote servers over SSH2. Use it for remote command execution, file transfers, and interactive session management in automation, deployment, and infrastructure tooling. It depends on logger and openssl, so pair it with those for logging and cryptographic operations. It is not a web framework, HTTP client, or job queue; treat it as a low-level remote execution primitive that can be combined with CLI tools (e.g., thor) for remote task runners, or with background job systems for orchestrating remote server workflows.",
+      "attaches_to": "http"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [
+      "logger",
+      "openssl"
+    ],
+    "description": "Net::SSH: a pure-Ruby implementation of the SSH2 client protocol. It allows you to write programs that invoke and interact with processes on remote servers, via SSH2.",
+    "homepage": "https://github.com/net-ssh/net-ssh",
+    "source_code_uri": "https://github.com/net-ssh/net-ssh",
+    "context7_id": "/net-ssh/net-ssh",
+    "preferred": false,
+    "genai_uses": null
+  },
+  {
+    "name": "pry",
+    "classification": {
+      "primary": "developer_tools",
+      "secondary": null,
+      "sub_categories": [
+        "debugging_repl"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Pry is a runtime developer console and IRB alternative with powerful\nintrospection capabilities. Pry aims to be more than an IRB replacement. It is\nan attempt to bring REPL driven programming to the Ruby language.\n",
+      "agent_description": "Pry is an advanced REPL (Read-Eval-Print Loop) and IRB alternative for Ruby, offering deep introspection, syntax highlighting, and powerful debugging features. Use it during development for interactive debugging, runtime inspection of objects, and live code evaluation. Combine with pry-byebug for step debugging, pry-doc for documentation lookup, or pry-rails for Rails integration. Ideal for inspecting complex objects, testing code snippets, or troubleshooting without restarting your application.",
+      "attaches_to": "developer"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 2,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "coderay",
+      "method_source",
+      "reline"
+    ],
+    "description": "Pry is a runtime developer console and IRB alternative with powerful\nintrospection capabilities. Pry aims to be more than an IRB replacement. It is\nan attempt to bring REPL driven programming to the Ruby language.\n",
+    "homepage": "http://pry.github.io",
+    "source_code_uri": "https://github.com/pry/pry",
+    "context7_id": "/pry/pry",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "rubocop",
+    "classification": {
+      "primary": "code_quality_typing",
+      "secondary": null,
+      "sub_categories": [
+        "linters_formatters",
+        "rubocop_extensions"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "RuboCop is a Ruby code style checking and code formatting tool.\nIt aims to enforce the community-driven Ruby Style Guide.\n",
+      "agent_description": "RuboCop is a static code analyzer and formatter for Ruby that enforces the community Ruby Style Guide (or custom configurations). Use it in CI/CD pipelines or pre-commit hooks to automate code quality checks, catch style violations, and maintain consistency across projects. It integrates seamlessly with editors (via LSP), RSpec (for test coverage), and CI tools (GitHub Actions, GitLab CI). Pair with `rubocop-rspec` for Rails projects or `sorbet`/`rbs` for type safety. Ideal for teams prioritizing maintainability and reducing technical debt.",
+      "attaches_to": "code"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 4,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "json",
+      "language_server-protocol",
+      "lint_roller",
+      "parallel",
+      "parser",
+      "rainbow",
+      "regexp_parser",
+      "rubocop-ast",
+      "ruby-progressbar",
+      "unicode-display_width"
+    ],
+    "description": "RuboCop is a Ruby code style checking and code formatting tool.\nIt aims to enforce the community-driven Ruby Style Guide.\n",
+    "homepage": "https://rubocop.org/",
+    "source_code_uri": "https://github.com/rubocop/rubocop/",
+    "context7_id": "/rubocop/rubocop",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "rubocop-ast",
+    "classification": {
+      "primary": "code_quality_typing",
+      "secondary": null,
+      "sub_categories": [
+        "rubocop_extensions",
+        "linters_formatters"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "    RuboCop's Node and NodePattern classes.\n",
+      "agent_description": "rubocop-ast provides RuboCop's AST (Abstract Syntax Tree) parsing and pattern matching utilities via Node and NodePattern classes. Use this gem when building custom RuboCop cops, linters, or static analyzers that need to inspect or transform Ruby code structure. It integrates seamlessly with parser/prism for parsing and is essential for writing rule-based code quality tools. Combine with rubocop for full linting workflows or use standalone for AST-based code analysis in developer tools.",
+      "attaches_to": "code"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "parser",
+      "prism"
+    ],
+    "description": "    RuboCop's Node and NodePattern classes.\n",
+    "homepage": "https://www.rubocop.org/",
+    "source_code_uri": "https://github.com/rubocop/rubocop-ast/",
+    "context7_id": "/rubocop/rubocop-ast",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "ruby-mcp-client",
+    "classification": {
+      "primary": "mcp_tooling",
+      "secondary": null,
+      "sub_categories": [
+        "mcp_clients",
+        "mcp_servers"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Ruby client library for integrating with Model Context Protocol (MCP) servers to access and invoke tools from AI assistants",
+      "agent_description": "Ruby client library for integrating with Model Context Protocol (MCP) servers, enabling AI assistants to discover and invoke tools/actions on remote MCP servers. Use it when building AI-assisted Ruby applications that need to connect to MCP-compliant servers, expose tools to LLMs, or orchestrate tool calls across AI assistants. It depends on faraday and related middleware, so it pairs naturally with HTTP client stacks (e.g., faraday-retry, faraday-follow_redirects) for resilient server communication. Combine with AI/LLM tooling (e.g., ruby_llm, ruby-openai) to bridge MCP servers with LLM agents, or with background job systems if MCP tool invocations need async/queue-based execution.",
+      "attaches_to": "mcp"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 2,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "base64",
+      "faraday",
+      "faraday-follow_redirects",
+      "faraday-retry"
+    ],
+    "description": "Ruby client library for integrating with Model Context Protocol (MCP) servers to access and invoke tools from AI assistants",
+    "homepage": "https://github.com/simonx1/ruby-mcp-client",
+    "source_code_uri": "https://github.com/simonx1/ruby-mcp-client",
+    "context7_id": "/simonx1/ruby-mcp-client",
+    "preferred": false,
+    "genai_uses": "Ruby client library for integrating with Model Context Protocol (MCP) servers, enabling AI assistants to discover, access, and invoke external tools and resources. It serves as a backend integration layer for AI agent tool calling and execution harnesses, allowing GenAI applications to dynamically connect to and orchestrate external services through a standardized protocol."
+  },
+  {
+    "name": "ruby_llm",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [
+        "llm_clients"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Build AI features the Ruby way. A delightful Ruby AI framework that feels at home in Rails: switch models without rewriting your code, then scale from a single call to production agents, RAG, and workflows. Features chat (text, images, audio, PDFs), image generation, embeddings, tools (function calling), structured output, Rails integration, and streaming. Works with OpenAI, Azure, Anthropic, Google Gemini, Vertex AI, AWS Bedrock, xAI, Cohere, DeepSeek, Mistral, Perplexity, OpenRouter, ElevenLabs, Deepgram, Ollama and GPUStack (local models), and any OpenAI-compatible API. Plain Ruby with a small set of runtime dependencies.",
+      "agent_description": "ruby_llm is a Ruby AI framework for building AI features: chat (text, images, audio, PDFs), image generation, embeddings, tools/function calling, structured output, streaming, and Rails integration. It abstracts multiple providers (OpenAI, Azure, Anthropic, Google Gemini, Vertex AI, AWS Bedrock, xAI, Cohere, DeepSeek, Mistral, Perplexity, OpenRouter, ElevenLabs, Deepgram, Ollama, GPUStack) behind a consistent API, enabling model switching without code changes and scaling from single calls to production agents, RAG, and workflows. Use it when you need a delightful, Rails-friendly way to add LLM capabilities to a Ruby/Rails app. It depends on faraday-family HTTP clients for provider communication, schematist for structured output/schemas, and marcel for parsing, so pair it with HTTP/networking and schema/validation tools as needed.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 4,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "base64",
+      "faraday",
+      "faraday-multipart",
+      "faraday-net_http",
+      "faraday-retry",
+      "json",
+      "marcel",
+      "schematist",
+      "zeitwerk"
+    ],
+    "description": "Build AI features the Ruby way. A delightful Ruby AI framework that feels at home in Rails: switch models without rewriting your code, then scale from a single call to production agents, RAG, and workflows. Features chat (text, images, audio, PDFs), image generation, embeddings, tools (function calling), structured output, Rails integration, and streaming. Works with OpenAI, Azure, Anthropic, Google Gemini, Vertex AI, AWS Bedrock, xAI, Cohere, DeepSeek, Mistral, Perplexity, OpenRouter, ElevenLabs, Deepgram, Ollama and GPUStack (local models), and any OpenAI-compatible API. Plain Ruby with a small set of runtime dependencies.",
+    "homepage": "https://rubyllm.com",
+    "source_code_uri": "https://github.com/crmne/ruby_llm",
+    "context7_id": "/crmne/ruby_llm",
+    "preferred": true,
+    "genai_uses": "ruby_llm is a full-stack Ruby GenAI framework for building AI features in Rails, providing a unified interface for chat, embeddings, tools/function calling, structured output, and streaming across multiple model providers, enabling developers to scale from single calls to production agents, RAG, and workflows."
+  },
+  {
+    "name": "sequel",
+    "classification": {
+      "primary": "persistence",
+      "secondary": null,
+      "sub_categories": [
+        "relational_orms"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "The Database Toolkit for Ruby",
+      "agent_description": "Sequel is a lightweight, flexible ORM and database toolkit for Ruby that provides a clean DSL for database interactions, raw SQL support, and advanced features like dataset manipulation, migrations, and connection pooling. Use it when you need fine-grained control over SQL queries, multi-database support, or a lightweight alternative to ActiveRecord. It integrates well with web frameworks (Rails, Sinatra), background job systems (Sidekiq), and caching layers (Redis), making it ideal for data-intensive applications requiring performance and flexibility.",
+      "attaches_to": "persistence"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 4,
+      "coupling": 1,
+      "abstraction_leak": "high"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [
+      "bigdecimal"
+    ],
+    "description": "The Database Toolkit for Ruby",
+    "homepage": "https://sequel.jeremyevans.net",
+    "source_code_uri": "https://github.com/jeremyevans/sequel",
+    "context7_id": "/jeremyevans/sequel",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "shared_tools",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [
+        "llm_clients"
+      ],
+      "confidence": 0.95
+    },
+    "role": {
+      "description": "SharedTools provides a collection of reusable common tools\nfor Ruby applications using ruby_llm gem.\n",
+      "agent_description": "SharedTools is a Ruby gem that bundles reusable common tools for Ruby applications, explicitly designed to integrate with the ruby_llm gem. It provides a shared toolkit layer that can be combined with LLM clients, MCP (Model Context Protocol) servers/clients, and standard Ruby utilities. Use it when building AI/LLM-powered Ruby applications that need consistent, reusable helper tools across components. It pairs naturally with ruby_llm for LLM interactions, ruby_llm-mcp for MCP protocol support, and core Ruby libraries like bigdecimal and nokogiri for data handling. Its modular design makes it suitable for agent frameworks, prompt tooling, and LLM workflow orchestration.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 2,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "bigdecimal",
+      "nokogiri",
+      "ruby_llm",
+      "ruby_llm-mcp",
+      "zeitwerk"
+    ],
+    "description": "SharedTools provides a collection of reusable common tools\nfor Ruby applications using ruby_llm gem.\n",
+    "homepage": "https://github.com/madbomber/shared_tools",
+    "source_code_uri": "https://github.com/madbomber/shared_tools",
+    "context7_id": "/madbomber/shared_tools",
+    "preferred": true,
+    "genai_uses": "SharedTools provides a reusable collection of common tools for Ruby applications using the ruby_llm gem, enabling AI agent tool calling, execution harnesses, and shared utility functions in GenAI backend workflows."
+  },
+  {
+    "name": "sqlite3",
+    "classification": {
+      "primary": "persistence",
+      "secondary": null,
+      "sub_categories": [
+        "database_drivers"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Ruby library to interface with the SQLite3 database engine (http://www.sqlite.org). Precompiled\nbinaries are available for common platforms for recent versions of Ruby.\n",
+      "agent_description": "The `sqlite3` gem provides a Ruby interface to the SQLite3 database engine, enabling direct database operations (CRUD, queries, transactions) in applications. Use it for lightweight, file-based databases in development, testing, or small-scale production apps where simplicity and zero-configuration are preferred over client-server setups. Commonly combined with ORMs like ActiveRecord (for Rails) or Sequel, or used standalone for direct SQL access. Requires `mini_portile2` for building native extensions on supported platforms.",
+      "attaches_to": "persistence"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 4,
+      "coupling": 1,
+      "abstraction_leak": "high"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [
+      "mini_portile2"
+    ],
+    "description": "Ruby library to interface with the SQLite3 database engine (http://www.sqlite.org). Precompiled\nbinaries are available for common platforms for recent versions of Ruby.\n",
+    "homepage": "https://github.com/sparklemotion/sqlite3-ruby",
+    "source_code_uri": "https://github.com/sparklemotion/sqlite3-ruby",
+    "context7_id": "/sparklemotion/sqlite3-ruby",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "tty-command",
+    "classification": {
+      "primary": "cli_libraries",
+      "secondary": null,
+      "sub_categories": [
+        "terminal_styling"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Execute shell commands with pretty output logging and capture their stdout, stderr and exit status. Redirect stdin, stdout and stderr of each command to a file or a string.",
+      "agent_description": "tty-command is a Ruby CLI library for executing shell commands with enhanced output logging, capturing stdout/stderr/exit status, and redirecting I/O streams. Use it when building CLI tools that need to run system commands (e.g., git operations, package managers) with clean, colorized logging. It pairs well with tty-prompt for interactive UIs, pastel for styling, and can integrate with background_jobs gems (e.g., system calls in Sidekiq jobs) or developer_tools (e.g., logging command execution in debug sessions).",
+      "attaches_to": "cli"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "pastel"
+    ],
+    "description": "Execute shell commands with pretty output logging and capture their stdout, stderr and exit status. Redirect stdin, stdout and stderr of each command to a file or a string.",
+    "homepage": "https://ttytoolkit.org",
+    "source_code_uri": "https://github.com/piotrmurach/tty-command",
+    "context7_id": "/piotrmurach/tty-command",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "tty-config",
+    "classification": {
+      "primary": "cli_libraries",
+      "secondary": null,
+      "sub_categories": [
+        "terminal_ui"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "A highly customisable application configuration interface for building terminal tools. It supports many file formats such as YAML, JSON, TOML, INI, HCL and Java Properties.",
+      "agent_description": "tty-config is a Ruby gem for building robust terminal tools with customizable configuration management. It supports multiple file formats (YAML, JSON, TOML, INI, HCL, Java Properties) and provides a unified interface for loading, validating, and merging configuration files. Use it when developing CLI applications that need user-configurable settings, environment-specific overrides, or structured configuration files. It pairs well with other CLI tools like tty-prompt for interactive configuration, dry-schema for validation, and dotenv for environment variables. Ideal for developer tools, automation scripts, or any Ruby CLI requiring maintainable configuration.",
+      "attaches_to": "cli"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "A highly customisable application configuration interface for building terminal tools. It supports many file formats such as YAML, JSON, TOML, INI, HCL and Java Properties.",
+    "homepage": "https://ttytoolkit.org",
+    "source_code_uri": "https://github.com/piotrmurach/tty-config",
+    "context7_id": "/piotrmurach/tty-config",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "yajl-ruby",
+    "classification": {
+      "primary": "document_parsing",
+      "secondary": null,
+      "sub_categories": [
+        "json_yaml_serialization"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Ruby C bindings to the excellent Yajl JSON stream-based parser library.",
+      "agent_description": "yajl-ruby provides high-performance, streaming JSON parsing and generation via C bindings to the Yajl library. Use it when processing large JSON files or streams where memory efficiency matters (e.g., API responses, log files). Combine with HTTP clients (httparty/faraday) for streaming JSON APIs or with background job systems (sidekiq) for async processing. Avoid if you need DOM-style JSON manipulation (use oj or json instead).",
+      "attaches_to": "document"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "Ruby C bindings to the excellent Yajl JSON stream-based parser library.",
+    "homepage": "https://github.com/brianmario/yajl-ruby",
+    "source_code_uri": "http://github.com/brianmario/yajl-ruby",
+    "context7_id": "/brianmario/yajl-ruby",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "yaml",
+    "classification": {
+      "primary": "document_parsing",
+      "secondary": null,
+      "sub_categories": [
+        "json_yaml_serialization"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "YAML Ain't Markup Language",
+      "agent_description": "The `yaml` gem provides core YAML parsing and serialization for Ruby, enabling structured data interchange between Ruby programs and external systems. Use it to read/write YAML files (e.g., configs, fixtures, or API responses) or convert between YAML and Ruby hashes/arrays. It\u2019s a foundational dependency for many gems (e.g., Rails, Jekyll) and integrates seamlessly with document generation, static site tools, or CLI apps needing YAML I/O. Avoid reinventing YAML handling\u2014this gem is battle-tested and included in Ruby\u2019s stdlib by default.",
+      "attaches_to": "document"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "YAML Ain't Markup Language",
+    "homepage": "https://github.com/ruby/yaml",
+    "source_code_uri": "https://github.com/ruby/yaml",
+    "context7_id": "/ruby/yaml",
+    "preferred": false,
+    "genai_uses": null
+  },
+  {
+    "name": "roda",
+    "classification": {
+      "primary": "web_frameworks",
+      "secondary": null,
+      "sub_categories": [
+        "micro_frameworks",
+        "rack_middleware"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Routing tree web toolkit",
+      "agent_description": "Roda is a lightweight, high-performance routing tree web toolkit for Ruby that leverages Rack middleware. It excels in building modular, efficient web applications with minimal overhead, offering a flexible routing DSL and composable architecture. Use Roda when you need a performant alternative to Rails or Sinatra for small-to-medium APIs/services, or when you want fine-grained control over request handling. It integrates seamlessly with Rack middleware (e.g., authentication, caching) and pairs well with persistence layers (ActiveRecord/Sequel), background jobs (Sidekiq), or frontend toolkits (Turbo/Hotwire).",
+      "attaches_to": "web"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 5,
+      "coupling": 1,
+      "abstraction_leak": "high"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "rack"
+    ],
+    "description": "Routing tree web toolkit",
+    "homepage": "https://roda.jeremyevans.net",
+    "source_code_uri": "https://github.com/jeremyevans/roda",
+    "context7_id": "/jeremyevans/roda",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "schematist",
+    "classification": {
+      "primary": "runtime_validation",
+      "secondary": null,
+      "sub_categories": [
+        "schema_validation"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "A compact Ruby DSL for building standards-oriented JSON Schema documents from Ruby.",
+      "agent_description": "Schematist is a lightweight Ruby DSL for programmatically generating JSON Schema documents. Use it when you need to define structured data schemas in Ruby (e.g., for API contracts, configuration validation, or OpenAPI specs) while maintaining clean, maintainable code. It integrates well with validation libraries (e.g., dry-validation), API frameworks (e.g., Grape, Rails), and documentation tools (e.g., RSwag) to enforce schema consistency across your stack.",
+      "attaches_to": "runtime"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "A compact Ruby DSL for building standards-oriented JSON Schema documents from Ruby.",
+    "homepage": "https://github.com/crmne/schematist#readme",
+    "source_code_uri": "https://github.com/crmne/schematist",
+    "context7_id": "/crmne/schematist",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "ruby_decision_model",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [
+        "agent_frameworks"
+      ],
+      "confidence": 0.92
+    },
+    "role": {
+      "description": "Decision models answer typed questions about a state instead of generating text. ruby_decision_model builds noul (yes/no probability), choice, and score questions, posts them with a state and optional images, audio, and video to a decision-model provider (OpenRouter, Typesafe, OpenAI, Cloudflare, Perplexity, Databricks, or any System One server such as Ollama), and returns the same normalized answers with probabilities, confidence, legends, and usage whichever vendor served them. Retries follow the official Typesafe SDKs.",
+      "agent_description": "ruby_decision_model is an AI decision-model client gem that sends typed questions (yes/no probability, choice, and score) with optional images, audio, and video to a decision-model provider (OpenRouter, Typesafe, OpenAI, Cloudflare, Perplexity, Databricks, or any System One server such as Ollama) and returns normalized answers with probabilities, confidence, legends, and usage. It is not a general text-generation LLM client; it is specialized for structured decision/question-answering workflows. Use it when you need deterministic, typed decision outputs from multiple AI providers with consistent schemas and retry behavior following the official Typesafe SDKs. It can combine with HTTP clients (e.g., faraday, httparty) for custom transport, with background job queues (e.g., sidekiq) to batch or async-decouple decision calls, and with persistence (e.g., activerecord, redis) to cache results or store decision states. It is distinct from generic LLM client gems because it focuses on decision/question answering rather than text generation, and it is not a web framework, server, job queue, or document tool.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "Decision models answer typed questions about a state instead of generating text. ruby_decision_model builds noul (yes/no probability), choice, and score questions, posts them with a state and optional images, audio, and video to a decision-model provider (OpenRouter, Typesafe, OpenAI, Cloudflare, Perplexity, Databricks, or any System One server such as Ollama), and returns the same normalized answers with probabilities, confidence, legends, and usage whichever vendor served them. Retries follow the official Typesafe SDKs.",
+    "homepage": "https://github.com/obie/ruby_decision_model",
+    "source_code_uri": "https://github.com/obie/ruby_decision_model",
+    "context7_id": "/obie/ruby_decision_model",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "rubydex",
+    "classification": {
+      "primary": "code_quality_typing",
+      "secondary": null,
+      "sub_categories": [
+        "security_static_analysis"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "A high-performance static analysis suite for Ruby, built in Rust with Ruby APIs",
+      "agent_description": "rubydex is a high-performance static analysis suite for Ruby implemented in Rust with Ruby APIs. It parses Ruby source code and produces structured type/usage information, making it useful for static analysis, type inference, IDE tooling, and code quality pipelines. Use it when you need fast, reliable Ruby source introspection beyond runtime reflection. It pairs well with type checkers (e.g., sorbet, rbs), linters, and editor/IDE integrations to power static analysis features, and can be combined with code generation or refactoring tools that require precise symbol and method resolution.",
+      "attaches_to": "code"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "A high-performance static analysis suite for Ruby, built in Rust with Ruby APIs",
+    "homepage": "https://github.com/Shopify/rubydex",
+    "source_code_uri": "https://github.com/Shopify/rubydex",
+    "context7_id": "/marcoroth/rubydex",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "cucumber",
+    "classification": {
+      "primary": "testing_qa",
+      "secondary": null,
+      "sub_categories": [],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Behaviour Driven Development with elegance and joy",
+      "agent_description": "Cucumber is a Behaviour Driven Development (BDD) testing framework for Ruby. It lets teams write executable specifications in plain-language Gherkin feature files, which are then mapped to step definitions in Ruby. Use it to define, document, and validate expected application behavior through automated acceptance tests. It is commonly combined with a test runner (e.g., rake or minitest), step definition libraries, and browser/HTTP drivers (e.g., capybara, selenium-webdriver, or webmock) to cover integration and end-to-end scenarios. Its dependency set (cucumber-core, cucumber-cucumber-expressions, cucumber-html-formatter, cucumber-query, etc.) provides the runtime engine, expression parsing, reporting, and query support needed to execute and format BDD scenarios.",
+      "attaches_to": "testing"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 4,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "base64",
+      "builder",
+      "cucumber-ci-environment",
+      "cucumber-core",
+      "cucumber-cucumber-expressions",
+      "cucumber-html-formatter",
+      "cucumber-query",
+      "diff-lcs",
+      "logger",
+      "mini_mime",
+      "multi_test",
+      "sys-uname"
+    ],
+    "description": "Behaviour Driven Development with elegance and joy",
+    "homepage": "https://cucumber.io/",
+    "source_code_uri": "https://github.com/cucumber/cucumber-ruby",
+    "context7_id": "/cucumber/cucumber-ruby",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "cucumber-gherkin",
+    "classification": {
+      "primary": "testing_qa",
+      "secondary": null,
+      "sub_categories": [],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "Gherkin parser",
+      "agent_description": "cucumber-gherkin is a Gherkin parser that tokenizes and parses Gherkin feature files (Given/When/Then scenarios) into structured AST nodes. It is used as the core parsing layer for Cucumber BDD test suites, converting plain-text feature files into machine-readable step definitions. Use it when you need to read, transform, or analyze Gherkin syntax, or when building custom Cucumber runners/editors. It typically pairs with cucumber-ruby (which provides the runtime and step definition glue) and cucumber-messages (for serialization of parsed artifacts).",
+      "attaches_to": "testing"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "cucumber-messages"
+    ],
+    "description": "Gherkin parser",
+    "homepage": "https://github.com/cucumber/gherkin",
+    "source_code_uri": "https://github.com/cucumber/gherkin",
+    "context7_id": "/cucumber/gherkin",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "ratatui_ruby",
+    "classification": {
+      "primary": "cli_libraries",
+      "secondary": null,
+      "sub_categories": [
+        "terminal_output"
+      ],
+      "confidence": 0.99
+    },
+    "role": {
+      "description": "\n== Terminal UIs, the Ruby Way\n\nRatatuiRuby[https://rubygems.org/gems/ratatui_ruby] is a RubyGem built on\nRatatui[https://ratatui.rs], a leading TUI library written in\nRust[https://rust-lang.org]. You get native performance with the joy of Ruby.\n\n  gem install ratatui_ruby\n\n{rdoc-image:https://ratatui-ruby.dev/hero.gif}[https://www.ratatui-ruby.dev/docs/v0.10/examples/app_cli_rich_moments/README_md.html]\n\n=== Rich Moments\n\nAdd a spinner, a progress bar, or an inline menu to your CLI script. No\nfull-screen takeover. Your terminal history stays intact.\n\n==== Inline Viewports\n\nStandard TUIs erase themselves on exit. Your carefully formatted CLI output\ndisappears. Users lose their scrollback.\n\n<b>Inline viewports</b> solve this. They occupy a fixed number of lines, render\nrich UI, then leave the output in place when done.\n\nPerfect for spinners, menus, progress indicators\u2014any brief moment of richness.\n\n  require \"ratatui_ruby\"\n\n  RatatuiRuby.run(viewport: :inline, height: 1) do |tui|\n    until connected?\n      status = tui.paragraph(text: \"\\#{spin} Connecting...\")\n      tui.draw { |frame| frame.render_widget(status, frame.area) }\n    end\n  end\n\n=== Build Something Real\n\nFull-screen applications with {keyboard and mouse input}[https://www.ratatui-ruby.dev/docs/v0.10/examples/app_all_events/README_md.html]. The managed loop\nsets up the terminal and restores it on exit, even after crashes.\n\n  RatatuiRuby.run do |tui|\n    loop do\n      tui.draw do |frame|\n        frame.render_widget(\n          tui.paragraph(text: \"Hello, RatatuiRuby!\", alignment: :center),\n          frame.area\n        )\n      end\n\n      case tui.poll_event\n      in { type: :key, code: \"q\" } then break\n      else nil\n      end\n    end\n  end\n\n==== Widgets included:\n\n[Layout]\n  {Block}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_block/README_md.html],\n  {Center}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_center/README_md.html],\n  {Clear (Popup, Modal)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_popup/README_md.html],\n  {Layout (Split, Grid)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_layout_split/README_md.html],\n  {Overlay}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_overlay/README_md.html]\n[Data]\n  {Bar Chart}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_barchart/README_md.html],\n  {Chart}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_chart/README_md.html],\n  {Gauge}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_gauge/README_md.html],\n  {Line Gauge}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_line_gauge/README_md.html],\n  {Sparkline}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_sparkline/README_md.html],\n  {Table}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_table/README_md.html]\n[Text]\n  {Cell}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_cell/README_md.html],\n  {List}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_list/README_md.html],\n  {Rich Text (Line, Span)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_rich_text/README_md.html],\n  {Scrollbar (Scroll)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_scrollbar/README_md.html],\n  {Tabs}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_tabs/README_md.html]\n[Graphics]\n  {Calendar}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_calendar/README_md.html],\n  {Canvas}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_canvas/README_md.html],\n  {Map (World Map)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_map/README_md.html]\n\nNeed something else? {Build custom widgets}[https://www.ratatui-ruby.dev/docs/v0.10/doc/concepts/custom_widgets_md.html] in Ruby!\n\n\n---\n\n=== Testing Built In\n\nTUI testing is tedious. You need a headless terminal, event injection,\nsnapshot comparisons, and style assertions. RatatuiRuby bundles all of it.\n\n  require \"ratatui_ruby/test_helper\"\n\n  class TestColorPicker < Minitest::Test\n    include RatatuiRuby::TestHelper\n\n    def test_swatch_widget\n      with_test_terminal(10, 3) do\n        RatatuiRuby.draw do |frame|\n          frame.render_widget(Swatch.new(:red), frame.area)\n        end\n        assert_cell_style 2, 1, char: \"\u2588\", bg: :red\n      end\n    end\n  end\n\n==== What's inside:\n\n- <b>Headless terminal</b> \u2014 No real TTY needed\n- <b>Snapshots</b> \u2014 Plain text and rich (ANSI colors)\n- <b>Event injection</b> \u2014 Keys, mouse, paste, resize\n- <b>Style assertions</b> \u2014 Color, bold, underline at any cell\n- <b>Test doubles</b> \u2014 Mock frames and stub rects\n- <b>UPDATE_SNAPSHOTS=1</b> \u2014 Regenerate baselines in one command\n\n\n---\n\n==== Inline Menu Example\n\n  require \"ratatui_ruby\"\n\n  # This example renders an inline menu. Arrow keys select, enter confirms.\n  # The menu appears in-place, preserving scrollback. When the user chooses,\n  # the TUI closes and the script continues with the selected value.\n  class RadioMenu\n    CHOICES = [\"Production\", \"Staging\", \"Development\"]         # ASCII strings are universally supported.\n    PREFIXES = { active: \"\u25cf\", inactive: \"\u25cb\" }                  # Some terminals may not support Unicode.\n    CONTROLS = \"\u2191/\u2193: Select | Enter: Choose | Ctrl+C: Cancel\"  # Let users know what keys you handle.\n    TITLES = [\"Select Environment\",                            # The default title position is top left.\n              { content: CONTROLS,                             # Multiple titles can save space.\n                position: :bottom,                             # Titles go on the top or bottom,\n                alignment: :right }]                           # aligned left, right, or center\n\n    def call                                                   # This method blocks until a choice is made.\n      RatatuiRuby.run(viewport: :inline, height: 5) do |tui|   # RatauiRuby.run manages the terminal.\n        @tui = tui                                             # The TUI instance is safe to store.\n        show_menu until chosen?                                # You can use any loop keyword you like.\n      end                                                      # `run` won't return until your block does,\n      RadioMenu::CHOICES[@choice]                              # so you can use it synchronously.\n    end\n                                                               # Classes like RadioMenu are convenient for\n    private                                                    # CLI authors to offer \"rich moments.\"\n\n    def show_menu = @tui.draw do |frame|                       # RatatuiRuby gives you low-level access.\n      widget = @tui.paragraph(                                 # But the TUI facade makes it easy to use.\n        text: menu_items,                                      # Text can be spans, lines, or paragraphs.\n        block: @tui.block(borders: :all, titles: TITLES)       # Blocks give you boxes and titles, and hold\n      )                                                        # one or more widgets. We only use one here,\n      frame.render_widget(widget, frame.area)                  # but \"area\" lets you compose sub-views.\n    end\n\n    def chosen?                                                # You are responsible for handling input.\n      interaction = @tui.poll_event                            # Every frame, you receive an event object:\n      return choose if interaction.enter?                      # Key, Mouse, Resize, Paste, FocusGained,\n                                                               # FocusLost, or None objects. They come with\n      move_by(-1) if interaction.up?                           # predicates, support pattern matching, and\n      move_by(1) if interaction.down?                          # can be inspected for properties directly.\n      quit! if interaction.ctrl_c?                             # Your application must handle every input,\n      false                                                    # even interrupts and other exit patterns.\n    end\n\n    def choose                                                 # Here, the loop is about to exit, and the\n      prepare_next_line                                        # block will return. The inline viewport\n      @choice                                                  # will be torn down and the terminal will\n    end                                                        # be restored, but you are responsible for\n                                                               # positioning the cursor.\n    def prepare_next_line                                      # To ensure the next output is on a new\n      area = @tui.viewport_area                                # line, query the viewport area and move\n      RatatuiRuby.cursor_position = [0, area.y + area.height]  # the cursor to the start of the last line.\n      puts                                                     # Then print a newline.\n    end\n\n    def quit!                                                  # All of your familiar Ruby control flow\n      prepare_next_line                                        # keywords work as expected, so we can\n      exit 0                                                   # use them to leave the TUI.\n    end\n\n    def move_by(line_count)                                    # You are in full control of your UX, so\n      @choice = (@choice + line_count) % CHOICES.size          # you can implement any logic you need:\n    end                                                        # Would you \"wrap around\" here, or not?\n                                                               #\n    def menu_items = CHOICES.map.with_index do |choice, i|     # Notably, RatatuiRuby has no concept of\n      \"\\#{prefix_for(i)} \\#{choice}\"                             # \"menus\" or \"radio buttons\". You are in\n    end                                                        # full control, but it also means you must\n    def prefix_for(choice_index)                               # implement the logic yourself. For larger\n      return PREFIXES[:active] if choice_index == @choice      # applications, consider using Rooibos,\n      PREFIXES[:inactive]                                      # an MVU framework built with RatatuiRuby.\n    end                                                        # Or, use the upcoming ratatui-ruby-kit,\n                                                               # our object-oriented component library.\n    def initialize = @choice = 0                               # However, those are both optional, and\n  end                                                          # designed for full-screen Terminal UIs.\n                                                               # RatatuiRuby will always give you the most\n  choice = RadioMenu.new.call                                  # control, and is enough for \"rich CLI\n  puts \"You chose \\#{choice}!\"                                  # moments\" like this one.\n\n---\n\n=== Full App Solutions\n\nRatatuiRuby renders. For complex applications, add a framework that manages\nstate and composition.\n\n==== Rooibos[https://www.rooibos.run] (Framework)\n\nModel-View-Update architecture. Inspired by Elm, Bubble Tea, and React +\nRedux. Your UI is a pure function of state.\n\n- Functional programming with MVU\n- Commands work off the main thread\n- Messages, not callbacks, drive updates\n\n==== {Kit}[https://sr.ht/~kerrick/ratatui_ruby/#chapter-3-the-object-path--kit] (Coming Soon)\n\nComponent-based architecture. Encapsulate state, input handling, and\nrendering in reusable pieces.\n\n- OOP with stateful components\n- Separate UI state from domain logic\n- Built-in focus management & click handling\n\nBoth use the same widget library and rendering engine. Pick the paradigm\nthat fits your brain.\n\n\n---\n\n=== Why RatatuiRuby?\n\nRuby deserves world-class terminal user interfaces. TUI developers deserve\na world-class language.\n\nRatatuiRuby wraps Rust's Ratatui via native extension. The Rust library\nhandles rendering. Your Ruby code handles design.\n\n>>>\n  \"Text UIs are seeing a renaissance with many new TUI libraries popping up.\n  The Ratatui bindings have proven to be full featured and stable.\"\n\n  \u2014 {Mike Perham}[https://www.mikeperham.com/], creator of\n  Sidekiq[https://sidekiq.org/] and Faktory[https://contribsys.com/faktory/]\n\n==== Why Rust? Why Ruby?\n\nRust excels at low-level rendering. Ruby excels at expressing domain logic\nand UI. RatatuiRuby puts each language where it performs best.\n\n==== Versus CharmRuby\n\nCharmRuby[https://charm-ruby.dev/] wraps Charm's Go libraries. Both projects\ngive Ruby developers TUI options.\n\n[Integration]\n  CharmRuby: Two runtimes, one process.\n  RatatuiRuby: Native extension in Rust.\n[Runtime]\n  CharmRuby: Go + Ruby (competing).\n  RatatuiRuby: Ruby (Rust has no runtime).\n[Memory]\n  CharmRuby: Two uncoordinated GCs.\n  RatatuiRuby: One Garbage Collector.\n[Style]\n  CharmRuby: The Elm Architecture (TEA).\n  RatatuiRuby: TEA, OOP, or Imperative.\n\n\n---\n\n=== Links\n\n[Get Started]\n  {Quickstart}[https://www.ratatui-ruby.dev/docs/v0.10/doc/getting_started/quickstart_md.html],\n  {Examples}[https://www.ratatui-ruby.dev/docs/v0.10/examples/app_cli_rich_moments/README_md.html],\n  {API Reference}[https://www.ratatui-ruby.dev/docs/v0.10/],\n  {Guides}[https://www.ratatui-ruby.dev/docs/v0.10/doc/index_md.html]\n[Ecosystem]\n  Rooibos[https://www.rooibos.run],\n  {Kit}[https://sr.ht/~kerrick/ratatui_ruby/#chapter-3-the-object-path--kit] (Planned),\n  {Framework}[https://sr.ht/~kerrick/ratatui_ruby/#chapter-5-the-framework] (Planned),\n  {UI Widgets}[https://sr.ht/~kerrick/ratatui_ruby/#chapter-6-licensing] (Planned)\n[Community]\n  {Forum}[https://forum.setdef.com/c/ratatui-ruby/6],\n  {Announcements}[https://forum.setdef.com/tags/c/ratatui-ruby/6/announcement],\n  {Discussion}[https://forum.setdef.com/tags/c/ratatui-ruby/6/discussion],\n  {Bug Tracker}[https://forum.setdef.com/tags/c/ratatui-ruby/6/bug]\n[Contribute]\n  {Contributing Guide}[https://man.sr.ht/~kerrick/ratatui_ruby/contributing.md],\n  {Code of Conduct}[https://man.sr.ht/~kerrick/ratatui_ruby/code_of_conduct.md],\n  {Project History}[https://man.sr.ht/~kerrick/ratatui_ruby/history/index.md],\n  {Pull Requests}[https://forum.setdef.com/tags/c/ratatui-ruby/6/patch]\n\n\n---\n\n[Website] https://www.ratatui-ruby.dev\n[Source] https://github.com/setdef/RatatuiRuby\n[RubyGems] https://rubygems.org/gems/ratatui_ruby\n[Upstream] https://ratatui.rs\n[Build Status] https://builds.sr.ht/~kerrick/ratatui_ruby\n\n\u00a9 2026 Kerrick Long \u00b7 Library: LGPL-3.0-or-later \u00b7 Website: CC-BY-NC-ND-4.0 \u00b7 Snippets: MIT-0",
+      "agent_description": "RatatuiRuby is a Ruby binding for the Rust Ratatui TUI (terminal user interface) library, enabling rich, performant terminal UIs in Ruby via native extensions. It provides widgets (layouts, charts, tables, text, graphics), inline viewports, a managed terminal loop, event polling, and built-in headless TUI testing (terminal simulation, snapshotting, event injection, style assertions). Use it to build interactive CLI tools, rich CLI 'moments' (spinners, progress bars, inline menus), and full-screen terminal applications. It pairs well with CLI frameworks like Thor/Gli for command structure, and with MVU frameworks like Rooibos for state-managed TUI apps. The gem depends on rb_sys (FFI/binding generator) and rexml (XML parsing), placing it in the terminal UI composition space rather than core language extensions.",
+      "attaches_to": "cli"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "rb_sys",
+      "rexml"
+    ],
+    "description": "\n== Terminal UIs, the Ruby Way\n\nRatatuiRuby[https://rubygems.org/gems/ratatui_ruby] is a RubyGem built on\nRatatui[https://ratatui.rs], a leading TUI library written in\nRust[https://rust-lang.org]. You get native performance with the joy of Ruby.\n\n  gem install ratatui_ruby\n\n{rdoc-image:https://ratatui-ruby.dev/hero.gif}[https://www.ratatui-ruby.dev/docs/v0.10/examples/app_cli_rich_moments/README_md.html]\n\n=== Rich Moments\n\nAdd a spinner, a progress bar, or an inline menu to your CLI script. No\nfull-screen takeover. Your terminal history stays intact.\n\n==== Inline Viewports\n\nStandard TUIs erase themselves on exit. Your carefully formatted CLI output\ndisappears. Users lose their scrollback.\n\n<b>Inline viewports</b> solve this. They occupy a fixed number of lines, render\nrich UI, then leave the output in place when done.\n\nPerfect for spinners, menus, progress indicators\u2014any brief moment of richness.\n\n  require \"ratatui_ruby\"\n\n  RatatuiRuby.run(viewport: :inline, height: 1) do |tui|\n    until connected?\n      status = tui.paragraph(text: \"\\#{spin} Connecting...\")\n      tui.draw { |frame| frame.render_widget(status, frame.area) }\n    end\n  end\n\n=== Build Something Real\n\nFull-screen applications with {keyboard and mouse input}[https://www.ratatui-ruby.dev/docs/v0.10/examples/app_all_events/README_md.html]. The managed loop\nsets up the terminal and restores it on exit, even after crashes.\n\n  RatatuiRuby.run do |tui|\n    loop do\n      tui.draw do |frame|\n        frame.render_widget(\n          tui.paragraph(text: \"Hello, RatatuiRuby!\", alignment: :center),\n          frame.area\n        )\n      end\n\n      case tui.poll_event\n      in { type: :key, code: \"q\" } then break\n      else nil\n      end\n    end\n  end\n\n==== Widgets included:\n\n[Layout]\n  {Block}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_block/README_md.html],\n  {Center}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_center/README_md.html],\n  {Clear (Popup, Modal)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_popup/README_md.html],\n  {Layout (Split, Grid)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_layout_split/README_md.html],\n  {Overlay}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_overlay/README_md.html]\n[Data]\n  {Bar Chart}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_barchart/README_md.html],\n  {Chart}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_chart/README_md.html],\n  {Gauge}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_gauge/README_md.html],\n  {Line Gauge}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_line_gauge/README_md.html],\n  {Sparkline}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_sparkline/README_md.html],\n  {Table}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_table/README_md.html]\n[Text]\n  {Cell}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_cell/README_md.html],\n  {List}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_list/README_md.html],\n  {Rich Text (Line, Span)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_rich_text/README_md.html],\n  {Scrollbar (Scroll)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_scrollbar/README_md.html],\n  {Tabs}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_tabs/README_md.html]\n[Graphics]\n  {Calendar}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_calendar/README_md.html],\n  {Canvas}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_canvas/README_md.html],\n  {Map (World Map)}[https://www.ratatui-ruby.dev/docs/v0.10/examples/widget_map/README_md.html]\n\nNeed something else? {Build custom widgets}[https://www.ratatui-ruby.dev/docs/v0.10/doc/concepts/custom_widgets_md.html] in Ruby!\n\n\n---\n\n=== Testing Built In\n\nTUI testing is tedious. You need a headless terminal, event injection,\nsnapshot comparisons, and style assertions. RatatuiRuby bundles all of it.\n\n  require \"ratatui_ruby/test_helper\"\n\n  class TestColorPicker < Minitest::Test\n    include RatatuiRuby::TestHelper\n\n    def test_swatch_widget\n      with_test_terminal(10, 3) do\n        RatatuiRuby.draw do |frame|\n          frame.render_widget(Swatch.new(:red), frame.area)\n        end\n        assert_cell_style 2, 1, char: \"\u2588\", bg: :red\n      end\n    end\n  end\n\n==== What's inside:\n\n- <b>Headless terminal</b> \u2014 No real TTY needed\n- <b>Snapshots</b> \u2014 Plain text and rich (ANSI colors)\n- <b>Event injection</b> \u2014 Keys, mouse, paste, resize\n- <b>Style assertions</b> \u2014 Color, bold, underline at any cell\n- <b>Test doubles</b> \u2014 Mock frames and stub rects\n- <b>UPDATE_SNAPSHOTS=1</b> \u2014 Regenerate baselines in one command\n\n\n---\n\n==== Inline Menu Example\n\n  require \"ratatui_ruby\"\n\n  # This example renders an inline menu. Arrow keys select, enter confirms.\n  # The menu appears in-place, preserving scrollback. When the user chooses,\n  # the TUI closes and the script continues with the selected value.\n  class RadioMenu\n    CHOICES = [\"Production\", \"Staging\", \"Development\"]         # ASCII strings are universally supported.\n    PREFIXES = { active: \"\u25cf\", inactive: \"\u25cb\" }                  # Some terminals may not support Unicode.\n    CONTROLS = \"\u2191/\u2193: Select | Enter: Choose | Ctrl+C: Cancel\"  # Let users know what keys you handle.\n    TITLES = [\"Select Environment\",                            # The default title position is top left.\n              { content: CONTROLS,                             # Multiple titles can save space.\n                position: :bottom,                             # Titles go on the top or bottom,\n                alignment: :right }]                           # aligned left, right, or center\n\n    def call                                                   # This method blocks until a choice is made.\n      RatatuiRuby.run(viewport: :inline, height: 5) do |tui|   # RatauiRuby.run manages the terminal.\n        @tui = tui                                             # The TUI instance is safe to store.\n        show_menu until chosen?                                # You can use any loop keyword you like.\n      end                                                      # `run` won't return until your block does,\n      RadioMenu::CHOICES[@choice]                              # so you can use it synchronously.\n    end\n                                                               # Classes like RadioMenu are convenient for\n    private                                                    # CLI authors to offer \"rich moments.\"\n\n    def show_menu = @tui.draw do |frame|                       # RatatuiRuby gives you low-level access.\n      widget = @tui.paragraph(                                 # But the TUI facade makes it easy to use.\n        text: menu_items,                                      # Text can be spans, lines, or paragraphs.\n        block: @tui.block(borders: :all, titles: TITLES)       # Blocks give you boxes and titles, and hold\n      )                                                        # one or more widgets. We only use one here,\n      frame.render_widget(widget, frame.area)                  # but \"area\" lets you compose sub-views.\n    end\n\n    def chosen?                                                # You are responsible for handling input.\n      interaction = @tui.poll_event                            # Every frame, you receive an event object:\n      return choose if interaction.enter?                      # Key, Mouse, Resize, Paste, FocusGained,\n                                                               # FocusLost, or None objects. They come with\n      move_by(-1) if interaction.up?                           # predicates, support pattern matching, and\n      move_by(1) if interaction.down?                          # can be inspected for properties directly.\n      quit! if interaction.ctrl_c?                             # Your application must handle every input,\n      false                                                    # even interrupts and other exit patterns.\n    end\n\n    def choose                                                 # Here, the loop is about to exit, and the\n      prepare_next_line                                        # block will return. The inline viewport\n      @choice                                                  # will be torn down and the terminal will\n    end                                                        # be restored, but you are responsible for\n                                                               # positioning the cursor.\n    def prepare_next_line                                      # To ensure the next output is on a new\n      area = @tui.viewport_area                                # line, query the viewport area and move\n      RatatuiRuby.cursor_position = [0, area.y + area.height]  # the cursor to the start of the last line.\n      puts                                                     # Then print a newline.\n    end\n\n    def quit!                                                  # All of your familiar Ruby control flow\n      prepare_next_line                                        # keywords work as expected, so we can\n      exit 0                                                   # use them to leave the TUI.\n    end\n\n    def move_by(line_count)                                    # You are in full control of your UX, so\n      @choice = (@choice + line_count) % CHOICES.size          # you can implement any logic you need:\n    end                                                        # Would you \"wrap around\" here, or not?\n                                                               #\n    def menu_items = CHOICES.map.with_index do |choice, i|     # Notably, RatatuiRuby has no concept of\n      \"\\#{prefix_for(i)} \\#{choice}\"                             # \"menus\" or \"radio buttons\". You are in\n    end                                                        # full control, but it also means you must\n    def prefix_for(choice_index)                               # implement the logic yourself. For larger\n      return PREFIXES[:active] if choice_index == @choice      # applications, consider using Rooibos,\n      PREFIXES[:inactive]                                      # an MVU framework built with RatatuiRuby.\n    end                                                        # Or, use the upcoming ratatui-ruby-kit,\n                                                               # our object-oriented component library.\n    def initialize = @choice = 0                               # However, those are both optional, and\n  end                                                          # designed for full-screen Terminal UIs.\n                                                               # RatatuiRuby will always give you the most\n  choice = RadioMenu.new.call                                  # control, and is enough for \"rich CLI\n  puts \"You chose \\#{choice}!\"                                  # moments\" like this one.\n\n---\n\n=== Full App Solutions\n\nRatatuiRuby renders. For complex applications, add a framework that manages\nstate and composition.\n\n==== Rooibos[https://www.rooibos.run] (Framework)\n\nModel-View-Update architecture. Inspired by Elm, Bubble Tea, and React +\nRedux. Your UI is a pure function of state.\n\n- Functional programming with MVU\n- Commands work off the main thread\n- Messages, not callbacks, drive updates\n\n==== {Kit}[https://sr.ht/~kerrick/ratatui_ruby/#chapter-3-the-object-path--kit] (Coming Soon)\n\nComponent-based architecture. Encapsulate state, input handling, and\nrendering in reusable pieces.\n\n- OOP with stateful components\n- Separate UI state from domain logic\n- Built-in focus management & click handling\n\nBoth use the same widget library and rendering engine. Pick the paradigm\nthat fits your brain.\n\n\n---\n\n=== Why RatatuiRuby?\n\nRuby deserves world-class terminal user interfaces. TUI developers deserve\na world-class language.\n\nRatatuiRuby wraps Rust's Ratatui via native extension. The Rust library\nhandles rendering. Your Ruby code handles design.\n\n>>>\n  \"Text UIs are seeing a renaissance with many new TUI libraries popping up.\n  The Ratatui bindings have proven to be full featured and stable.\"\n\n  \u2014 {Mike Perham}[https://www.mikeperham.com/], creator of\n  Sidekiq[https://sidekiq.org/] and Faktory[https://contribsys.com/faktory/]\n\n==== Why Rust? Why Ruby?\n\nRust excels at low-level rendering. Ruby excels at expressing domain logic\nand UI. RatatuiRuby puts each language where it performs best.\n\n==== Versus CharmRuby\n\nCharmRuby[https://charm-ruby.dev/] wraps Charm's Go libraries. Both projects\ngive Ruby developers TUI options.\n\n[Integration]\n  CharmRuby: Two runtimes, one process.\n  RatatuiRuby: Native extension in Rust.\n[Runtime]\n  CharmRuby: Go + Ruby (competing).\n  RatatuiRuby: Ruby (Rust has no runtime).\n[Memory]\n  CharmRuby: Two uncoordinated GCs.\n  RatatuiRuby: One Garbage Collector.\n[Style]\n  CharmRuby: The Elm Architecture (TEA).\n  RatatuiRuby: TEA, OOP, or Imperative.\n\n\n---\n\n=== Links\n\n[Get Started]\n  {Quickstart}[https://www.ratatui-ruby.dev/docs/v0.10/doc/getting_started/quickstart_md.html],\n  {Examples}[https://www.ratatui-ruby.dev/docs/v0.10/examples/app_cli_rich_moments/README_md.html],\n  {API Reference}[https://www.ratatui-ruby.dev/docs/v0.10/],\n  {Guides}[https://www.ratatui-ruby.dev/docs/v0.10/doc/index_md.html]\n[Ecosystem]\n  Rooibos[https://www.rooibos.run],\n  {Kit}[https://sr.ht/~kerrick/ratatui_ruby/#chapter-3-the-object-path--kit] (Planned),\n  {Framework}[https://sr.ht/~kerrick/ratatui_ruby/#chapter-5-the-framework] (Planned),\n  {UI Widgets}[https://sr.ht/~kerrick/ratatui_ruby/#chapter-6-licensing] (Planned)\n[Community]\n  {Forum}[https://forum.setdef.com/c/ratatui-ruby/6],\n  {Announcements}[https://forum.setdef.com/tags/c/ratatui-ruby/6/announcement],\n  {Discussion}[https://forum.setdef.com/tags/c/ratatui-ruby/6/discussion],\n  {Bug Tracker}[https://forum.setdef.com/tags/c/ratatui-ruby/6/bug]\n[Contribute]\n  {Contributing Guide}[https://man.sr.ht/~kerrick/ratatui_ruby/contributing.md],\n  {Code of Conduct}[https://man.sr.ht/~kerrick/ratatui_ruby/code_of_conduct.md],\n  {Project History}[https://man.sr.ht/~kerrick/ratatui_ruby/history/index.md],\n  {Pull Requests}[https://forum.setdef.com/tags/c/ratatui-ruby/6/patch]\n\n\n---\n\n[Website] https://www.ratatui-ruby.dev\n[Source] https://github.com/setdef/RatatuiRuby\n[RubyGems] https://rubygems.org/gems/ratatui_ruby\n[Upstream] https://ratatui.rs\n[Build Status] https://builds.sr.ht/~kerrick/ratatui_ruby\n\n\u00a9 2026 Kerrick Long \u00b7 Library: LGPL-3.0-or-later \u00b7 Website: CC-BY-NC-ND-4.0 \u00b7 Snippets: MIT-0",
+    "homepage": "https://www.ratatui-ruby.dev",
+    "source_code_uri": "https://github.com/setdef/RatatuiRuby",
+    "context7_id": "/setdef/RatatuiRuby",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "red-candle",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [
+        "embeddings_vector"
+      ],
+      "confidence": 1.0
+    },
+    "role": {
+      "description": "Ruby gem for running state-of-the-art language models locally. Access LLMs, embeddings, rerankers, and NER models directly from Ruby using Rust-powered Candle with Metal/CUDA acceleration.",
+      "agent_description": "red-candle is a Ruby gem that runs state-of-the-art language models locally, providing access to LLMs, embeddings, rerankers, and NER models directly from Ruby. It wraps the Rust-powered Candle library and supports Metal/CUDA acceleration for efficient local inference. Use it when you need to integrate local AI model capabilities into a Ruby application without external API dependencies. It pairs well with embedding/vector storage tools for RAG pipelines, LLM client wrappers for orchestration, and Ruby LLM agent frameworks for building AI-powered workflows.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "logger",
+      "rb_sys"
+    ],
+    "description": "Ruby gem for running state-of-the-art language models locally. Access LLMs, embeddings, rerankers, and NER models directly from Ruby using Rust-powered Candle with Metal/CUDA acceleration.",
+    "homepage": null,
+    "source_code_uri": "https://github.com/scientist-labs/red-candle",
+    "context7_id": "/scientist-labs/red-candle",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "ruby_llm-red_candle",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [
+        "llm_clients"
+      ],
+      "confidence": 1.0
+    },
+    "role": {
+      "description": "A RubyLLM plugin that enables local LLM execution using the Red Candle gem.\nRun quantized GGUF models directly in Ruby without external API calls.\nSupports streaming, structured output, and multiple model architectures\nincluding Gemma, Llama, Qwen, Mistral, and Phi.\n",
+      "agent_description": "ruby_llm-red_candle is a RubyLLM plugin that enables local LLM execution by running quantized GGUF models directly in Ruby, without external API calls. It supports streaming, structured output, and multiple model architectures including Gemma, Llama, Qwen, Mistral, and Phi. Use it when you need offline, self-hosted LLM inference within a Ruby application. It combines with ruby_llm for the core LLM interface and red-candle for the underlying GGUF runtime; together they provide a complete local AI pipeline suitable for agents, chat, and structured generation tasks.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "red-candle",
+      "ruby_llm"
+    ],
+    "description": "A RubyLLM plugin that enables local LLM execution using the Red Candle gem.\nRun quantized GGUF models directly in Ruby without external API calls.\nSupports streaming, structured output, and multiple model architectures\nincluding Gemma, Llama, Qwen, Mistral, and Phi.\n",
+    "homepage": "https://github.com/scientist-labs/ruby_llm-red_candle",
+    "source_code_uri": "https://github.com/scientist-labs/ruby_llm-red_candle",
+    "context7_id": "/scientist-labs/ruby_llm-red_candle",
+    "preferred": false,
+    "genai_uses": "Enables local LLM execution in Ruby backend tooling by running quantized GGUF models directly, supporting streaming and structured output for use cases like AI agent memory, prompt tooling, and tool calling/execution harnesses without external API dependencies."
+  },
+  {
+    "name": "rom",
+    "classification": {
+      "primary": "persistence",
+      "secondary": null,
+      "sub_categories": [
+        "relational_orms"
+      ],
+      "confidence": 1.0
+    },
+    "role": {
+      "description": "Persistence and mapping toolkit for Ruby",
+      "agent_description": "ROM (Ruby Object Mapper) is a persistence and data mapping toolkit for Ruby. It provides a consistent, database-agnostic interface for defining relations, mapping rows to objects, and executing queries across SQL and NoSQL data sources. Use ROM when you need a flexible, composable data access layer that separates persistence concerns from domain logic, rather than relying on a full ORM like ActiveRecord. It is commonly combined with rom-repository for repository patterns, rom-changeset for transactional object changes and validation, and other adapters (e.g., rom-sql, rom-memory) to target specific databases. ROM pairs well with runtime validation tools like dry-schema/dry-types for schema enforcement and can be used alongside background job processors or web frameworks for data access in service objects.",
+      "attaches_to": "persistence"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 4,
+      "coupling": 2,
+      "abstraction_leak": "high"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [
+      "rom-changeset",
+      "rom-core",
+      "rom-repository"
+    ],
+    "description": "Persistence and mapping toolkit for Ruby",
+    "homepage": "http://rom-rb.org",
+    "source_code_uri": "https://github.com/hanakai-rb/rom",
+    "context7_id": "/hanakai-rb/rom",
+    "preferred": true,
+    "genai_uses": "rom is a persistence and object-mapping toolkit that can serve as a data access layer for GenAI backends, enabling structured storage, retrieval, and transformation of documents, embeddings, and agent state for RAG ETL, memory management, and tool execution harnesses."
+  },
+  {
+    "name": "rom-sql",
+    "classification": {
+      "primary": "persistence",
+      "secondary": null,
+      "sub_categories": [
+        "relational_orms"
+      ],
+      "confidence": 1.0
+    },
+    "role": {
+      "description": "SQL databases support for ROM",
+      "agent_description": "ROM-SQL provides SQL database support for the ROM (Ruby Object Mapper) ecosystem. It maps relational database tables to ROM relations, enabling declarative, composable data access and query building. Use it when building Ruby applications that need a structured, database-agnostic persistence layer with explicit relation definitions and SQL-driven queries. It typically pairs with ROM core for the overall mapper architecture, dry-types for schema/type validation, and sequel as the underlying SQL adapter. It is not a full ORM replacement but a data-access layer that keeps domain logic separate from database specifics.",
+      "attaches_to": "persistence"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 4,
+      "coupling": 2,
+      "abstraction_leak": "high"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [
+      "dry-core",
+      "dry-types",
+      "rom",
+      "sequel"
+    ],
+    "description": "SQL databases support for ROM",
+    "homepage": null,
+    "source_code_uri": "https://github.com/hanakai-rb/rom-sql",
+    "context7_id": "/hanakai-rb/rom-sql",
+    "preferred": true,
+    "genai_uses": null
+  },
+  {
+    "name": "thor-interactive",
+    "classification": {
+      "primary": "cli_libraries",
+      "secondary": null,
+      "sub_categories": [
+        "cli_frameworks",
+        "terminal_ui"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "A gem that automatically converts Thor command-line applications into interactive REPLs, maintaining state between commands and providing auto-completion for commands and parameters.",
+      "agent_description": "thor-interactive wraps a Thor CLI into an interactive REPL, preserving state across commands and adding auto-completion for commands and parameters. Use it when you want to turn a scripted CLI into an exploratory, session-based terminal tool. It depends on reline for line editing and thor for command definitions, so it composes naturally with existing Thor apps, custom REPLs, or terminal UI libraries that need command discovery and parameter hints.",
+      "attaches_to": "cli"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "reline",
+      "thor"
+    ],
+    "description": "A gem that automatically converts Thor command-line applications into interactive REPLs, maintaining state between commands and providing auto-completion for commands and parameters.",
+    "homepage": "https://github.com/scientist-labs/thor-interactive",
+    "source_code_uri": "https://github.com/scientist-labs/thor-interactive",
+    "context7_id": "/scientist-labs/thor-interactive",
+    "preferred": true,
+    "genai_uses": "Provides an interactive REPL interface for building and testing GenAI agent workflows, enabling stateful command chaining, parameter auto-completion, and rapid iteration on prompts, tools, and memory operations during development."
+  },
+  {
+    "name": "spellkit",
+    "classification": {
+      "primary": "core_extensions",
+      "secondary": null,
+      "sub_categories": [],
+      "confidence": 0.85
+    },
+    "role": {
+      "description": "A Ruby gem with a native Rust implementation of the SymSpell algorithm for fast typo correction with domain-specific term protection",
+      "agent_description": "spellkit is a Ruby gem that provides fast typo correction via a native Rust implementation of the SymSpell algorithm, with domain-specific term protection. It is a string-processing/utility library rather than a web framework or full-stack tool. Use it when you need efficient spell checking, auto-correction, or fuzzy matching in CLI tools, search interfaces, form validation, or text-heavy applications. It can be combined with text_search or document_parsing gems for search suggestions and query normalization, and with core_extensions-style utilities for string manipulation. The rb_sys dependency indicates a Rust FFI layer, so it is best suited for performance-critical correction paths rather than general-purpose text parsing.",
+      "attaches_to": "core"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "rb_sys"
+    ],
+    "description": "A Ruby gem with a native Rust implementation of the SymSpell algorithm for fast typo correction with domain-specific term protection",
+    "homepage": "https://github.com/scientist-labs/spellkit",
+    "source_code_uri": "https://github.com/scientist-labs/spellkit",
+    "context7_id": "/scientist-labs/spellkit",
+    "preferred": false,
+    "genai_uses": "Spellkit serves as a preprocessing and data-cleaning utility in GenAI pipelines, correcting typos in user inputs, documents, or retrieval corpora while protecting domain-specific terms to improve downstream accuracy in RAG, agent memory, and prompt processing."
+  },
+  {
+    "name": "parsekit",
+    "classification": {
+      "primary": "document_parsing",
+      "secondary": null,
+      "sub_categories": [
+        "html_xml_parsing"
+      ],
+      "confidence": 0.95
+    },
+    "role": {
+      "description": "Native Ruby gem for parsing documents (PDF, DOCX, XLSX, images with OCR) with zero runtime dependencies. Statically links MuPDF for PDF extraction and Tesseract for OCR.",
+      "agent_description": "parsekit is a native Ruby gem that extracts text and data from PDF, DOCX, XLSX, and image files (via OCR), with zero runtime dependencies. It statically links MuPDF for PDF extraction and Tesseract for OCR. Use it when you need reliable, dependency-light document parsing in a Ruby application. It pairs well with document_generation tools (e.g., prawn, pdfkit) for document pipelines, and can be combined with background_jobs (e.g., sidekiq) to process large batches of files asynchronously. Since it uses rb_sys for native bindings, ensure your build environment supports native extension compilation.",
+      "attaches_to": "document"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "rb_sys"
+    ],
+    "description": "Native Ruby gem for parsing documents (PDF, DOCX, XLSX, images with OCR) with zero runtime dependencies. Statically links MuPDF for PDF extraction and Tesseract for OCR.",
+    "homepage": "https://github.com/scientist-labs/parsekit",
+    "source_code_uri": "https://github.com/scientist-labs/parsekit",
+    "context7_id": "/scientist-labs/parsekit",
+    "preferred": true,
+    "genai_uses": "parsekit serves as a document preprocessing and ETL layer for GenAI pipelines, converting PDFs, DOCX, XLSX, and OCR-enabled images into clean text for downstream tasks like RAG ingestion, prompt context assembly, and agent memory construction."
+  },
+  {
+    "name": "topical",
+    "classification": {
+      "primary": "text_search",
+      "secondary": null,
+      "sub_categories": [],
+      "confidence": 1.0
+    },
+    "role": {
+      "description": "Extract topics from document embeddings using HDBSCAN clustering and c-TF-IDF term extraction. Provides automatic topic labeling, quality metrics, and support for various clustering algorithms.",
+      "agent_description": "topical extracts topics from document embeddings using HDBSCAN clustering and c-TF-IDF term extraction, providing automatic topic labeling, quality metrics, and support for multiple clustering algorithms. Use it when you need to discover, label, and evaluate topics in text corpora or document collections. It pairs naturally with document parsing and text search tools (e.g., nokogiri, csv, elasticsearch, searchkick) to feed raw text into topic modeling, and can be combined with embedding/vector tooling for downstream semantic search or clustering workflows. Its dependency clusterkit suggests it relies on clustering primitives, so it is best suited for analysis/insight pipelines rather than web serving, background job processing, or persistence.",
+      "attaches_to": "document"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "clusterkit"
+    ],
+    "description": "Extract topics from document embeddings using HDBSCAN clustering and c-TF-IDF term extraction. Provides automatic topic labeling, quality metrics, and support for various clustering algorithms.",
+    "homepage": "https://github.com/scientist-labs/topical",
+    "source_code_uri": "https://github.com/scientist-labs/topical",
+    "context7_id": "/scientist-labs/topical",
+    "preferred": true,
+    "genai_uses": "This gem serves as a document preprocessing and topic modeling utility for GenAI pipelines, enabling automatic topic extraction and labeling from document embeddings to support RAG ETL, content organization, and semantic search indexing."
+  },
+  {
+    "name": "ruby_llm-team",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [
+        "llm_clients"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "A RubyLLM extension that groups named coworkers and exposes delegation tools so a model can hand tasks and questions to teammates. Built on the RubyLLM public API: Tool, Agent, Message, and Attachment.",
+      "agent_description": "This gem is an extension for RubyLLM that groups named coworkers and exposes delegation tools, allowing an LLM to hand tasks and questions to teammates. It builds on the RubyLLM public API (Tool, Agent, Message, Attachment). Use it when you need to orchestrate multi-agent workflows, delegate sub-tasks to specialized coworkers, or expose structured delegation tools to a model. Combine it with RubyLLM for core LLM interactions, and with tool/agent frameworks or orchestration layers to route delegated work, manage state, and integrate with external APIs or job queues.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "ruby_llm"
+    ],
+    "description": "A RubyLLM extension that groups named coworkers and exposes delegation tools so a model can hand tasks and questions to teammates. Built on the RubyLLM public API: Tool, Agent, Message, and Attachment.",
+    "homepage": "https://github.com/jetthoughts/ruby_llm-team",
+    "source_code_uri": "https://github.com/jetthoughts/ruby_llm-team",
+    "context7_id": "/jetthoughts/ruby_llm-team",
+    "preferred": false,
+    "genai_uses": "This gem enables multi-agent orchestration by letting a model delegate tasks and questions to named teammate agents via delegation tools, functioning as an agent coordination and task routing layer in GenAI backend systems."
+  },
+  {
+    "name": "socrates",
+    "classification": {
+      "primary": "web_frameworks",
+      "secondary": null,
+      "sub_categories": [
+        "micro_frameworks"
+      ],
+      "confidence": 0.85
+    },
+    "role": {
+      "description": "A micro-framework for building stateful conversational bots.",
+      "agent_description": "Socrates is a micro-framework for building stateful conversational bots. It provides a lightweight structure for defining conversation flows, managing state, and handling multi-turn interactions. Use it when building chat bots, assistant interfaces, or interactive conversational workflows that need to maintain context across turns. It typically combines with Slack Ruby Client for messaging platform integration, Redis for session/state persistence, Async::WebSocket for real-time bidirectional communication, and ActiveSupport/Hashie for utility support and flexible data structures. The gem is best suited for bot applications rather than general web APIs, and pairs well with async runtimes for handling concurrent conversations.",
+      "attaches_to": "web"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 5,
+      "coupling": 2,
+      "abstraction_leak": "high"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "activesupport",
+      "async-websocket",
+      "hashie",
+      "redis",
+      "slack-ruby-client"
+    ],
+    "description": "A micro-framework for building stateful conversational bots.",
+    "homepage": "https://github.com/carbonfive/socrates",
+    "source_code_uri": "https://github.com/carbonfive/socrates",
+    "context7_id": "/carbonfive/socrates",
+    "preferred": false,
+    "genai_uses": "A micro-framework for building stateful conversational bots, primarily used to orchestrate AI agent memory, multi-turn dialogue flows, and conversational state management in GenAI backend systems."
+  },
+  {
+    "name": "fpm",
+    "classification": {
+      "primary": "cli_libraries",
+      "secondary": null,
+      "sub_categories": [
+        "cli_frameworks"
+      ],
+      "confidence": 0.95
+    },
+    "role": {
+      "description": "Convert directories, rpms, python eggs, rubygems, and more to rpms, debs, solaris packages and more. Win at package management without wasting pointless hours debugging bad rpm specs!",
+      "agent_description": "fpm is a CLI tool that converts source directories, RubyGems, Python eggs, RPMs, and other package formats into distribution packages such as .deb, .rpm, Solaris packages, and more. It is used to build and publish system packages without manually writing and debugging low-level packaging specs. It is typically combined with other CLI and build tools (e.g., clamp for argument parsing, stud for process management, cabin for logging) and can be orchestrated alongside package repositories or CI/CD pipelines to automate cross-distribution deployment.",
+      "attaches_to": "cli"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 1,
+      "coupling": 3,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "arr-pm",
+      "backports",
+      "cabin",
+      "clamp",
+      "pleaserun",
+      "rexml",
+      "stud"
+    ],
+    "description": "Convert directories, rpms, python eggs, rubygems, and more to rpms, debs, solaris packages and more. Win at package management without wasting pointless hours debugging bad rpm specs!",
+    "homepage": "https://github.com/jordansissel/fpm",
+    "source_code_uri": "https://github.com/jordansissel/fpm",
+    "context7_id": "/jordansissel/fpm",
+    "preferred": false,
+    "genai_uses": "Not a GenAI-specific library; it is a system packaging tool for building and converting software packages, so it has no direct role in AI agent memory, prompt tooling, tool calling, RAG ETL, structured output validation, or agent evaluation."
+  },
+  {
+    "name": "lancelot",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [],
+      "confidence": 0.92
+    },
+    "role": {
+      "description": "Lancelot provides a Ruby-native interface to Lance, enabling efficient storage and search of multimodal data including text, vectors, and more.",
+      "agent_description": "Lancelot is a Ruby-native interface to Lance, a storage and search engine optimized for multimodal data (text, vectors, and more). It enables efficient storage, indexing, and retrieval of embeddings and associated data, making it useful for building AI/ML pipelines, semantic search, and vector-based retrieval systems in Ruby. Use it when you need to persist and query multimodal data with vector search capabilities, or when integrating Lance-backed storage into a Ruby application. It pairs well with embedding generation libraries, vector store abstractions, and AI agent frameworks (e.g., ruby_llm, sublayer) to power retrieval-augmented generation (RAG), semantic search, and intelligent document/query workflows. Note: it depends on rb_sys, indicating native system-level bindings for the underlying Lance implementation.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "rb_sys"
+    ],
+    "description": "Lancelot provides a Ruby-native interface to Lance, enabling efficient storage and search of multimodal data including text, vectors, and more.",
+    "homepage": "https://github.com/scientist-labs/lancelot",
+    "source_code_uri": "https://github.com/scientist-labs/lancelot",
+    "context7_id": "/scientist-labs/lancelot",
+    "preferred": true,
+    "genai_uses": "Lancelot serves as a multimodal vector database and retrieval layer for GenAI backends, enabling efficient storage, indexing, and similarity search of text, vectors, and other multimodal data for use cases such as AI agent memory, RAG ETL, and semantic search."
+  },
+  {
+    "name": "json-repair",
+    "classification": {
+      "primary": "document_parsing",
+      "secondary": null,
+      "sub_categories": [
+        "json_yaml_serialization"
+      ],
+      "confidence": 1.0
+    },
+    "role": {
+      "description": "Repairs broken JSON: missing quotes and commas, unclosed brackets, trailing commas, unquoted keys, single quotes, comments, Python constants, NDJSON, Markdown code fences and list markers in LLM output, truncated documents, and more. A Ruby port of the jsonrepair JavaScript library \u2014 useful whenever JSON from LLMs, APIs, or logs does not strictly follow the standard.",
+      "agent_description": "json-repair repairs malformed JSON in Ruby, handling missing quotes/commas, unclosed brackets, trailing commas, unquoted keys, single quotes, comments, Python constants, NDJSON, Markdown code fences, list markers, and truncated documents. It is a Ruby port of the JavaScript jsonrepair library. Use it whenever JSON from LLMs, APIs, or logs is not strictly standard and needs to be parsed or normalized before further processing. It pairs well with HTTP clients (e.g., faraday, httparty) to sanitize API responses, with LLM output pipelines to recover valid JSON from chat/completion streams, and with logging/observability tools to parse messy JSON logs. It can also be combined with JSON parsing libraries or data serialization tools to normalize heterogeneous payloads before feeding them into downstream processing, storage, or API calls.",
+      "attaches_to": "document"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 2,
+      "coupling": 1,
+      "abstraction_leak": "low"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": true,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "Repairs broken JSON: missing quotes and commas, unclosed brackets, trailing commas, unquoted keys, single quotes, comments, Python constants, NDJSON, Markdown code fences and list markers in LLM output, truncated documents, and more. A Ruby port of the jsonrepair JavaScript library \u2014 useful whenever JSON from LLMs, APIs, or logs does not strictly follow the standard.",
+    "homepage": null,
+    "source_code_uri": "https://github.com/sashazykov/json-repair-rb",
+    "context7_id": "/sashazykov/json-repair-rb",
+    "preferred": false,
+    "genai_uses": "A preprocessing and repair layer that normalizes malformed, non-standard, or truncated JSON output from LLMs, APIs, and logs into valid JSON for downstream GenAI pipelines. It is primarily used to clean and repair LLM-generated JSON before structured output parsing, tool calling, agent memory storage, or RAG ETL ingestion."
+  },
+  {
+    "name": "tokenkit",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [],
+      "confidence": 0.98
+    },
+    "role": {
+      "description": "TokenKit provides lightweight, Unicode-aware word-level tokenization with pattern preservation, backed by Rust for performance.",
+      "agent_description": "TokenKit is a high-performance, Unicode-aware word tokenizer optimized for NLP/LLM workflows, using Rust for speed. Use it when processing text for AI applications (e.g., embeddings, token counting, or preprocessing for LLMs) where Unicode correctness and pattern preservation matter. Pairs well with ai_llm gems (ruby_llm, ruby-openai) for tokenization in LLM pipelines, or with text_search tools for NLP tasks requiring precise token boundaries.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": true
+    },
+    "dependencies": [
+      "rb_sys"
+    ],
+    "description": "TokenKit provides lightweight, Unicode-aware word-level tokenization with pattern preservation, backed by Rust for performance.",
+    "homepage": "https://github.com/scientist-labs/tokenkit",
+    "source_code_uri": "https://github.com/scientist-labs/tokenkit",
+    "context7_id": "/scientist-labs/tokenkit",
+    "preferred": false,
+    "genai_uses": "TokenKit provides high-performance, Unicode-aware tokenization for GenAI backends, enabling accurate text preprocessing and pattern-preserving word-level token splitting for LLMs and RAG pipelines."
+  },
+  {
+    "name": "rrf",
+    "classification": {
+      "primary": "text_search",
+      "secondary": null,
+      "sub_categories": [
+        "search_ranking_retrieval"
+      ],
+      "confidence": 0.98
+    },
+    "role": {
+      "description": "This gem provides an implementation of Reciprocal Rank Fusion (RRF) to merge results from different search engines. Initially supporting Active Record and Elasticsearch.",
+      "agent_description": "The `rrf` gem implements Reciprocal Rank Fusion (RRF) to merge ranked results from multiple search engines (e.g., Active Record and Elasticsearch). Use it when combining heterogeneous search sources into a unified, relevance-ranked output. Pairs well with search libraries like `elasticsearch` or `searchkick` for hybrid search pipelines, or with `activerecord` for database-backed result fusion.",
+      "attaches_to": "text"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [],
+    "description": "This gem provides an implementation of Reciprocal Rank Fusion (RRF) to merge results from different search engines. Initially supporting Active Record and Elasticsearch.",
+    "homepage": "https://github.com/assaydepot/rrf",
+    "source_code_uri": "https://github.com/assaydepot/rrf",
+    "context7_id": "/assaydepot/rrf",
+    "preferred": true,
+    "genai_uses": "This gem enables merging and ranking search results from multiple sources (e.g., Active Record, Elasticsearch) using Reciprocal Rank Fusion (RRF), improving retrieval quality for RAG pipelines or search-heavy GenAI applications."
+  },
+  {
+    "name": "phrasekit",
+    "classification": {
+      "primary": "text_search",
+      "secondary": null,
+      "sub_categories": [],
+      "confidence": 0.98
+    },
+    "role": {
+      "description": "High-performance phrase matching using Aho-Corasick automaton with Ruby bindings via Magnus",
+      "agent_description": "phrasekit is a high-performance Ruby gem for exact phrase matching using the Aho-Corasick algorithm, implemented via C extensions (Magnus) with rb_sys dependency. Use it for fast multi-pattern string search in NLP, log analysis, or keyword extraction. Combines well with text processing pipelines (e.g., document_parsing gems like nokogiri) or search backends (e.g., elasticsearch) for efficient preprocessing.",
+      "attaches_to": "text"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "rb_sys"
+    ],
+    "description": "High-performance phrase matching using Aho-Corasick automaton with Ruby bindings via Magnus",
+    "homepage": "https://github.com/scientist-labs/phrasekit",
+    "source_code_uri": "https://github.com/scientist-labs/phrasekit",
+    "context7_id": "/scientist-labs/phrasekit",
+    "preferred": false,
+    "genai_uses": "Enables high-performance phrase matching (e.g., for keyword extraction, content filtering, or RAG document preprocessing) using Aho-Corasick automaton, optimizing text search in GenAI pipelines."
+  },
+  {
+    "name": "ruby_llm-codex",
+    "classification": {
+      "primary": "ai_llm",
+      "secondary": null,
+      "sub_categories": [
+        "llm_clients"
+      ],
+      "confidence": 0.8
+    },
+    "role": {
+      "description": "A RubyLLM provider that invokes the official Codex CLI, reuses local ChatGPT\nauthentication, and maps RubyLLM structured-output schemas to Codex output\nschemas.",
+      "agent_description": "A RubyLLM provider gem that integrates with the official Codex CLI, leveraging local ChatGPT authentication to bridge RubyLLM's structured-output schemas with Codex's output format. Use when you need Codex model access via RubyLLM's unified interface. Combines with ruby_llm for multi-provider LLM workflows, enabling seamless switching between models while maintaining consistent schema handling.",
+      "attaches_to": "ai"
+    },
+    "capabilities": [],
+    "risks": {
+      "invasiveness": 3,
+      "coupling": 1,
+      "abstraction_leak": "medium"
+    },
+    "signals": {
+      "rails": false,
+      "external_io": false,
+      "native_ext": false
+    },
+    "dependencies": [
+      "ruby_llm"
+    ],
+    "description": "A RubyLLM provider that invokes the official Codex CLI, reuses local ChatGPT\nauthentication, and maps RubyLLM structured-output schemas to Codex output\nschemas.",
+    "homepage": "https://github.com/ethos-link/ruby_llm-codex",
+    "source_code_uri": "https://github.com/ethos-link/ruby_llm-codex",
+    "context7_id": "/ethos-link/ruby_llm-codex",
+    "preferred": false,
+    "genai_uses": "Serves as an LLM client provider for Ruby applications, enabling integration with Codex via CLI, leveraging existing ChatGPT auth, and facilitating structured output schema mapping for tool calling or agent interactions."
+  }
+]
