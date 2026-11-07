@@ -1,7 +1,7 @@
 # OSBuild - Custom Workstation Image Builder
 
 An Ansible role for building custom workstation images with
-`image-builder-cli` — Fedora 43/44, AlmaLinux 10, and Rocky 9/10 — including
+`image-builder-cli` — Fedora 43/44, AlmaLinux 9/10, and Rocky 9/10 — including
 images with GNOME 49 and Sway, NVIDIA drivers, CUDA, Intel oneAPI, and
 container tooling. It is the machinery behind the `just` recipes of the root
 `Justfile`.
@@ -183,7 +183,9 @@ them; what each mode produces is compared in
 
 ### Build Host
 
-- **Operating System**: a Fedora (or EL 10) build host. This repository's builders are the inventory hosts `gir` and `tinybot` (`inventory/hosts.yml`, the `builder` group); `just check-host` verifies ssh, passwordless sudo and `image-builder` on whichever builder the play targets
+- **Operating System**: a Fedora (or EL 10) build host. This repository's active builder is the inventory host
+`tinybot` (`inventory/hosts.yml`, the `builder` group; `gir` is present but
+commented out); `just check-host` verifies ssh, passwordless sudo and `image-builder` on whichever builder the play targets
 - **Disk Space**: Minimum 50GB free in build directory
   - Add ~30GB more if `osbuild_blueprint_components` includes `intel-oneapi`
 - **Memory**: 4GB RAM minimum, 8GB recommended
@@ -528,15 +530,16 @@ packages:                  # "@name" is a comps group
 
 `packages`, `services` and `kernel_args` are merged across the selected components and de-duplicated; the composed blueprint exists in no file on disk — it is the merge of the selected components and the frame, written out only when the role renders it. `osbuild_extra_packages` and `osbuild_package_pins` still apply. `templates/blueprint-components.toml.j2` renders the result after the blueprint header and `[customizations] hostname = osbuild_hostname`, followed by the frame and each fragment. Because `repo_urls` flow into `--extra-repo`, dropping a component drops its repositories. A fragment may contain only array-of-tables (`[[...]]`) entries: the role renders `[customizations.kernel]` and `[customizations.services]` itself.
 
-Five targets ship component files and a `frames/workstation.toml`: `rocky/10`, `rocky/9`, `almalinux/10`, `fedora/43` and `fedora/44` (all `x86_64`):
+Six targets ship component files and a `frames/workstation.toml`: `rocky/10`, `rocky/9`, `almalinux/10`, `almalinux/9`, `fedora/43` and `fedora/44` (all `x86_64`):
 
 | Target | Shared components | Additions |
 |---|---|---|
 | `rocky/10` | `base`, `anaconda`, `gnome-desktop`, `desktop`, `fonts`, `audio`, `multimedia`, `intel-graphics`, `development`, `containers-virt`, `cockpit`, `nvidia` | `gui-toolkit`, `intel-oneapi`, `syncopated` (the b08x/syncopated COPR), `openscap-cis-l2-workstation`, `openscap-hipaa`, `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)), `cuda-container` for `frames/container.toml` |
 | `rocky/9` | the same shared names | — |
 | `almalinux/10` | the same shared names | `gui-toolkit`, `syncopated` (the b08x/syncopated COPR), `openscap-cis-l2-workstation`, `openscap-hipaa`, `openscap-pci-dss` ([OpenSCAP Profiles](#openscap-profiles)) |
+| `almalinux/9` | `base`, `anaconda`, `cockpit`, `nas-storage` (SMB/NFS storage host packages: samba, nfs-utils, mdadm, lvm2, btrfs-progs, smartmontools, targetcli, sos) | — |
 | `fedora/43` | the same shared names | `sway`, `cosmic-desktop` |
-| `fedora/44` | the same shared names | `gui-toolkit`, `toolchain-runtimes`, `syncopated`, `sway`, `cosmic-desktop` |
+| `fedora/44` | the same shared names | `gui-toolkit`, `toolchain-runtimes`, `syncopated`, `sway`, `cosmic-desktop`, `cosmic-core` (minimal COSMIC core for the container blueprint) |
 
 The schema is documented in `defaults/main.yml`, and `tests/validate_schema.py` checks every component file.
 

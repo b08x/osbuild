@@ -10,7 +10,8 @@ This repository builds custom workstation images for Fedora, AlmaLinux, and Rock
 
 The root `Justfile` is the command interface; `just` lists every recipe
 (groups `build`, `pkg`, `setup`, `test`). Playbook recipes run on the builder
-`tinybot`; override with `just host=gir <recipe>` or `OSBUILD_HOST=gir`. Build
+`tinybot` (the only active host in the `builder` group; `gir` is commented
+out in `inventory/hosts.yml` — re-enable it there before `just host=gir`). Build
 recipes build inside the play (`-e osbuild_only_generate=false`), never prompt,
 and pass trailing arguments to `ansible-playbook` (`just bootc --check`).
 
@@ -183,6 +184,7 @@ Target directories (`roles/osbuild/files/<distro>/<major>/<arch>/components/`):
 - `rocky/10/x86_64/` - Rocky Linux 10 workstation components
 - `rocky/9/x86_64/` - Rocky Linux 9 workstation components
 - `almalinux/10/x86_64/` - AlmaLinux 10 workstation components
+- `almalinux/9/x86_64/` - AlmaLinux 9 NAS target components (base, anaconda, cockpit, nas-storage)
 - `fedora/43/x86_64/` - Fedora 43 workstation components
 - `fedora/44/x86_64/` - Fedora 44 workstation components
 
@@ -384,6 +386,7 @@ osbuild/
 - `roles/osbuild/files/fedora/44/x86_64/components/nvidia.yml`
 - `roles/osbuild/files/rocky/10/x86_64/components/intel-oneapi.yml`
 - `roles/osbuild/files/almalinux/10/x86_64/components/base.yml`
+- `roles/osbuild/files/almalinux/9/x86_64/components/nas-storage.yml`
 
 ## Debugging Common Issues
 

@@ -15,7 +15,7 @@ machine before it exists.
 [![ruby](https://img.shields.io/badge/ruby-%E2%89%A5%203.3-CC342D)](https://www.ruby-lang.org/)
 
 [![Fedora](https://img.shields.io/badge/Fedora-43%20%7C%2044-294172)](https://getfedora.org)
-[![AlmaLinux](https://img.shields.io/badge/AlmaLinux-10-099CDB)](https://almalinux.org)
+[![AlmaLinux](https://img.shields.io/badge/AlmaLinux-9%20%7C%2010-099CDB)](https://almalinux.org)
 [![Rocky Linux](https://img.shields.io/badge/Rocky_Linux-9%20%7C%2010-10B981)](https://rockylinux.org)
 
 </div>
@@ -73,7 +73,7 @@ definitions.
 | **intent** | A YAML file in `profiles/` describing one workstation: distro, components, hardening, disk, users, locale, remote logging. Validated against `schema/intent.schema.json` before any task may act |
 | **component** | A YAML file in `roles/osbuild/files/<distro>/<major>/<arch>/components/<name>.yml` — the only package data: packages, services, kernel args, repositories, fragments. One component per concern |
 | **frame** | The static, non-composable TOML (a target's `frames/workstation.toml`) that the selected components are merged with |
-| **target** | One `roles/osbuild/files/<distro>/<major>/<arch>/` directory; five exist (see [Package Tracker](#package-tracker)) |
+| **target** | One `roles/osbuild/files/<distro>/<major>/<arch>/` directory; six exist — `fedora/43`, `fedora/44`, `almalinux/9`, `almalinux/10`, `rocky/9`, `rocky/10` (see [Package Tracker](#package-tracker)) |
 | **blueprint** | The TOML `image-builder` consumes — composed from components plus frame, or copied from a static file (`osbuild_static_blueprint_path`) |
 | **profile** | An OpenSCAP hardening profile — `cis-l2-workstation`, `pci-dss`, `hipaa` — each carried by its own component |
 
@@ -82,14 +82,14 @@ definitions.
 ## Quick Start
 
 Prerequisites: `just`, Python 3, a Ruby matching `.ruby-version`, passwordless
-sudo on a builder host (`gir` or `tinybot`), x86_64 — the targets cover Fedora
-43/44, AlmaLinux 10 and Rocky 9/10. The same steps with zero theory are in
+sudo on a builder host (`tinybot`; `gir` is commented out of the inventory), x86_64 — the targets cover Fedora
+43/44, AlmaLinux 9/10 and Rocky 9/10. The same steps with zero theory are in
 [`docs/just-for-dummies.md`](docs/just-for-dummies.md).
 
 ```bash
 # Prerequisites: just, Python 3, Ruby matching .ruby-version (yadm bootstrap),
-# passwordless sudo on a builder host (gir or tinybot), x86_64,
-# Fedora 43/44 · AlmaLinux 10 · Rocky 9/10
+# passwordless sudo on a builder host (tinybot), x86_64,
+# Fedora 43/44 · AlmaLinux 9/10 · Rocky 9/10
 just setup                                     # .venv, pip, galaxy collections, bundle (Ruby must match .ruby-version)
 just doctor                                    # bats, shellcheck, ansible-lint, ... found/missing
 just check-host                                # ssh, sudo -n, image-builder on the builder
@@ -104,9 +104,9 @@ just fetch studio                              # rsync the ISO to ./dist/
 ```
 
 `just iso` accepts a path, a name in `profiles/`, or a name in
-`profiles/examples/` (`just intents` lists them). Recipes run on `tinybot`;
-`just host=gir iso studio` or `OSBUILD_HOST=gir just iso studio` picks another
-builder. Trailing arguments go to `ansible-playbook` (`just iso studio --check`).
+`profiles/examples/` (`just intents` lists them). Recipes run on `tinybot`, the only host in the
+`builder` group; `gir` sits in the inventory but is commented out
+(`inventory/hosts.yml`). Re-enable it there before using `just host=gir`. Trailing arguments go to `ansible-playbook` (`just iso studio --check`).
 Without `just`, `ansible-playbook playbooks/build.yml -e @profiles/studio.yml`
 generates the blueprint and `build-studio.sh` without building.
 
@@ -148,9 +148,9 @@ decisions — this page; variables and mechanisms —
 | `AGENTS.md` | Project conventions, commands, testing, gotchas — read this before editing |
 | `roles/osbuild/` | Primary role: image-builder CLI workflow, intent engine, kickstart, hardening, firstboot, progress — full reference in [`roles/osbuild/README.md`](roles/osbuild/README.md) |
 | `playbooks/` | `build.yml` (intent → ISO), `osbuild.yml` (bootc / VM image), `osbuild-fedora44-vagrant.yml`, `osbuild-rocky-cuda-container.yml` — variable patterns in [`roles/osbuild/README.md` §Usage Examples](roles/osbuild/README.md#usage-examples) |
-| `profiles/` | Your intents (gitignored); `profiles/examples/` — 13 committed examples, one per ISO variant |
+| `profiles/` | Your intents (gitignored, except six whitelisted personal intents — e.g. `fedora-44-cosmic-rubymine.yml`, `almalinux-9-nas.yml`; see `.gitignore`); `profiles/examples/` — 13 committed examples, one per ISO variant |
 | `schema/intent.schema.json` | What an intent may say (validated before any task) |
-| `roles/osbuild/files/<distro>/<major>/<arch>/` | Component files and frames per target — 5 targets, see [Package Tracker](#package-tracker) |
+| `roles/osbuild/files/<distro>/<major>/<arch>/` | Component files and frames per target — 6 targets, see [Package Tracker](#package-tracker) |
 | `scripts/package_tracker.py` | CLI and TUI for the component files' package lists |
 | `lib/osbuild_progress_viewer/` + `bin/osbuild-progress` | Ruby TUI: live multi-host build progress viewer |
 | `gems/osbuild_progress/` | Ruby gem (v0.1.0): parses `image-builder --progress verbose` output into JSON Lines; installs `osbuild-progress-parse` |
@@ -158,7 +158,7 @@ decisions — this page; variables and mechanisms —
 | `roles/osbuild/tests/` | BATS suites and `validate_*.yml` playbooks |
 | `features/`, `spec/` | Cucumber BDD features; RSpec for the build module, the gem, and the viewer |
 | `goals/` | Goal packages (specifications and acceptance criteria), including `standalone-workstation-hardening/` |
-| `inventory/hosts.yml` | Builder group: `gir`, `tinybot` |
+| `inventory/hosts.yml` | Builder group: `tinybot` (active); `gir` commented out |
 
 **Hard rules** (full details in `AGENTS.md`):
 
@@ -220,7 +220,8 @@ Three repositories provision one machine, in order, and this one is the floor:
 
 The image-building roles and blueprints lived in `workstation` until they moved
 here; `workstation/AGENTS.md` records the move. The two repositories share
-the builder hosts (`gir`, `tinybot` — this repository's `builder` group).
+the builder hosts of this repository's `builder` group (`tinybot` active;
+`gir` commented out in `inventory/hosts.yml`).
 
 ### How the image hands off
 
@@ -379,7 +380,8 @@ type, the extra repositories (Rocky CRB, Plus and RT, CUDA, ... come from the
 components' `repo_urls`; the build host's own repositories never reach another
 distribution's compose), the openscap component, `/usr` sizing for CUDA, and no
 blueprint user next to the kickstart. Your intents live in `profiles/`
-(gitignored); only `profiles/examples/` is committed. `passlib` must be
+(gitignored, except the six whitelisted personal intents — see `.gitignore`); the
+committed examples are in `profiles/examples/`. `passlib` must be
 importable by the controller's Python (`dnf install python3-passlib`); the
 play checks before anything else.
 
@@ -491,7 +493,7 @@ Two Ruby tools consume the format:
 
 | Tool | What it does |
 |---|---|
-| `just watch` → `bundle exec bin/osbuild-progress [HOST] [--file PATH] [--exit-on-done]` | Live multi-host TUI viewer — one command, run in another terminal while `just iso` builds; polls `current.progress.jsonl` locally or follows it over SSH on each builder (`gir`, `tinybot`); per-host progress bars and FINISHED/FAILED banners. HOST selects one member of the `builder` inventory group (default: all) |
+| `just watch` → `bundle exec bin/osbuild-progress [HOST] [--file PATH] [--exit-on-done]` | Live multi-host TUI viewer — one command, run in another terminal while `just iso` builds; polls `current.progress.jsonl` locally or follows it over SSH on each builder (`tinybot` active; `gir` commented out); per-host progress bars and FINISHED/FAILED banners. HOST selects one member of the `builder` inventory group (default: all) |
 | `osbuild-progress-parse` | From `gems/osbuild_progress` (stdlib-only Ruby ≥ 3.3): pipes `image-builder build ... \| osbuild-progress-parse --file F` to write the JSON Lines records, records the final exit code (`--result CODE`), or emits one-line poll output (`--poll-line F`) |
 
 The role builds the gem on the controller, installs it on each builder, and
@@ -509,8 +511,8 @@ osbuild-progress-parse --watch PATH [--interval SECONDS] [--timeout SECONDS]
 The play no longer runs this mode during builds; it waits for the async job
 with `ansible.builtin.async_status` and prints no live progress. For live
 feedback while `just iso` runs, use `just watch` — in a second terminal,
-`just host=gir watch` for the other builder — the one-command way to watch
-the same build with the TUI viewer above. `--watch` remains a manual,
+the one-command way to watch the same build with the TUI viewer above
+(`just host=gir watch` works only after re-enabling `gir` in the inventory). `--watch` remains a manual,
 on-the-builder tool.
 
 Polls the progress JSONL file — `{{ osbuild_log_dir }}/current.progress.jsonl`
@@ -568,11 +570,12 @@ order of existing packages stay, and it appends new packages.
 
 | Target | Components | Frames |
 |---|---|---|
-| `rocky/10/x86_64` | 27 | 2 |
-| `rocky/9/x86_64` | 15 | 1 |
-| `almalinux/10/x86_64` | 24 | 1 |
-| `fedora/44/x86_64` | 21 | 2 |
-| `fedora/43/x86_64` | 17 | 1 |
+| `rocky/10/x86_64` | 26 | 2 |
+| `rocky/9/x86_64` | 14 | 1 |
+| `almalinux/10/x86_64` | 23 | 1 |
+| `almalinux/9/x86_64` | 4 | 1 |
+| `fedora/44/x86_64` | 21 | 3 |
+| `fedora/43/x86_64` | 16 | 1 |
 
 Selected components merge with the target's frame; `packages`, `services` and
 `kernel_args` are de-duplicated. Multiple OpenSCAP profiles are supported via

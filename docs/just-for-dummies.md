@@ -19,8 +19,9 @@ Run these once per machine before anything else:
 | `just doctor` | prints each external tool as found or missing (bats, shellcheck, ansible-lint, rsync, ssh, vagrant, ksvalidator) |
 | `just check-host` | checks ssh, passwordless sudo and `image-builder` on the builder |
 
-Every build recipe runs on a builder host: `tinybot` by default. Use the other
-builder with `just host=gir <recipe>` or `OSBUILD_HOST=gir just <recipe>`.
+Every build recipe runs on a builder host: `tinybot` by default — currently the
+only host in the `builder` group (`gir` is commented out in `inventory/hosts.yml`;
+re-enable it there before `just host=gir <recipe>` or `OSBUILD_HOST=gir just <recipe>`).
 
 ## 1. Build a workstation ISO
 
@@ -97,13 +98,14 @@ current phase, pipeline and stage, a progress bar, a rising elapsed time and
 the last log lines — a green `FINISHED` banner when the build completes, a
 red `FAILED` banner when it does not. Press `q` to quit.
 
-`just watch` watches `tinybot`. For the other builder:
+`just watch` watches `tinybot` — currently the only active builder (`gir` is
+commented out in `inventory/hosts.yml`; re-enable it to watch it):
 
 ```bash
-just host=gir watch
+just host=gir watch   # after re-enabling gir in the inventory
 ```
 
-(`OSBUILD_HOST=gir just watch` works too.) Extra arguments pass through to
+(`OSBUILD_HOST=gir just watch` works too, once `gir` is re-enabled.) Extra arguments pass through to
 the viewer: `just watch --exit-on-done` quits by itself once every panel
 shows a result. The raw viewer, `bundle exec bin/osbuild-progress`, shows
 both builders at once; the recipe pins one builder like every other recipe.
