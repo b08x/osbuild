@@ -8,7 +8,7 @@ kernel_args: []
 packages:
   - "@cosmic-desktop"
   - "cutecosmic-qt6"
-  - "xdg-desktop-portal-cosmic"
   - "kitty"
   - "wl-clipboard"
+  - "xdg-desktop-portal-cosmic"
   - "xorg-x11-server-Xwayland"

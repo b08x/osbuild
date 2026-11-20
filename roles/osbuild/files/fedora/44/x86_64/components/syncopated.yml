@@ -17,8 +17,8 @@ fragment: syncopated.toml
 packages:
   - "cpulimit"
   - "inxi"
+  - "rubymine"
+  - "trackboi"
   - "vips-devel"
   - "yadm"
   - "yaru-theme"
-  - "rubymine"
-  - "trackboi"

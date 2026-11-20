@@ -48,8 +48,7 @@ flatpaks:
   - "io.podman_desktop.PodmanDesktop"
   - "io.dbeaver.DBeaverCommunity"
 packages:
-  - "google-chrome-stable"
   - "code"
+  - "google-chrome-stable"
   - "input-remapper"
   - "obs-studio"
-  - "mpv"
